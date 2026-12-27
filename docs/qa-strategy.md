@@ -126,4 +126,4 @@ Priority = impact × likelihood, never lower than the SRS priority.
 | No second account, so isolation is untested | Escalate on day 1; do the manual two-browser check; never report it as passed without a result |
 | `[verify]` behaviour and SRS gaps | Assert the SRS and log the difference; never weaken an assertion |
 | Secrets in traces or reports | Git-ignored `.env` and `.auth/`, API traces off, short artifact retention |
-| / P1 first; P2 only after the P1 exit criteria are met |
+| Only 2 weeks and 1–2 testers | P1 first; P2 only after the P1 exit criteria are met |
