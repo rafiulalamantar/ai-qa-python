@@ -355,7 +355,12 @@ flowchart TD
   - "gap prompt" is the prompt in [Finding gaps](#finding-gaps-the-prompt). Copy and paste it in the same way.
 - **Dotted arrow:** what happens after a review. The findings go to you, you decide, and the decision is logged.
 
-### The first step in detail: from `srs.md` to `architecture.md`
+**The main rule:** the AI finds gaps, a person decides. A review never edits the document it reviews.
+
+The next diagrams show what happened inside each step. **Green boxes are saved files.** Most of the prompts used are in
+[prompt.md](prompt.md).
+
+### In detail: system design
 
 ```mermaid
 flowchart TD
@@ -377,6 +382,8 @@ flowchart TD
     ai --> code
     ai --> gaps
     gaps --> owner --> log
+    classDef saved fill:#d9f2d9,stroke:#2e7d32,color:#000
+    class prompt,arch,code,gaps,log saved
 ```
 
 **What happened, step by step**
@@ -391,7 +398,123 @@ flowchart TD
 **Example of a gap found here:** the SRS says a wrong password and an unknown email must show the same message
 (`FR-AUTH-02`), but the API spec has a separate "User not found" error.
 
-**The main rule:** the AI finds gaps, a person decides. A review never edits the document it reviews.
+### In detail: test architecture
+
+```mermaid
+flowchart TD
+    inp["2. The AI reads<br/>project rules, docs/srs.md, docs/architecture.md"]
+    ask["1. /architecture-designer + 8 questions<br/>folders, login, test data, waits, tools, CI, risks"]
+    plan["3. The AI proposes a plan<br/>and compares the framework options"]
+    owner["4. The owner approves the plan"]
+    adr["5. Saved: docs/adr/<br/>0001-playwright-python-pom.md"]
+
+    ask --> inp --> plan --> owner --> adr
+    classDef saved fill:#d9f2d9,stroke:#2e7d32,color:#000
+    class adr saved
+```
+
+- **Why:** to decide how we test before writing any code.
+- **ADR** means Architecture Decision Record: one file for one decision, with the options and the reasons.
+
+### In detail: design review
+
+```mermaid
+flowchart TD
+    ask["1. Gap prompt: act as a design reviewer<br/>do NOT edit any file"]
+    inp["2. The AI compares docs/architecture.md,<br/>docs/design/ and docs/adr/ with docs/srs.md"]
+    find["3. Result in the chat: 38 rows are<br/>Partial, Missing or Conflict"]
+    owner["4. The AI suggests a decision for each row<br/>The owner answers: defaults OK"]
+    matrix["5. Saved: docs/design/<br/>compliance-review.md"]
+    log["5. Saved: docs/ai-review-log.md<br/>round DESIGN-R1"]
+    fix["5. Saved: 18 accepted fixes in<br/>the design files"]
+
+    ask --> inp --> find --> owner
+    owner --> matrix
+    owner --> log
+    owner --> fix
+    classDef saved fill:#d9f2d9,stroke:#2e7d32,color:#000
+    class matrix,log,fix saved
+```
+
+- **Why:** a gap is cheaper to fix in a document than in finished tests.
+- **Example:** the design had no accessibility scan (`NFR-A11Y-01`), so one was added to the design.
+
+### In detail: QA strategy
+
+```mermaid
+flowchart TD
+    ask["1. A written prompt with limits<br/>2 weeks, 1-2 testers, no database access"]
+    inp["2. The AI reads project rules, docs/srs.md,<br/>docs/architecture.md and docs/adr/"]
+    old{"3. An approved v2 already exists<br/>What should happen to it?"}
+    backup["4. Saved: docs/<br/>qa-strategy-v2-approved.md (backup)"]
+    strategy["5. Saved: docs/qa-strategy.md v1<br/>scope, risk table, start and finish rules"]
+
+    ask --> inp --> old
+    old -->|"the owner chooses: back it up first"| backup --> strategy
+    classDef saved fill:#d9f2d9,stroke:#2e7d32,color:#000
+    class backup,strategy saved
+```
+
+- **Why:** there is never time to test everything. The risk table shows what to test first.
+- A plain prompt was used here. Today you can use `/risk-based-testing` and then `/test-strategy`.
+
+### In detail: strategy review
+
+```mermaid
+flowchart TD
+    ask["1. /review-qa-strategy"]
+    inp["2. The AI compares docs/qa-strategy.md with<br/>docs/srs.md and docs/architecture.md"]
+    find["3. Result in the chat: 10 findings<br/>most serious first, no file changed"]
+    owner["4. The owner decides:<br/>apply 1, 4, 5 and 6"]
+    log["5. Saved: docs/ai-review-log.md<br/>round STRATEGY-R2, all 10 findings"]
+    fix["6. Saved: docs/qa-strategy.md v1.1<br/>only the 4 accepted fixes"]
+
+    ask --> inp --> find --> owner --> log --> fix
+    classDef saved fill:#d9f2d9,stroke:#2e7d32,color:#000
+    class log,fix saved
+```
+
+- **Why:** a second look finds what the writer missed.
+- The findings that were not applied are logged too, so nobody has to find them again.
+
+### In detail: test plan
+
+```mermaid
+flowchart TD
+    ask["1. /test-planning"]
+    inp["2. The AI reads docs/srs.md, docs/qa-strategy.md,<br/>docs/traceability.md and the existing tests"]
+    check["3. The AI checks that the documents agree<br/>It finds 4 logged fixes missing from the strategy"]
+    plan["4. Saved: docs/test-plan.md<br/>42 test cases, hours, schedule"]
+    owner["5. Waiting for the owner:<br/>decisions D1 to D5"]
+
+    ask --> inp --> check --> plan --> owner
+    classDef saved fill:#d9f2d9,stroke:#2e7d32,color:#000
+    class plan saved
+```
+
+- **Why:** the strategy says what matters most. The plan says exactly which tests, in which order, and how long they take.
+- The plan is still a draft until the owner answers the five questions in it.
+
+### In detail: tests
+
+```mermaid
+flowchart TD
+    ask["1. A written prompt:<br/>implement the approved test architecture"]
+    code["2. Saved: src/, tests/ and conftest.py"]
+    stop["3. Stopped: .env had the shared demo account<br/>which this project does not allow"]
+    owner["4. The owner registers their own account<br/>and updates .env"]
+    run["5. python -m pytest<br/>17 passed, 1 skipped, 1 expected failure"]
+    diff["6. App and SRS disagree?<br/>Keep the test, mark it xfail, tell the owner"]
+
+    ask --> code --> stop --> owner --> run --> diff
+    classDef saved fill:#d9f2d9,stroke:#2e7d32,color:#000
+    class code saved
+```
+
+- **Why:** the tests prove, again and again, that the app does what the SRS says.
+- **Never change a test just to make it pass.** A difference may be a real defect.
+- **The real order was different:** these first 19 tests were written before the QA strategy and the test plan. The next tests
+  follow the plan. For them, use `/playwright-python`.
 
 ### Skill or agent: what is the difference?
 
