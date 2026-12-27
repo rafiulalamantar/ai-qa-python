@@ -38,6 +38,11 @@ flowchart LR
     strategy -.-> log
 ```
 
+**How to read this diagram**
+- Follow the numbers 1 to 8. Each box is one step: its name, its file or folder, and the question it answers.
+- **Solid arrow:** the next step uses the result of the step before.
+- **Dotted arrow:** a result is reported or logged: differences go back to the SRS, review findings go to the review log.
+
 The dotted arrow back to the SRS matters. When the app and the SRS disagree, we don't silently pick one; we log a
 **possible defect or SRS gap** and the project owner decides.
 
@@ -91,6 +96,11 @@ flowchart LR
     tests --> api
     style db stroke-dasharray: 5 5
 ```
+
+**How to read this diagram**
+- Each box is a part of the app, or something that uses it. **An arrow means "sends requests to".**
+- "Our tests" has two arrows because we test both the web pages (UI) and the API.
+- The database has a dashed border because we can't open it. We only see its data through the UI or the API.
 
 What we learned, and why it shapes everything later:
 - **Auth:** `POST /auth/login` returns a token. Every endpoint except register, login, `/health` and `/config` needs it.
@@ -155,6 +165,11 @@ flowchart TB
     app --> api
 ```
 
+**How to read this diagram**
+- Start at the top with the tests and follow the arrows down to the app. **Solid arrow:** "uses" or "calls".
+- **Dotted arrow:** supporting data, such as the saved login or generated test data.
+- Example: an API test uses a fixture, the fixture gives it the API client, and the client calls the TicketTrail API.
+
 | Layer | Responsibility | Rule |
 |---|---|---|
 | Tests (`tests/`) | Assertions only; one behaviour per test | Name: `test_<srs_id>_should_<result>_when_<condition>`, full title in the docstring, plus markers such as `srs("FR-AUTH-01")`, `p1`, `ui` |
@@ -182,6 +197,11 @@ sequenceDiagram
     T->>T: UI: open /tickets with that session, check we are signed in
     T->>API: test requests (UI tests through the browser)
 ```
+
+**How to read this diagram**
+- Read it from top to bottom, in order of time. Each column is one part of the system.
+- **Solid arrow:** one part does something or asks another part for something. **Dotted arrow:** the answer that comes back.
+- An arrow that returns to its own column is a step that part does by itself.
 
 | Fixture | Used by | Session |
 |---|---|---|
@@ -325,6 +345,17 @@ flowchart TD
     owner -.->|accepted fixes only| arch
     owner -.->|accepted fixes only| strategy
 ```
+
+**How to read this diagram**
+- **A box is a file or folder**, except "You decide", which is a person. A diamond is a review that looks for gaps.
+- **The text on a solid arrow is what you give the AI** to get to the next box:
+  - A name that starts with `/`, such as `/architecture-designer`, is a **skill**. Its instructions are already saved, so you only type the name.
+  - `prompts/02-system-design.md` is a **saved prompt**. It is a text file: open it, copy the text and paste it into the AI chat.
+  - "gap prompt" is the prompt in [Finding gaps](#finding-gaps-the-prompt). Copy and paste it in the same way.
+- **Dotted arrow:** what happens after a review. The findings go to you, you decide, and the decision is logged.
+
+Example, the first arrow: the AI reads `docs/srs.md` and the app's API spec, follows the text in
+[prompts/02-system-design.md](prompts/02-system-design.md), and writes `docs/architecture.md`.
 
 **The main rule:** the AI finds gaps, a person decides. A review never edits the document it reviews.
 
