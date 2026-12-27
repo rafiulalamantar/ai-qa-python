@@ -322,6 +322,7 @@ Everything starts from [srs.md](docs/srs.md). Each step reads the files before i
 ```mermaid
 flowchart TD
     srs["docs/srs.md<br/>source of truth"]
+    prompt1["Saved prompt<br/>prompts/02-system-design.md"]
     arch["System design<br/>docs/architecture.md, docs/design/"]
     adr["Test architecture<br/>docs/adr/"]
     gap1{"Design review<br/>any gaps?"}
@@ -332,7 +333,8 @@ flowchart TD
     owner["You decide:<br/>accept or reject"]
     log[("docs/ai-review-log.md")]
 
-    srs -->|"prompts/02-system-design.md"| arch
+    srs -->|"a person reads it and writes a prompt"| prompt1
+    prompt1 -->|"paste it into the AI chat"| arch
     arch -->|"/architecture-designer"| adr
     adr -->|"gap prompt"| gap1
     gap1 -->|"/test-strategy"| strategy
@@ -348,14 +350,46 @@ flowchart TD
 
 **How to read this diagram**
 - **A box is a file or folder**, except "You decide", which is a person. A diamond is a review that looks for gaps.
-- **The text on a solid arrow is what you give the AI** to get to the next box:
+- **The text on a solid arrow is what is done** to get to the next box:
   - A name that starts with `/`, such as `/architecture-designer`, is a **skill**. Its instructions are already saved, so you only type the name.
-  - `prompts/02-system-design.md` is a **saved prompt**. It is a text file: open it, copy the text and paste it into the AI chat.
   - "gap prompt" is the prompt in [Finding gaps](#finding-gaps-the-prompt). Copy and paste it in the same way.
 - **Dotted arrow:** what happens after a review. The findings go to you, you decide, and the decision is logged.
 
-Example, the first arrow: the AI reads `docs/srs.md` and the app's API spec, follows the text in
-[prompts/02-system-design.md](prompts/02-system-design.md), and writes `docs/architecture.md`.
+### The first step in detail: from `srs.md` to `architecture.md`
+
+```mermaid
+flowchart TD
+    srs["1. docs/srs.md<br/>what the app must do"]
+    write["2. A person writes instructions for the AI<br/>what to read, what to create, what not to guess"]
+    prompt["3. Saved as<br/>prompts/02-system-design.md"]
+    spec["OpenAPI spec<br/>the app's official API list"]
+    ai["4. The prompt is pasted into the AI chat<br/>The AI reads the SRS and the spec and compares them"]
+    arch["5. Saved: docs/architecture.md<br/>diagram, endpoints, login, user flows, risks"]
+    code["5. Saved: src/api/endpoints.py<br/>the API paths"]
+    gaps["5. Saved: gap list<br/>docs/architecture.md, section 8"]
+    owner["6. The owner checks the gaps"]
+    log["7. Differences logged in<br/>docs/srs.md, section 6.3"]
+
+    srs --> write --> prompt --> ai
+    srs --> ai
+    spec --> ai
+    ai --> arch
+    ai --> code
+    ai --> gaps
+    gaps --> owner --> log
+```
+
+**What happened, step by step**
+1. The SRS was ready. It lists what the app must do.
+2. The AI needed clear instructions for the next document, so they were written as a prompt.
+3. The prompt was saved as a file, so anyone can read it or use it again. **It is an instruction, not a result.**
+4. The prompt was pasted into the AI chat. The AI read the SRS and the API spec and compared them.
+5. The AI created the results: the architecture document, the API paths and a list of gaps.
+6. The owner checked the gaps. This is the **review**, and it comes **after** the prompt, not before it.
+7. The differences were added to section 6.3 of the SRS, with the owner's permission. No requirement was changed.
+
+**Example of a gap found here:** the SRS says a wrong password and an unknown email must show the same message
+(`FR-AUTH-02`), but the API spec has a separate "User not found" error.
 
 **The main rule:** the AI finds gaps, a person decides. A review never edits the document it reviews.
 
