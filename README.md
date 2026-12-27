@@ -414,8 +414,8 @@ If the gap is a difference between the **app** and the **SRS**, don't pick a sid
 2. Finding 1 (Critical): testing could finish without checking that users can't see each other's bookings (`FR-TKT-05`).
 3. The owner chose to apply findings 1, 4, 5 and 6.
 4. All 10 findings were logged as round **STRATEGY-R2** in [ai-review-log.md](docs/ai-review-log.md).
-5. The last step is to put the accepted changes in the document. Here it was missed: the log says "applied", but
-   [qa-strategy.md](docs/qa-strategy.md) is still v1 without them. **Lesson:** always check the diff (section "After the review").
+5. [qa-strategy.md](docs/qa-strategy.md) v1.1 contains only those four changes. They were logged as "applied" on 22 Dec but
+   were missing from the file until 27 Dec. **Lesson:** always check the diff (section "After the review").
 
 ### Try it yourself
 
