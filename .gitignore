@@ -1,0 +1,13 @@
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+
+# Playwright / pytest output
+/test-results/
+/reports/
+/playwright/.auth/
+
+# Secrets
+.env
