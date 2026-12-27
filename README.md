@@ -210,7 +210,8 @@ Result: 38 rows needed attention. The owner accepted fixes for 18 of them; for e
 HTTPS checks were missing and were added to the design. The other 20 were accepted as known issues: conflicts to
 triage, or items blocked on unconfirmed behaviour or on a second test account.
 
-**AI reviews only return findings. The owner decides what to apply, and every decision is logged.**
+**AI reviews only return findings. The owner decides what to apply, and every decision is logged.** To see how the skills
+and agents fit together, read [docs/ai-workflow.md](docs/ai-workflow.md).
 
 ### Step 6: QA strategy: what to test first and when to stop
 
@@ -291,8 +292,7 @@ Follow `FR-AUTH-02` through the whole chain:
 
 ## Getting started
 
-**You don't need Claude or any other AI tool to run this project.** It is a normal Python + pytest project. The
-`.claude/` and `.agents/` folders and `CLAUDE.md` are only used by people who work on it with Claude Code.
+**You don't need any AI tool to run this project.** It is a normal Python + pytest project.
 
 **You need:**
 - [Python 3.12](https://www.python.org/downloads/) and [Git](https://git-scm.com/downloads) (or use *Code → Download ZIP* on GitHub)
@@ -447,4 +447,4 @@ def test_api_02_should_return_400_invalid_credentials_when_password_is_wrong(ano
 | [docs/qa-strategy.md](docs/qa-strategy.md) | QA strategy (scope, risk priorities, entry/exit criteria) |
 | [docs/ai-review-log.md](docs/ai-review-log.md) | AI review findings and the owner's decisions |
 | [docs/traceability.md](docs/traceability.md) | Requirement ↔ test mapping |
-| [CLAUDE.md](CLAUDE.md) | Rules for working on this repo with Claude Code |
+| [docs/ai-workflow.md](docs/ai-workflow.md) | Learner guide: which AI skill or agent is used at each step, how gaps are found, where results are saved |
