@@ -78,7 +78,7 @@ One section per review round.
 
 - Reviewer: Claude Code (`/review-qa-strategy`, senior QA lead role).
 - Scope: `docs/qa-strategy.md` v1, checked against `docs/srs.md` v1.2 and `docs/architecture.md`.
-- Owner decision (22 Dec 2026): apply findings 1, 4, 5 and 6; the others are not applied in this round. The strategy is now v1.1.
+- Owner decision (22 Dec 2026): apply findings 1, 4, 5 and 6; the others are not applied in this round. The four fixes were added to the strategy (v1.1) on 27 Dec 2026.
 
 | # | Severity | Finding | SRS ID | Decision | Applied in |
 |---|---|---|---|---|---|
