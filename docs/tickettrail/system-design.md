@@ -1,7 +1,7 @@
 # TicketTrail — System Architecture (QA view)
 
 > Source: OpenAPI 3.0.3 spec "TicketTrail API" v1.0.0, fetched 13 Dec 2026 from
-> https://www.qapracticelabs.com/api/tickets/openapi.json, read against `docs/srs.md` v1.2.
+> https://www.qapracticelabs.com/api/tickets/openapi.json, read against `docs/srs/tickettrail.md` v1.2.
 > Only the OpenAPI spec is used as a source (the SRS is used only for ID mapping). The app's JavaScript, the api-docs page and live probes were not used.
 > Anything that is inference rather than spec text is marked **[verify]**.
 > Updated 13 Dec 2026 with the user's manual check of the app (§8.3). Only facts confirmed by that check lost their
@@ -204,7 +204,7 @@ sequenceDiagram
 ### 8.3 SRS vs app differences (manual check, 13 Dec 2026)
 
 Source: the user's manual check of the login page, and the spec where the check did not cover something.
-Every row is a **possible defect or SRS gap**; neither side has been chosen. `docs/srs.md` was not edited.
+Every row is a **possible defect or SRS gap**; neither side has been chosen. `docs/srs/tickettrail.md` was not edited.
 
 | # | SRS ID | SRS says | App / spec shows | Source |
 |---|---|---|---|---|

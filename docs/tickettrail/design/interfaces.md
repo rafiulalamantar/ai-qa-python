@@ -1,7 +1,7 @@
 # TicketTrail — Interfaces and Integration Points (QA view)
 
 > Sources: OpenAPI 3.0.3 spec "TicketTrail API" v1.0.0 (https://www.qapracticelabs.com/api/tickets/openapi.json,
-> fetched 13 Dec 2026), `docs/srs.md` v1.2, `docs/architecture.md`, `docs/design/data-model.md`.
+> fetched 13 Dec 2026), `docs/srs/tickettrail.md` v1.2, `docs/tickettrail/system-design.md`, `docs/tickettrail/design/data-model.md`.
 > Anything **not in the spec** is marked **[verify]**. UI screens and browser storage come from the SRS, not the spec.
 > Paths are relative to the API base `https://www.qapracticelabs.com/api/tickets`; in code they live only in `src/api/endpoints.py`.
 
@@ -58,7 +58,7 @@ which is not installed yet **[verify before adding a dependency]**. **Auth failu
 the shared set is "no header / malformed token / expired token → 401 `Unauthorized`, no data".
 **Error body (API-14)** applies to every error response in every interface below: `ApiClient` checks the
 `{success:false, error}` shape and that the body has no stack trace, SQL, file path or framework name
-(`docs/architecture.md` §6, added in DESIGN-R1).
+(`docs/tickettrail/system-design.md` §6, added in DESIGN-R1).
 
 ### IF-01 Register
 - **Status:** API-01 should return 201 when the email is new and the password has ≥6 chars; 400 when the email is already registered; 400 when the email or password is missing.

@@ -1,9 +1,9 @@
 # TicketTrail — Requirements Traceability Matrix
 
-> Source: `docs/srs.md` v1.2 (13 Dec 2026). Requirement names and priorities are copied from the SRS; the test level is the
+> Source: `docs/srs/tickettrail.md` v1.2 (13 Dec 2026). Requirement names and priorities are copied from the SRS; the test level is the
 > **primary** level chosen for automation (UI = Playwright browser test in `tests/ui/`, API = Playwright request test in
 > `tests/api/`, Manual = not automatable in one run). An empty file and status means: no automated test yet (updated 28 Dec 2026).
-> Test case IDs are in `docs/test-plan.md`.
+> Test case IDs are in `docs/tickettrail/test-plan.md`.
 >
 > **Other apps:** this file covers TicketTrail only. For ShopSphere, section 2 of `docs/shopsphere/test-plan.md` links every
 > test case to its requirements and shows its status.

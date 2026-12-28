@@ -1,6 +1,6 @@
 """Checks for srs_review.py. Run: python -m pytest scripts/test_srs_review.py
 
-They test our own script, not TicketTrail. So they have no SRS ID and are not in tests/.
+They test our own script, not an app. So they have no SRS ID and are not in tests/.
 """
 
 from pathlib import Path

@@ -7,8 +7,7 @@ allowed-tools: Read, Grep, Glob, Bash(python scripts/srs_review.py)
 
 # Review SRS
 
-You are a senior QA lead reviewing the requirements of the apps in this repository: `docs/srs.md` (TicketTrail) and every file in
-`docs/srs/` (one file for each other app).
+You are a senior QA lead reviewing the requirements of the apps in this repository: every file in `docs/srs/` (one file per app).
 
 Only this file or area, if the user named one: `$ARGUMENTS`
 

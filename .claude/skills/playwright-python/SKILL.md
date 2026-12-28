@@ -1,6 +1,6 @@
 ---
 name: playwright-python
-description: Write, fix or review UI and API tests of any app in this repository (TicketTrail, ShopSphere) in Python with pytest, pytest-playwright and page objects. Use when adding a test, page object, ApiClient method or fixture, or when a test in this repo is failing or flaky.
+description: Write, fix or review UI and API tests of any app in this repository in Python with pytest, pytest-playwright and page objects. Use when adding a test, page object, ApiClient method or fixture, or when a test in this repo is failing or flaky.
 ---
 
 # Playwright with Python in this repository
@@ -11,10 +11,10 @@ The examples below are from TicketTrail. The rules are the same for every app; o
 
 | | TicketTrail | ShopSphere |
 |---|---|---|
-| SRS | `docs/srs.md` | `docs/srs/shopsphere.md` |
+| SRS | `docs/srs/tickettrail.md` | `docs/srs/shopsphere.md` |
 | API client | `src/api/api_client.py` | `src/api/shop_api_client.py` |
 | Test data | `src/data/factories.py` | `src/data/shop_factories.py` |
-| Tests | `tests/api/`, `tests/ui/auth/` | `tests/api/shop/`, `tests/ui/shop/` (planned) |
+| Tests | `tests/api/test_auth.py`, `tests/ui/auth/` | `tests/api/shop/`, `tests/ui/shop/` (planned) |
 | Account | Your own, from `.env` | Created by the tests (ADR-0002) |
 | Another user's data | 404 | 403 |
 | Login limit | About 10 per window for one email | 10 per minute for one email and 30 per minute in total: register, login and reset together |

@@ -6,9 +6,9 @@ accessibility rules for the UI layer, proposed axe dependency; see `docs/ai-revi
 Amended 27 Dec 2026 by the project owner: the language is Python, and the suite was converted to pytest.
 
 ## Context
-TicketTrail needs automated UI and API tests that trace to `docs/srs.md` (`FR-*`, `API-*`, `NFR-*`). It runs on a
+TicketTrail needs automated UI and API tests that trace to `docs/srs/tickettrail.md` (`FR-*`, `API-*`, `NFR-*`). It runs on a
 public practice site: https://www.qapracticelabs.com/tickets for the UI and `/api/tickets` for the REST API
-(`docs/architecture.md` §1). Tests have **no database access**, so every state check goes through the API or the UI.
+(`docs/tickettrail/system-design.md` §1). Tests have **no database access**, so every state check goes through the API or the UI.
 
 The SRS asks the tool to support:
 - REST API tests with bearer auth (API-01..16) and UI tests of the same flows (FR-*), ideally sharing one auth and data layer.
@@ -25,7 +25,7 @@ Constraints:
 - There is one personal account from `.env` (`BASE_URL`, `TT_EMAIL`, `TT_PASSWORD`), never the shared demo account.
   Secrets are never logged or committed.
 - Sandbox caps: 9 bookings per account, where the oldest is silently replaced. 6 own events, where a 7th deletes the
-  oldest **and its bookings**. Featured events are shared by all users (`docs/architecture.md` §7 R1–R3).
+  oldest **and its bookings**. Featured events are shared by all users (`docs/tickettrail/system-design.md` §7 R1–R3).
 - The UI keeps its session client-side in `localStorage` (`tt_token`, `tt_token_expires`) **[verify key names and
   expiry format]**. Login is rate-limited (429, API-15). Accounts are deleted 30 days after registration.
 - The team is learning, so a single tool and no build step keep the cost low.
@@ -102,7 +102,7 @@ Model**.
 - Isolation tests (API-11, FR-TKT-05) need a second account. They stay skipped until the project owner approves
   extra credentials, which would change the CLAUDE.md credentials rule.
 - Accessibility scans (NFR-A11Y-01) would use `axe-playwright-python`. It is **proposed, not installed**, until the
-  project owner approves the new dev dependency (`docs/architecture.md` §9).
+  project owner approves the new dev dependency (`docs/tickettrail/system-design.md` §9).
 
 ## Alternatives Considered
 
@@ -126,8 +126,8 @@ Model**.
   - Network stubbing for FR-EVT-06 and FR-TKT-04 is less direct than `page.route`.
 
 ## References
-- `docs/srs.md`: FR-*, API-*, NFR-COMP-01, NFR-REL-02/03, NFR-PERF-03, §2 constraints
-- `docs/architecture.md`: §4 Authentication, §6 Test seams, §7 Testability risks
+- `docs/srs/tickettrail.md`: FR-*, API-*, NFR-COMP-01, NFR-REL-02/03, NFR-PERF-03, §2 constraints
+- `docs/tickettrail/system-design.md`: §4 Authentication, §6 Test seams, §7 Testability risks
 - `CLAUDE.md`: tech stack, coding rules, definition of done
 - Playwright docs: Python: Pytest plugin reference, Authentication (storage_state), API testing (`APIRequestContext`)
 - pytest docs: fixtures, markers, `xfail`

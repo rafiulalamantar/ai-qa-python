@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Version | v2 (after AI review round STRATEGY-R1) |
-| Based on | docs/srs.md v1.2, docs/architecture.md, docs/adr/0001 |
+| Based on | docs/srs/tickettrail.md v1.2, docs/tickettrail/system-design.md, docs/adr/0001 |
 | Author | QA Lead |
 | AI reviewer | Claude Code (`/review-qa-strategy`) |
 | Status | Approved for Class 2 test planning |

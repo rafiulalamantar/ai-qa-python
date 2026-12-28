@@ -1,7 +1,7 @@
 # QA Strategy: TicketTrail (v1.1)
 
-v1.1, 27 Dec 2026: v1 (22 Dec 2026) plus the accepted findings 1, 4, 5 and 6 of review round STRATEGY-R2. Based on `docs/srs.md` v1.2, `docs/architecture.md`, ADR-0001 and CLAUDE.md. Status: draft,
-reviewed by AI. The previously approved v2 is kept as `docs/qa-strategy-v2-approved.md`.
+v1.1, 27 Dec 2026: v1 (22 Dec 2026) plus the accepted findings 1, 4, 5 and 6 of review round STRATEGY-R2. Based on `docs/srs/tickettrail.md` v1.2, `docs/tickettrail/system-design.md`, ADR-0001 and CLAUDE.md. Status: draft,
+reviewed by AI. The previously approved v2 is kept as `docs/tickettrail/qa-strategy-v2-approved.md`.
 
 ## 1. Objective
 In **2 weeks with 1–2 testers**, show with SRS-traced tests that a user can register, sign in, find an event, book

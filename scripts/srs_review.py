@@ -7,7 +7,7 @@
         Record that the project owner approved the review of these requirements.
         Add --open if a question about them is still open.
 
-SRS files: docs/srs.md (optional) and any file in docs/srs/. An ID may exist only once across all of them.
+SRS files: every file in docs/srs/, one per app (and docs/srs.md, if a project has only one). An ID may exist only once across all of them.
 """
 
 import argparse
@@ -30,7 +30,7 @@ STATUS_HEADER = """# SRS Review Status
 > One row per requirement whose review the project owner approved. An ID that is not listed here is **not reviewed**.
 > Written by `python scripts/srs_review.py mark`. Do not edit fingerprints by hand.
 > To retire a requirement that was removed from the SRS, delete its row.
-> "Reviewed" does not mean "tested": test status is in `docs/traceability.md`.
+> "Reviewed" does not mean "tested": test status is in the test plan of each app, `docs/<app>/test-plan.md`.
 
 | SRS ID | SRS version | Fingerprint | Review round | Result |
 |---|---|---|---|---|
@@ -42,7 +42,7 @@ def find_srs_files(root: Path) -> list[Path]:
     main_file = root / "docs" / "srs.md"
     extra_files = sorted((root / "docs" / "srs").glob("*.md"))
     if not main_file.exists():
-        return extra_files  # a project may keep all its SRS files in docs/srs/
+        return extra_files  # the usual case: one file per app in docs/srs/
     return [main_file] + extra_files
 
 

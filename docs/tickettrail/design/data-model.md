@@ -1,6 +1,6 @@
 # TicketTrail — Data Model (QA view)
 
-> Sources: `docs/srs.md` v1.2, `docs/architecture.md`, and the OpenAPI 3.0.3 spec "TicketTrail API" v1.0.0
+> Sources: `docs/srs/tickettrail.md` v1.2, `docs/tickettrail/system-design.md`, and the OpenAPI 3.0.3 spec "TicketTrail API" v1.0.0
 > (https://www.qapracticelabs.com/api/tickets/openapi.json, fetched 13 Dec 2026).
 > Anything inferred rather than stated in the spec is marked **[verify]**.
 
@@ -124,7 +124,7 @@ Notes:
 - **D3 Seats** is speculative (not tested). In the API it is the `availableSeats` / `totalSeats` fields of an Event, so D2 and D3 may
   be one table **[verify]**.
 - Not in the five requested processes: own-event maintenance (`POST` / `PUT` / `DELETE /events`) also writes D2, D3 and
-  D4. Creating a 7th own event deletes the oldest event **and its bookings** (API-13; `docs/architecture.md` R2).
+  D4. Creating a 7th own event deletes the oldest event **and its bookings** (API-13; `docs/tickettrail/system-design.md` R2).
 - 4.0 writes D3 and D4 for one request. The spec describes `POST /bookings` as "all in one transaction", so the two
   writes must succeed or fail together.
 
@@ -228,4 +228,4 @@ directly (idea 1 below).
    (`price: 0` → `totalPrice: 0`).
 3. **API-13, API-11 (orphans and ownership):** delete an own event (or create a 7th one) that has bookings. Each of its
    bookings must then return 404 from `GET /bookings/{id}` and `GET /bookings/ref/{ref}`, never a booking whose `event`
-   is null. With a second account, the same ids must also return 404 (needs the second-account decision, `docs/architecture.md` R6).
+   is null. With a second account, the same ids must also return 404 (needs the second-account decision, `docs/tickettrail/system-design.md` R6).

@@ -1,8 +1,8 @@
 # TicketTrail: Design Compliance Review (DESIGN-R1)
 
 > Date: 22 Dec 2026. Reviewer: Claude Code (AI design review). Decisions: the project owner ("defaults OK", 22 Dec 2026).
-> Checked: `docs/architecture.md` (arch), `docs/design/data-model.md` (DM), `docs/design/interfaces.md` (IF),
-> `docs/adr/0001-playwright-python-pom.md` (ADR), against `docs/srs.md` v1.2. `docs/srs.md` was not edited.
+> Checked: `docs/tickettrail/system-design.md` (arch), `docs/tickettrail/design/data-model.md` (DM), `docs/tickettrail/design/interfaces.md` (IF),
+> `docs/adr/0001-playwright-python-pom.md` (ADR), against `docs/srs/tickettrail.md` v1.2. `docs/srs/tickettrail.md` was not edited.
 > Scope: every P1 functional requirement, every API requirement (P2/P3 marked), and every NFR (the SRS gives NFRs no priority).
 > Findings and decisions are logged in `docs/ai-review-log.md` under round DESIGN-R1.
 
@@ -106,7 +106,7 @@ Decisions on the 38 non-compliant rows:
 
 | # | Finding | Decision |
 |---|---|---|
-| C1 | arch, DM and IF cite `docs/srs.md` v2.0; the current file is v1.2 | **Fix:** source lines updated |
+| C1 | arch, DM and IF cite `docs/srs/tickettrail.md` v2.0; the current file is v1.2 | **Fix:** source lines updated |
 | C2 | arch §8.1, R4, D4, the DM key finding and IF-07/§3 #5 call FR-SEAT-01..04 a seat-map gap. SRS v1.2 defines seats as counted. | **Fix:** reworded as "not a gap under SRS v1.2" |
 | C3 | arch R1 (`workers: 1` or one account per worker) contradicts the ADR (`-n 2`, worker-owned events) | **Fix:** R1 points to ADR-0001 |
 | C4 | IF-15 cleanup ("cleanup after each test, serial") contradicts the ADR (worker-scoped `own_event`) | **Fix:** IF-15 aligned with the ADR |

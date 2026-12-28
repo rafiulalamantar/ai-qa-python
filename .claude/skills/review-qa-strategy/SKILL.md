@@ -9,13 +9,12 @@ allowed-tools: Read, Grep, Glob
 
 You are a senior QA lead reviewing the QA strategy of one app in this repository.
 
-App named by the user: `$ARGUMENTS`. If this is empty, review TicketTrail.
+App named by the user: `$ARGUMENTS`. If this is empty and `docs/` has more than one app, ask which one.
 
 ## Inputs (read all three first)
-| App | Document under review | Source of truth | System context |
-|---|---|---|---|
-| TicketTrail (first app) | `docs/qa-strategy.md` | `docs/srs.md` | `docs/architecture.md` |
-| Any other app | `docs/<app>/qa-strategy.md` | `docs/srs/<app>.md` | `docs/<app>/system-design.md` |
+1. `docs/<app>/qa-strategy.md` — the document under review
+2. `docs/srs/<app>.md` — source of truth (IDs `FR-*`, `API-*`, `NFR-*`)
+3. `docs/<app>/system-design.md` — system context
 
 If any file is missing, say which one and stop.
 

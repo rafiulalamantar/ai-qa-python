@@ -1,14 +1,22 @@
-Fetch the OpenAPI spec at https://www.qapracticelabs.com/api/tickets/openapi.json
-and read docs/srs.md.
+# Prompt 02: system design
 
-1. Create docs/architecture.md from a QA point of view:
+Replace every `<...>` part, then paste the text into the Claude chat.
+
+```text
+Read docs/srs/<app>.md and the API description at <address>.
+
+1. Create docs/<app>/system-design.md from a QA point of view:
    - Mermaid system context diagram
    - Table of EVERY endpoint: method | path | purpose | auth | key fields | SRS ID
-   - How auth works (how the token is obtained, header name, expiry if stated)
+   - How login works (how the token is obtained, header name, expiry if stated)
    - Main user flows mapped to SRS IDs
-   - Test seams (UI, API, DB, network) and testability risks
-2. Create src/api/endpoints.py with the real paths from the spec.
+   - What we can test through (UI, API, network) and the risks
+2. Add the real paths to src/api/endpoints.py, in their own section.
 3. List SRS requirements the API does NOT support,
    and API features the SRS does NOT mention.
 
-Rules: only use what is in the spec. Mark anything else [verify].
+Rules: only use what is in the sources. Mark anything else [verify]. Do not edit the SRS.
+```
+
+**Next step:** `/architecture-designer`. The prompt that this one comes from is in
+[docs/tickettrail/system-design-prompt.md](../docs/tickettrail/system-design-prompt.md).

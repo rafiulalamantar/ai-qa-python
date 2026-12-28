@@ -1,7 +1,7 @@
 # Test Plan: TicketTrail
 
 v1, 27 Dec 2026. Status: draft, waiting for the owner's review.
-Based on [srs.md](srs.md) v1.2, [qa-strategy.md](qa-strategy.md) and round STRATEGY-R2 in [ai-review-log.md](ai-review-log.md).
+Based on [the SRS](../srs/tickettrail.md) v1.2, [qa-strategy.md](qa-strategy.md) and round STRATEGY-R2 in [ai-review-log.md](../ai-review-log.md).
 
 **Goal:** in 2 weeks, test every P1 requirement, plus the P2 requirements that are quick to add.
 **Assumption:** 1 tester, 10 working days, 6 focused hours a day (60 hours). Day 1 is the day the owner approves this plan.

@@ -11,8 +11,8 @@ One section per review round.
 ## DESIGN-R1 (22 Dec 2026): design compliance review
 
 - Reviewer: Claude Code (AI design review). Owner decision: "defaults OK" (22 Dec 2026).
-- Scope: `docs/architecture.md`, `docs/design/data-model.md`, `docs/design/interfaces.md` and `docs/adr/0001-playwright-python-pom.md`, checked against `docs/srs.md` v1.2.
-- The full matrix is in `docs/design/compliance-review.md`. This table logs every Partial, Missing and Conflict row (38).
+- Scope: `docs/tickettrail/system-design.md`, `docs/tickettrail/design/data-model.md`, `docs/tickettrail/design/interfaces.md` and `docs/adr/0001-playwright-python-pom.md`, checked against `docs/srs/tickettrail.md` v1.2.
+- The full matrix is in `docs/tickettrail/design/compliance-review.md`. This table logs every Partial, Missing and Conflict row (38).
 
 | # | SRS ID | Status | Finding | Decision | Applied in |
 |---|---|---|---|---|---|
@@ -77,7 +77,7 @@ One section per review round.
 ## STRATEGY-R2 (22 Dec 2026): QA strategy review
 
 - Reviewer: Claude Code (`/review-qa-strategy`, senior QA lead role).
-- Scope: `docs/qa-strategy.md` v1, checked against `docs/srs.md` v1.2 and `docs/architecture.md`.
+- Scope: `docs/tickettrail/qa-strategy.md` v1, checked against `docs/srs/tickettrail.md` v1.2 and `docs/tickettrail/system-design.md`.
 - Owner decision (22 Dec 2026): apply findings 1, 4, 5 and 6; the others are not applied in this round. The four fixes were added to the strategy (v1.1) on 27 Dec 2026.
 
 | # | Severity | Finding | SRS ID | Decision | Applied in |

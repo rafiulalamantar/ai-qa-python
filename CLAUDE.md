@@ -1,14 +1,15 @@
 # AI-driven QA framework
 
 ## Project
-A framework for AI-driven QA, with two example apps:
+A framework for AI-driven QA of web apps. Every app uses the same steps, folders and rules. Example apps:
 - **TicketTrail:** https://www.qapracticelabs.com/tickets (API spec: https://www.qapracticelabs.com/api/tickets/openapi.json)
 - **ShopSphere:** https://www.qapracticelabs.com/client/auth/login (API reference: https://www.qapracticelabs.com/docs/api)
 
 Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) -> test plan -> UI + API tests -> GitHub.
 
 ## Source of truth
-- `docs/srs.md` for TicketTrail (IDs `FR-*`, `API-*`, `NFR-*`) and `docs/srs/shopsphere.md` for ShopSphere (IDs with `SHOP`). Never edit them unless I explicitly ask in that prompt.
+- `docs/srs/<app>.md`, one file per app (IDs `FR-*`, `API-*`, `NFR-*`). Never edit them unless I explicitly ask in that prompt.
+- Every app has its own code in its IDs (ShopSphere: `SHOP`). Only TicketTrail, the first app, has none.
 - Report any app vs SRS difference as "possible defect or SRS gap" — do not silently pick a side.
 
 ## Credentials
@@ -21,7 +22,7 @@ Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) ->
 - Python 3.12, pytest and pytest-playwright (sync API). Versions pinned in `requirements.txt`, settings in `pytest.ini`.
 - Page objects in `src/pages/`; one API client per app: `src/api/api_client.py` (TicketTrail), `src/api/shop_api_client.py` (ShopSphere); shared fixtures in `conftest.py`.
 - Endpoint paths live only in `src/api/endpoints.py` (no hard-coded paths elsewhere).
-- Tests in `tests/ui/` and `tests/api/`; ShopSphere tests in a `shop/` subfolder.
+- Tests in `tests/ui/` and `tests/api/`, with a subfolder per app (ShopSphere: `shop/`). The TicketTrail tests are `tests/api/test_auth.py` and `tests/ui/auth/`.
 
 ## Coding rules
 - Write code a junior QA can understand: one step per line, plain names, small functions, simple type hints, short comments that say why. Label test steps `# Arrange`, `# Act`, `# Assert`.
@@ -33,12 +34,14 @@ Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) ->
 - Mark anything unconfirmed (selectors, endpoints, behaviour) with `[verify]`.
 
 ## Docs rules
-- TicketTrail: `docs/architecture.md`, `docs/qa-strategy.md`, `docs/test-plan.md`. Any other app: `docs/<app>/` with
-  `system-design.md`, `test-architecture.md`, `qa-strategy.md`, `test-plan.md`, `defects.md`.
+- Each app has a folder `docs/<app>/` with `README.md`, `system-design.md`, `test-architecture.md`, `qa-strategy.md`, `test-plan.md` and
+  `defects.md`. TicketTrail has no `test-architecture.md` (see ADR-0001) and no `defects.md` (see its `README.md`).
+- The main `README.md` describes only the framework. App details go into `docs/<app>/README.md`.
 - Shared by all apps: `docs/adr/` (one ADR per decision), `docs/ai-review-log.md`, `docs/srs-review-status.md`.
 - AI reviews return findings only; I decide what to apply and log it in `docs/ai-review-log.md`.
 - `docs/srs-review-status.md` records which SRS requirements I approved as reviewed. Run `python scripts/srs_review.py mark` only for IDs I name.
-- Extra SRS files go in `docs/srs/`. Never reuse an ID: give each new area its own code (e.g. `FR-PAY-01`).
+- Never reuse an ID: give each new app or area its own code (e.g. `FR-PAY-01`).
+- `prompts/` has the prompts for steps without a skill. `prompt.md` is the log of prompts that were really used.
 
 ## Skills and agents
 - `/architecture-designer` — architecture + ADRs
@@ -46,7 +49,7 @@ Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) ->
 - `/risk-based-testing` — risk ranking / P1 selection
 - `/test-planning` — test plan for a feature, sprint or release
 - `/review-srs` — review only new and changed SRS requirements (findings only)
-- `/review-qa-strategy` — senior QA lead review of a QA strategy (findings table only); add the app name for any app except TicketTrail
+- `/review-qa-strategy` — senior QA lead review of a QA strategy (findings table only); add the app name, e.g. `/review-qa-strategy shopsphere`
 - `qa-strategy-reviewer` subagent — read-only document reviewer, same table format
 - `/playwright-python` — how to write, fix and review UI + API tests in this repo (project skill)
 - `/python-testing-patterns` — pytest fixtures, parametrizing, markers (from `wshobson/agents` @ 6bd8827, MIT)
