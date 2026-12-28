@@ -1,9 +1,9 @@
 # ShopSphere — System Design (QA view)
 
-> **Draft, waiting for the project owner's review.** Read against `docs/srs/shopsphere.md` v1.0 on 28 Dec 2026.
+> Approved by the project owner on 28 Dec 2026. Read against `docs/srs/shopsphere.md` v1.0 on 28 Dec 2026.
 > Sources: the API reference (https://www.qapracticelabs.com/docs/api), the page HTML, `assets/js/client.js` and API calls
 > without a login. There is no OpenAPI file and nobody logged in, so everything that is not confirmed is marked **[verify]**.
-> How the tests are built (tools, folders, fixtures) is decided in the next step, architecture + ADR.
+> How the tests are built (tools, folders, fixtures): `docs/shopsphere/test-architecture.md`.
 
 ## 1. Overview
 
@@ -188,12 +188,12 @@ The UI only displays the discount. The API must calculate the real price itself 
 
 | # | Risk | What can go wrong | How to handle it |
 |---|---|---|---|
-| R1 | One cart per account | Parallel tests change each other's cart and count | Decide in the architecture step: one account per worker, or run cart and checkout tests one at a time |
+| R1 | One cart per account | Parallel tests change each other's cart and count | One account per worker (ADR-0002) |
 | R2 | Sign Out may end the token for everyone **[verify]** | A logout test breaks all tests that share the token | Logout tests log in for themselves |
 | R3 | 10 logins and 300 requests per minute | Tests fail with 429 | Log in once per run and reuse the token; use a made-up email for the limit test |
 | R4 | Accounts cannot be deleted | Throwaway accounts pile up | Create few; they expire after 30 days |
 | R5 | The test account itself expires after 30 days | Every test fails at login | Give a clear message at login, and register again |
-| R6 | Isolation needs a second user | API-SHOP-16..18 and API-SHOP-22 cannot run | Create a throwaway account once per run |
+| R6 | Isolation needs a second user | API-SHOP-16..18 and API-SHOP-22 cannot run | A second throwaway account, created only when needed (ADR-0002) |
 | R7 | Orders are deleted after 7 days | Tests that rely on old orders fail | Each test creates its own order and deletes it |
 | R8 | Prices or products may change | Fixed expected values fail | Read the price from the API in the test, then compare |
 | R9 | No official API contract | An API change is noticed only when a test fails | Check the fields in section 3 in the API tests |

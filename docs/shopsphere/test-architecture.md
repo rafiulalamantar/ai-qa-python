@@ -1,0 +1,149 @@
+# ShopSphere — Test Architecture
+
+> **Draft, waiting for the project owner's review (28 Dec 2026).** Based on `docs/srs/shopsphere.md` v1.0 and
+> `docs/shopsphere/system-design.md`. Decisions: `docs/adr/0002-shopsphere-account-per-worker.md` (accepted) and
+> `docs/adr/0003-shopsphere-in-same-framework.md` (proposed). ADR-0001 (pytest + Playwright + page objects) also applies here.
+> No code exists yet. Anything not confirmed is marked **[verify]**.
+
+## 1. What the tests need
+
+| Need | Comes from | Answer |
+|---|---|---|
+| UI and API tests of the same rules | FR-SHOP-*, API-SHOP-* | One framework for both, set up through the API |
+| Tests that don't change each other's cart | System design R1 | One account per parallel worker (ADR-0002) |
+| Two users in one test | API-SHOP-16..18, API-SHOP-22, FR-SHOP-ORD-03 | A second account, created only when a test asks for it |
+| Slow, late and failed replies | FR-SHOP-PRD-02, NFR-SHOP-PERF-02, NFR-SHOP-REL-01 | `page.route`, no fixed waits |
+| Stay under 10 logins and 300 requests per minute | SRS §2 | One login per worker; the limits count per email and per user |
+| Three browsers and a small screen | NFR-SHOP-COMP-01, NFR-SHOP-COMP-02 | Browser options of pytest-playwright, in the nightly run |
+
+## 2. Overview
+
+```mermaid
+flowchart TD
+    tests["Tests<br/>tests/ui/shop and tests/api/shop"]
+    fixtures["Fixtures<br/>conftest.py"]
+    pages["Page objects<br/>src/pages/shop"]
+    client["ShopApiClient<br/>src/api/shop_api_client.py"]
+    data["Test data<br/>src/data/shop_factories.py"]
+    paths["Paths<br/>src/api/endpoints.py"]
+    app["ShopSphere<br/>web UI and API"]
+
+    tests --> fixtures
+    tests --> pages
+    tests --> client
+    fixtures --> client
+    fixtures --> data
+    pages --> paths
+    client --> paths
+    pages --> app
+    client --> app
+```
+
+## 3. Folders
+
+Only new files are listed. The TicketTrail files stay where they are.
+
+```text
+conftest.py                     + a "ShopSphere" section with the fixtures from section 4
+src/api/shop_api_client.py      one method per API request
+src/data/shop_factories.py      new account data: unique email, 10-digit phone, strong password
+src/pages/shop/                 login, register, reset_password, products, product_details,
+                                cart, checkout, thank_you, orders, order_details, menu
+tests/api/shop/                 test_shop_auth, test_shop_products, test_shop_cart, test_shop_orders
+tests/ui/shop/                  test_shop_auth, test_shop_products, test_shop_cart, test_shop_checkout, test_shop_orders
+```
+
+`src/api/endpoints.py` already has the ShopSphere paths. The menu (cart count, Sign Out) is on every dashboard page, so it is one shared class.
+
+## 4. Fixtures
+
+| Fixture | Lives for | What it gives |
+|---|---|---|
+| `shop_user` | the worker | A new account, logged in once: email, password, user id, token. Its printed text hides the values |
+| `shop_other_user` | the worker | A second account, created only when a test uses it |
+| `anon_shop_api` | one test | API client without a login |
+| `shop_api` | one test | API client logged in as `shop_user` |
+| `empty_cart` | one test | Empties the cart of `shop_user` before and after the test |
+| `shop_order_factory` | one test | Creates orders through the API and deletes them after the test |
+| `shop_page` | one test | Browser page already logged in as `shop_user` |
+
+```mermaid
+sequenceDiagram
+    participant W as Worker
+    participant API as ShopSphere API
+    participant T as Test
+    W->>API: register a new account
+    W->>API: log in once
+    API-->>W: token and userId
+    loop every test in this worker
+        W->>API: empty the cart
+        W->>T: run the test
+        T->>API: use the app
+        W->>API: delete orders, empty the cart
+    end
+```
+
+UI tests that place an order through the screen delete it afterwards using the ids from the create-order reply.
+
+## 5. Login
+
+1. `shop_user` logs in through the API and keeps the token in memory. It is not written to a shared file.
+2. `shop_page` starts with `token`, `userId` and `userEmail` in `localStorage`. The API reference describes this way of
+   skipping the login page **[verify that it works]**.
+3. Only login, registration and password reset tests use the forms.
+4. Sign Out tests log in again for a token of their own. We assume Sign Out ends only that token **[verify]**. If it ends every
+   token of the account, these tests create their own account.
+5. The login limit test uses a made-up email. Password reset tests create their own account, because they change its password.
+
+## 6. Rules for stable tests
+
+| Topic | Rule |
+|---|---|
+| Waiting | `expect(...)`, `page.expect_response`, `page.route`. Never `wait_for_timeout` or `time.sleep` |
+| Toasts | Check straight after the action, because they disappear after about 3.5 s |
+| Prices | Read them from the API in the test; never write a product price into a test |
+| Repeated buttons | Find the row by product name or order id first, then the button |
+| Element ids | Not used, because challenge mode can change them |
+| Late replies (FR-SHOP-PRD-02) | `page.route` holds the first reply until the second one has arrived |
+| Double click (FR-SHOP-CHK-08) | Count the create-order requests and the new orders in the API |
+| Known differences | Test what the SRS says, with `xfail(raises=SrsGapError, strict=True)` and an `srs-gap` note |
+
+## 7. Traceability
+
+- Names: `test_fr_shop_cart_01_should_<result>_when_<condition>`.
+- Markers: `srs("FR-SHOP-CART-01")`, priority, `ui` or `api`.
+- `python scripts/srs_review.py` finds the tests through the `srs` marker, so it can name the ShopSphere tests to recheck
+  when a requirement changes.
+
+## 8. Runs
+
+| Run | What | Workers |
+|---|---|---|
+| Every push and pull request | All API tests, and UI tests in Chromium | 2 on GitHub, 3 on a laptop |
+| Nightly | P1 UI tests in Firefox and WebKit, one after the other; small screen; challenge mode | 2 |
+| Manual | Token after 24 hours (NFR-SHOP-SEC-04) | — |
+
+ShopSphere needs no secrets on GitHub, because the tests create their accounts. The nightly run does not exist yet for either app.
+
+## 9. Security of test data
+
+- Accounts use made-up names and `@example.com` addresses. No real person's data is used.
+- Tokens and passwords are never printed. `ShopUser` hides them, as `Credentials` does today.
+- Playwright traces of failed UI tests can contain a token or password. Both belong to a throwaway account, and the token
+  expires after 24 hours. Reports are still kept only for a short time.
+- Never reset the password of an account that the tests did not create.
+
+## 10. Risks
+
+| # | Risk | How we notice | Response |
+|---|---|---|---|
+| A1 | Registration is broken or refused, so **every** ShopSphere test fails | `shop_user` stops with one clear message | Registration is P1, so this is a real finding. Report it first |
+| A2 | Many accounts pile up on the public site | About 3 to 10 new accounts per run (ADR-0002) | They expire after 30 days. If the site owner objects, reuse accounts between runs |
+| A3 | `@example.com` addresses are refused **[verify]** | Registration returns 422 | Use another address pattern, chosen by the project owner |
+| A4 | Setting `localStorage` does not log the browser in **[verify]** | `shop_page` lands on the login page | Log in once through the form and save the browser session |
+| A5 | Both apps run at the same time and the site slows down | More timeouts than usual | Lower the number of workers |
+
+## 11. Open decisions for the owner
+
+1. **New package:** the accessibility check (NFR-SHOP-A11Y-01) needs `axe-playwright-python`. It is not installed. TicketTrail waits for the same decision.
+2. **CLAUDE.md:** its credentials rule says "own account only, from `.env`". ADR-0002 needs an exception for ShopSphere.
