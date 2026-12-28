@@ -1,4 +1,4 @@
-# ShopSphere — Software Requirements Specification (v0.3 draft, 28 Dec 2026)
+# ShopSphere — Software Requirements Specification (v0.4 draft, 28 Dec 2026)
 
 > **Draft, not yet approved by the project owner.** Built from the live pages, the app's own JavaScript, the published API
 > reference and API calls without a login on 28 Dec 2026. Nobody logged in, so behaviour behind the login comes from the
@@ -83,29 +83,29 @@ P1 = must work for release · P2 = important · P3 = nice to have
 | FR-SHOP-PWD-01 | Set a new password | P1 | Registered email + its phone number + compliant matching passwords → login page with a success toast **[verify text]**; the new password works and the old one fails |
 | FR-SHOP-PWD-02 | Email and phone must belong to one account | P1 | No match → toast "No account matches this email and mobile number."; no password is changed |
 | FR-SHOP-PWD-03 | Reset form is validated | P2 | Empty email → toast "Please Enter Email"; empty password → "Please Enter New password"; neither sends a request. The API rejects the rest, shown as a toast: empty phone → "The user mobile field is required."; 9 digits → "The user mobile field must be 10 digits."; mismatch → "Password and Confirm Password must match with each other."; weak password → as FR-SHOP-REG-04. No password is changed |
-| FR-SHOP-PWD-04 | Reset attempts are limited | P2 | More than 10 wrong email + phone attempts in one minute for one email are refused **[proposed limit, same as login; none is documented]** |
+| FR-SHOP-PWD-04 | Reset attempts are limited | P2 | More than 10 wrong email + phone attempts in one minute for one email are refused with 429 and an error toast **[verify; proposed limit, same as login; none is documented]** |
 
 ### 3.4 Products (FR-SHOP-PRD)
 | ID | Requirement | P | Acceptance criteria |
 |---|---|---|---|
-| FR-SHOP-PRD-01 | List products | P1 | The dashboard shows one card per product with image, name, price, View and Add To Cart; "Showing N results" equals the number of cards and the API `count` |
-| FR-SHOP-PRD-02 | Search by name | P2 | Typing sends one request after a 400 ms pause; only products whose name contains the text are shown; upper/lower case makes no difference **[verify]** |
-| FR-SHOP-PRD-03 | Filter by price range | P2 | Only products with Min ≤ price ≤ Max are shown **[verify limits are included]** |
+| FR-SHOP-PRD-01 | List products | P1 | The dashboard shows one card per product with image, name, price, View and Add To Cart; "Showing N results" equals the number of cards and the API `count`. Prices have thousands separators, and 2 decimals when there are cents (`$ 10.50`, `$ 1,200`) |
+| FR-SHOP-PRD-02 | Search by name | P2 | Typing sends one request after a 400 ms pause; only products whose name contains the text are shown; upper/lower case makes no difference **[verify]**. The results always match the current filters, also when an older reply arrives late |
+| FR-SHOP-PRD-03 | Filter by price range | P2 | Only products with Min ≤ price ≤ Max are shown **[verify limits are included]**; Min above Max → no products **[verify]** |
 | FR-SHOP-PRD-04 | Filter by category, sub category and "Search For" | P2 | Several values in one group widen the result (OR); different groups narrow it (AND) **[verify]** |
 | FR-SHOP-PRD-05 | No results | P2 | No match → "No Products Found" and "Showing 0 results" |
 | FR-SHOP-PRD-06 | Clear filters | P2 | Clear filters empties every filter and shows all products again |
 | FR-SHOP-PRD-07 | Product details | P1 | View opens `/client/dashboard/product-details/{id}` with name, price, category line, description, image and Add to Cart, equal to the API data |
-| FR-SHOP-PRD-08 | Unknown product | P3 | An unknown product id shows an error toast and no product data |
+| FR-SHOP-PRD-08 | Unknown product | P3 | An unknown product id shows an error toast **[verify text]**, a "not found" message that stays on the page, and no product data |
 
 ### 3.5 Cart (FR-SHOP-CART)
 | ID | Requirement | P | Acceptance criteria |
 |---|---|---|---|
-| FR-SHOP-CART-01 | Add to cart | P1 | Add To Cart on the list or the details page → toast "Product Added To Cart"; the cart count in the menu changes to the API `count` |
-| FR-SHOP-CART-02 | Adding the same product again raises its quantity | P1 | The cart has one line for the product with "Quantity: 2" **[verify]** |
-| FR-SHOP-CART-03 | Cart shows correct amounts | P1 | Each line shows name, price, quantity and price × quantity; Subtotal and Total equal the sum of the lines |
-| FR-SHOP-CART-04 | Remove from cart | P1 | Delete → toast; the line is gone; the count and total are updated **[verify the whole line is removed when quantity > 1]** |
+| FR-SHOP-CART-01 | Add to cart | P1 | Add To Cart on the list or the details page → toast "Product Added To Cart"; the cart count in the menu changes to the API `count`, which is the total number of units in the cart **[verify]** |
+| FR-SHOP-CART-02 | Adding the same product again raises its quantity | P1 | The cart has one line for the product with "Quantity: 2" **[verify]**; there is no maximum quantity **[verify]** |
+| FR-SHOP-CART-03 | Cart shows correct amounts | P1 | Each line shows name, price, quantity and price × quantity; Subtotal and Total equal the sum of the lines; price format as in FR-SHOP-PRD-01 |
+| FR-SHOP-CART-04 | Remove from cart | P1 | Delete → toast; the whole line is gone, also when its quantity is above 1 **[verify]**; the count and total are updated |
 | FR-SHOP-CART-05 | Empty cart | P2 | "No Products in Your Cart !" with a Continue Shopping link; Checkout is hidden |
-| FR-SHOP-CART-06 | Cart is kept between sessions | P2 | After Sign Out and a new login, the cart has the same lines **[verify]** |
+| FR-SHOP-CART-06 | Cart is kept between sessions | P2 | After Sign Out and a new login, the cart has the same lines, for up to 7 days **[verify]** |
 
 ### 3.6 Checkout (FR-SHOP-CHK)
 | ID | Requirement | P | Acceptance criteria |
@@ -144,11 +144,11 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 | API-SHOP-05 | Current user: `GET /auth/me` | P2 | 200 with `userId`, `firstName`, `lastName`, `userEmail`; no password data |
 | API-SHOP-06 | Logout: `POST /auth/logout` | P1 | 200 "Logout Successfully"; the same token then gets 401 **[verify]** |
 | API-SHOP-07 | Password reset: `POST /auth/password-new` | P1 | Match → 200; no match → 404 "No account matches this email and mobile number." (confirmed); invalid body → 422 (confirmed); demo account → 403 (from the reference, **do not test**: it targets the shared account) |
-| API-SHOP-08 | List products: `POST /product/get-all-products` | P1 | Empty body → 200 with all products in `data[]`, and `count` equal to its length; each filter returns only matching products |
+| API-SHOP-08 | List products: `POST /product/get-all-products` | P1 | Empty body → 200 with all products in `data[]`, and `count` equal to its length; each filter returns only matching products; `minPrice` above `maxPrice` → 200 with empty `data` **[verify]**; negative or non-numeric price → 422 **[verify]** |
 | API-SHOP-09 | Product details: `GET /product/get-product-detail/{id}` | P1 | 200 with `data`; unknown id → 404 |
 | API-SHOP-10 | Add to cart: `POST /user/add-to-cart` | P1 | 200 "Product Added To Cart" with the new `count`; unknown or missing `productId` → 4xx and the cart is unchanged **[verify code]** |
-| API-SHOP-11 | Read cart: `GET /user/get-cart-products`, `GET /user/get-cart-count` | P1 | 200; both return the same `count`; each product has a `quantity` **[verify whether count is lines or units]** |
-| API-SHOP-12 | Remove from cart: `DELETE /user/remove-from-cart/{productId}` | P1 | 200 and the product is gone; not in the cart → 404 |
+| API-SHOP-11 | Read cart: `GET /user/get-cart-products`, `GET /user/get-cart-count` | P1 | 200; both return the same `count`; `count` is the total number of units **[verify]**; each product has a `quantity` |
+| API-SHOP-12 | Remove from cart: `DELETE /user/remove-from-cart/{productId}` | P1 | 200 and the whole line is gone, also when its quantity is above 1 **[verify]**; not in the cart → 404 |
 | API-SHOP-13 | Coupon: `POST /order/apply-coupon` | P1 | `PRACTICE10` → 10, `QA25` → 25, `FREESHIP` → 5 in `discountPercent`; `EXPIRED50` or unknown → 404 "Invalid Coupon" |
 | API-SHOP-14 | Create order: `POST /order/create-order` | P1 | 201 with one id in `orders[]` per requested item; missing or unknown country, unknown product, empty `orders` or invalid `couponCode` → 4xx and no order is created **[verify codes]**. All or nothing: one invalid item in the request means no order at all **[verify]**. The same request sent twice creates two sets of orders, so the UI must prevent it (FR-SHOP-CHK-08) **[verify]** |
 | API-SHOP-15 | Order price is set by the server | P1 | `orderPrice` equals the catalogue price less the coupon discount, rounded to 2 decimals; the order prices add up to the Total shown at checkout; a price sent by the client is ignored **[verify]** |
@@ -158,11 +158,12 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 | API-SHOP-19 | CSV: `GET /order/download-csv` | P2 | 200 `text/csv` as an attachment, with only the user's own orders |
 | API-SHOP-20 | Login rate limit | P2 | More than 10 login attempts in one minute for one email → 429 **[verify code and message]** |
 | API-SHOP-21 | Errors show no internal details | P2 | Every 4xx/5xx body has a `message` and no stack trace, SQL or file path |
+| API-SHOP-22 | Carts are private | P1 | User B adding, reading or removing products never shows or changes user A's cart: A's products, quantities and `count` stay the same |
 
 ## 5. Non-functional requirements
 | ID | Requirement | Measure |
 |---|---|---|
-| NFR-SHOP-SEC-01 | User data isolated | FR-SHOP-ORD-03 and API-SHOP-16 to API-SHOP-19 pass with two own accounts |
+| NFR-SHOP-SEC-01 | User data isolated | FR-SHOP-ORD-03 and API-SHOP-16 to API-SHOP-19 and API-SHOP-22 pass with two own accounts |
 | NFR-SHOP-SEC-02 | Passwords never exposed | The password is in no API response, URL or browser storage |
 | NFR-SHOP-SEC-03 | HTTPS only | `http://` requests redirect to `https://` (308 confirmed on the login page) |
 | NFR-SHOP-SEC-04 | Token lifetime | The token stops working (401) 24 hours after login **[verify]** |
@@ -179,9 +180,9 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 ### 6.1 Open questions
 - [ ] Is the cart emptied after an order is placed? Required since v0.3, but the UI code does not do it, so the API would have to (FR-SHOP-CHK-02, FR-SHOP-CHK-07)
 - [ ] Which orders does the CSV contain, and with which columns? (FR-SHOP-ORD-06, API-SHOP-19)
-- [ ] Is a cart count the number of lines or units? (API-SHOP-11)
+- [ ] Is the cart count really the number of units, as required since v0.4? (API-SHOP-11)
 - [ ] Does a password reset end existing sessions? (FR-SHOP-PWD-01)
-- [ ] What happens when Min Price is higher than Max Price? The UI does not check it (FR-SHOP-PRD-03)
+- [ ] What happens when Min Price is higher than Max Price? The UI does not check it. Required since v0.4: no products (FR-SHOP-PRD-03, API-SHOP-08)
 - [ ] Is there a maximum quantity, or stock limit? None is documented (FR-SHOP-CART-02)
 
 ### 6.2 Possible defects or SRS gaps
@@ -199,6 +200,10 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 | 10 | The password reset page does not compare the two passwords or check the phone number before sending, unlike the registration page | app JS | FR-SHOP-PWD-03 |
 | 11 | No limit on password reset attempts is documented, so phone numbers could be guessed | API reference | FR-SHOP-PWD-04 |
 | 12 | The last order ids stay in the tab's `sessionStorage` after Sign Out, so the next user of that tab can see them on the thank-you page | app JS | FR-SHOP-ORD-07 |
+| 13 | Product searches are not cancelled and late replies are not ignored, so an older result can replace a newer one | app JS | FR-SHOP-PRD-02 |
+| 14 | The cart page has no way to change a quantity; the user can only delete the line | app JS | FR-SHOP-CART-02 |
+| 15 | Prices with cents lose the last zero: 10.50 is shown as `$ 10.5` | app JS | FR-SHOP-PRD-01, FR-SHOP-CART-03 |
+| 16 | For an unknown product the page stays blank after the toast disappears | app JS | FR-SHOP-PRD-08 |
 
 ## 7. Change history
 
@@ -207,3 +212,4 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 | v0.1 | 28 Dec 2026 | Claude Code (requested by the project owner) | First draft, waiting for the owner's review |
 | v0.2 | 28 Dec 2026 | Claude Code (changes approved by the project owner) | Applied round SRS-R1 (accounts and login): test account rules, missing validation cases, email case rule; new FR-SHOP-PWD-04 |
 | v0.3 | 28 Dec 2026 | Claude Code (changes approved by the project owner) | Applied round SRS-R2 (checkout and orders): cart after order, rounding, all-or-nothing orders, coupon rules; new FR-SHOP-CHK-10 and FR-SHOP-ORD-07 |
+| v0.4 | 28 Dec 2026 | Claude Code (changes approved by the project owner) | Applied round SRS-R3 (products and cart): count in units, price format, filter edge cases; new API-SHOP-22 (private carts) |

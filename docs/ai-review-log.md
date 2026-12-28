@@ -132,3 +132,24 @@ One section per review round.
 | 8 | Low | No sort order for the order list | FR-SHOP-ORD-01 | **Applied**, `[verify]` | FR-SHOP-ORD-01 |
 | 9 | Low | Coupon case and reuse rules missing | FR-SHOP-CHK-04 | **Applied**, `[verify]` | FR-SHOP-CHK-03 |
 | 10 | Low | Country name must match exactly | FR-SHOP-CHK-06 | **Applied** | FR-SHOP-CHK-06 |
+
+**Status:** on 28 Dec 2026 the owner approved these 22 requirements as reviewed (`docs/srs-review-status.md`).
+
+## SRS-R3 (28 Dec 2026): ShopSphere SRS review, products and cart
+
+- Reviewer: Claude Code (`/review-srs`). The same AI wrote the draft, so this is not an independent review.
+- Scope: `docs/srs/shopsphere.md` v0.3: FR-SHOP-PRD-01..08, FR-SHOP-CART-01..06, FR-SHOP-PWD-04, API-SHOP-08..12.
+- Owner decision (28 Dec 2026): "apply all". Applied in SRS v0.4.
+
+| # | Severity | Finding | SRS ID | Decision | Applied in |
+|---|---|---|---|---|---|
+| 1 | High | No requirement that carts are private | API-SHOP-11, API-SHOP-12 | **Applied** | new API-SHOP-22, NFR-SHOP-SEC-01 |
+| 2 | High | Cart count not defined as lines or units | FR-SHOP-CART-01, API-SHOP-11 | **Applied:** units, `[verify]` | FR-SHOP-CART-01, API-SHOP-11 |
+| 3 | Medium | A late reply can replace newer search results | FR-SHOP-PRD-02 | **Applied**, logged as a possible defect | FR-SHOP-PRD-02, §6.2 #13 |
+| 4 | Medium | No result for Min above Max or invalid filter values | FR-SHOP-PRD-03, API-SHOP-08 | **Applied**, `[verify]` | FR-SHOP-PRD-03, API-SHOP-08 |
+| 5 | Medium | No maximum quantity; no way to reduce it | FR-SHOP-CART-02 | **Applied:** no limit `[verify]`; missing control logged | FR-SHOP-CART-02, §6.2 #14 |
+| 6 | Medium | Delete: whole line or one unit? | FR-SHOP-CART-04, API-SHOP-12 | **Applied:** whole line, `[verify]` | FR-SHOP-CART-04, API-SHOP-12 |
+| 7 | Low | No time limit for keeping a cart | FR-SHOP-CART-06 | **Applied:** up to 7 days, `[verify]` | FR-SHOP-CART-06 |
+| 8 | Low | No price format | FR-SHOP-CART-03, FR-SHOP-PRD-01 | **Applied**, logged as a possible defect | FR-SHOP-PRD-01, FR-SHOP-CART-03, §6.2 #15 |
+| 9 | Low | Unknown product: text missing, page stays blank | FR-SHOP-PRD-08 | **Applied**, logged as a possible defect | FR-SHOP-PRD-08, §6.2 #16 |
+| 10 | Low | No code or message for a refused reset attempt | FR-SHOP-PWD-04 | **Applied:** 429, `[verify]` | FR-SHOP-PWD-04 |
