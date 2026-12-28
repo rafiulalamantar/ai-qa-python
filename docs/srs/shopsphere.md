@@ -1,4 +1,4 @@
-# ShopSphere — Software Requirements Specification (v0.1 draft, 28 Dec 2026)
+# ShopSphere — Software Requirements Specification (v0.2 draft, 28 Dec 2026)
 
 > **Draft, not yet approved by the project owner.** Built from the live pages, the app's own JavaScript, the published API
 > reference and API calls without a login on 28 Dec 2026. Nobody logged in, so behaviour behind the login comes from the
@@ -46,6 +46,11 @@ checkout with coupon, order confirmation, order history and details, CSV downloa
 
 **Assumptions:** the catalogue has 12 products (stated on the login page) that tests don't change; tests use the tester's
 own ShopSphere account **[verify whether a TicketTrail account also works here]**; tests remove their cart items and orders.
+Emails are not case-sensitive: `User@x.com` and `user@x.com` are the same account in registration, login and password reset **[verify]**.
+
+**Test accounts** (owner decision, SRS-R1): the API cannot delete an account, so tests of successful registration and password
+reset may create a few throwaway accounts with made-up details. These accounts expire after 30 days. A password reset test never
+uses the main test account, because it would break the other tests' login.
 
 ## 3. Functional requirements
 
@@ -56,8 +61,8 @@ P1 = must work for release · P2 = important · P3 = nice to have
 |---|---|---|---|
 | FR-SHOP-REG-01 | Register a new account | P1 | Valid First Name, Last Name, unique Email, 10-digit Phone Number, matching compliant passwords and the 18+ box checked → toast "Registered Successfully", heading "Account Created Successfully" and a Login link; the new account can log in |
 | FR-SHOP-REG-02 | Names, email, phone and age box are checked before sending | P1 | Each invalid field shows its message: "*First Name is required", "*Last Name is required", "*Enter a valid email", "*Phone Number must be 10 digit", "*Please check above checkbox"; no `POST /auth/register` request is sent |
-| FR-SHOP-REG-03 | Email must be unique | P1 | Registering an existing email → error toast **[verify text]**; the existing account's password still works |
-| FR-SHOP-REG-04 | Password: 8+ characters with upper case, lower case, number and symbol | P1 | `Abcdef1!` accepted. `Abc1!xy` (7), `abcdef1!` (no upper), `ABCDEF1!` (no lower), `Abcdefg!` (no number), `Abcdefg1` (no symbol) are each rejected with an error toast that names the missing rule |
+| FR-SHOP-REG-03 | Email must be unique | P1 | Registering an existing email, also in different upper/lower case, → error toast **[verify text]**; the existing account's password still works |
+| FR-SHOP-REG-04 | Password: 8+ characters with upper case, lower case, number and symbol | P1 | `Abcdef1!` accepted. `Abc1!xy` (7), `abcdef1!` (no upper), `ABCDEF1!` (no lower), `Abcdefg!` (no number), `Abcdefg1` (no symbol) are each rejected with an error toast that names the missing rule. Empty password and confirmation → toast "The user password field is required." |
 | FR-SHOP-REG-05 | Passwords must match | P1 | Mismatch → toast "Password and Confirm Password must match with each other."; no request is sent |
 | FR-SHOP-REG-06 | Occupation and Gender are optional | P3 | Registration succeeds with both left empty **[verify]** |
 
@@ -65,8 +70,8 @@ P1 = must work for release · P2 = important · P3 = nice to have
 | ID | Requirement | P | Acceptance criteria |
 |---|---|---|---|
 | FR-SHOP-AUTH-01 | Log in with email and password | P1 | Valid credentials → `/client/dashboard/dash` with toast "Login Successfully"; `token`, `userId` and `userEmail` are stored |
-| FR-SHOP-AUTH-02 | Wrong credentials rejected with one generic message | P1 | Wrong password and unknown email both show the toast "Incorrect email or password."; the user stays on login and no token is stored |
-| FR-SHOP-AUTH-03 | Empty login fields rejected before sending | P1 | Empty email → "*Email is required"; empty password → "*Password is required"; both empty → both messages; no `POST /auth/login` request is sent |
+| FR-SHOP-AUTH-02 | Wrong credentials rejected with one generic message | P1 | Wrong password and unknown email both show the toast "Incorrect email or password." **[verify for a wrong password]**; the user stays on login and no token is stored. After too many attempts (API-SHOP-20) an error toast is shown **[verify text]** and login works again once the limit has passed |
+| FR-SHOP-AUTH-03 | Login fields are validated | P1 | Empty email → "*Email is required"; empty password → "*Password is required"; both empty → both messages; no `POST /auth/login` request is sent in these cases. Badly formed email → toast "The user email field must be a valid email address." (a request may be sent) |
 | FR-SHOP-AUTH-04 | Dashboard pages need a session | P1 | With no token, opening any `/client/dashboard/*` page (`dash`, `product-details/{id}`, `cart`, `order`, `thanks`, `myorders`, `order-details/{id}`) → login page with "Please login to continue" |
 | FR-SHOP-AUTH-05 | Rejected token ends the session | P1 | With an invalid or expired token, loading a dashboard page that calls the API → login page with "Session expired, please login again"; all three stored values are removed |
 | FR-SHOP-AUTH-06 | Sign out | P1 | Sign Out → login page with "Logout Successfully"; all three stored values are removed; the old token gets 401 from `GET /auth/me` **[verify]** |
@@ -77,7 +82,8 @@ P1 = must work for release · P2 = important · P3 = nice to have
 |---|---|---|---|
 | FR-SHOP-PWD-01 | Set a new password | P1 | Registered email + its phone number + compliant matching passwords → login page with a success toast **[verify text]**; the new password works and the old one fails |
 | FR-SHOP-PWD-02 | Email and phone must belong to one account | P1 | No match → toast "No account matches this email and mobile number."; no password is changed |
-| FR-SHOP-PWD-03 | Reset form is validated | P2 | Empty email → toast "Please Enter Email"; empty password → "Please Enter New password"; neither sends a request. Weak or mismatched passwords are rejected with the rules of FR-SHOP-REG-04 and FR-SHOP-REG-05 |
+| FR-SHOP-PWD-03 | Reset form is validated | P2 | Empty email → toast "Please Enter Email"; empty password → "Please Enter New password"; neither sends a request. The API rejects the rest, shown as a toast: empty phone → "The user mobile field is required."; 9 digits → "The user mobile field must be 10 digits."; mismatch → "Password and Confirm Password must match with each other."; weak password → as FR-SHOP-REG-04. No password is changed |
+| FR-SHOP-PWD-04 | Reset attempts are limited | P2 | More than 10 wrong email + phone attempts in one minute for one email are refused **[proposed limit, same as login; none is documented]** |
 
 ### 3.4 Products (FR-SHOP-PRD)
 | ID | Requirement | P | Acceptance criteria |
@@ -179,7 +185,7 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 ### 6.2 Possible defects or SRS gaps
 | # | Observation | Source | Affects |
 |---|---|---|---|
-| 1 | A password can be reset with only an email and phone number: no emailed link or code. Anyone who knows both can take over the account | page + API reference | FR-SHOP-PWD-01 |
+| 1 | A password can be reset with only an email and phone number: no emailed link or code. Anyone who knows both can take over the account. **Owner decision (SRS-R1):** accepted for this practice app, stays logged as a possible defect | page + API reference | FR-SHOP-PWD-01 |
 | 2 | The 18+ box is checked only in the browser. It is not sent to the API, and the API's required-field errors do not mention it | app JS + probe | FR-SHOP-REG-02, API-SHOP-01 |
 | 3 | Place Order is not disabled while the request runs, so a double click may create duplicate orders | app JS | FR-SHOP-CHK-08 |
 | 4 | Card number, CVV and name are never checked or sent. An order can be placed with them empty (the page says it is a practice form) | page + app JS | FR-SHOP-CHK-07 |
@@ -188,9 +194,12 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 | 7 | The login page says carts and orders are cleaned up after a week; the API reference mentions only orders | page vs reference | FR-SHOP-CART-06 |
 | 8 | Trying a second, invalid coupon removes a valid one already applied | app JS | FR-SHOP-CHK-04 |
 | 9 | Registration tells whether an email is already registered, although login does not | API reference | API-SHOP-01 |
+| 10 | The password reset page does not compare the two passwords or check the phone number before sending, unlike the registration page | app JS | FR-SHOP-PWD-03 |
+| 11 | No limit on password reset attempts is documented, so phone numbers could be guessed | API reference | FR-SHOP-PWD-04 |
 
 ## 7. Change history
 
 | Version | Date | Author | Change |
 |---|---|---|---|
 | v0.1 | 28 Dec 2026 | Claude Code (requested by the project owner) | First draft, waiting for the owner's review |
+| v0.2 | 28 Dec 2026 | Claude Code (changes approved by the project owner) | Applied round SRS-R1 (accounts and login): test account rules, missing validation cases, email case rule; new FR-SHOP-PWD-04 |

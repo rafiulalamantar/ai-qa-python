@@ -92,3 +92,22 @@ One section per review round.
 | 8 | Medium | 3 s and 0.5 s timing checks are flaky on a shared public site | NFR-PERF-02, NFR-PERF-03, NFR-REL-03 | Not applied in this round | — |
 | 9 | Medium | Boundary and negative cases not planned explicitly; phone "10-digit" vs "≥10 chars" | FR-SEAT-02, FR-BKG-01, API-04, API-05, API-08 | Not applied in this round | — |
 | 10 | Low | "availableSeats never < 0" and seat release on clear-all can't be proven without DB access; no injection charter | NFR-REL-02, API-16, — (SRS gap) | Not applied in this round | — |
+
+## SRS-R1 (28 Dec 2026): ShopSphere SRS review, accounts and login
+
+- Reviewer: Claude Code (`/review-srs`). The same AI wrote the draft, so this is not an independent review.
+- Scope: `docs/srs/shopsphere.md` v0.1: FR-SHOP-REG-01..06, FR-SHOP-AUTH-01..07, FR-SHOP-PWD-01..03, API-SHOP-01, 02, 06, 07.
+- Owner decision (28 Dec 2026): "apply all". Applied in SRS v0.2.
+
+| # | Severity | Finding | SRS ID | Decision | Applied in |
+|---|---|---|---|---|---|
+| 1 | High | Password reset needs only email + phone; no attempt limit | FR-SHOP-PWD-01, API-SHOP-07 | **Accepted** for a practice app, stays a possible defect. **Applied:** attempt limit | FR-SHOP-PWD-04, §6.2 #1, #11 |
+| 2 | High | Registration tests create accounts that cannot be deleted | FR-SHOP-REG-01, API-SHOP-01 | **Applied:** a few throwaway accounts are allowed | §2 Test accounts |
+| 3 | High | A password reset test breaks the main account's login | FR-SHOP-PWD-01 | **Applied:** never use the main account | §2 Test accounts |
+| 4 | Medium | Mismatched passwords on reset contradict FR-SHOP-REG-05 | FR-SHOP-PWD-03 | **Applied** | FR-SHOP-PWD-03, §6.2 #10 |
+| 5 | Medium | Empty or short phone on reset not covered | FR-SHOP-PWD-03 | **Applied** | FR-SHOP-PWD-03 |
+| 6 | Medium | Badly formed login email not covered | FR-SHOP-AUTH-03 | **Applied** | FR-SHOP-AUTH-03 |
+| 7 | Medium | UI result of the login limit not described | FR-SHOP-AUTH-02, API-SHOP-20 | **Applied**, text `[verify]` | FR-SHOP-AUTH-02 |
+| 8 | Medium | Empty registration password not covered | FR-SHOP-REG-04 | **Applied** | FR-SHOP-REG-04 |
+| 9 | Low | Message for a wrong password not confirmed | FR-SHOP-AUTH-02 | **Applied:** `[verify]` added | FR-SHOP-AUTH-02 |
+| 10 | Low | Email upper/lower case rule missing | FR-SHOP-REG-03, FR-SHOP-AUTH-01 | **Applied**, `[verify]` | §2 Assumptions, FR-SHOP-REG-03 |
