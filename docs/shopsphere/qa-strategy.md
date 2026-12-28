@@ -132,5 +132,5 @@ P1: automated plus exploratory. P2: automated where cheap. P3: spot check.
 | `[verify]` points still open | Test what the SRS says and log the difference; never weaken a check |
 
 ## 11. Open decisions for the owner
-1. Start date, end date and number of testers.
-2. Is 10 minutes the right limit for the GitHub run? It is a first proposal, without a measurement.
+1. Open: start date, end date and number of testers.
+2. Decided (28 Dec 2026): the GitHub run may take up to 10 minutes. This is a first limit without a measurement; check it after the first full run.

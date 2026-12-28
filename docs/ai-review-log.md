@@ -176,3 +176,16 @@ One section per review round.
 | 10 | Low | No small-screen requirement | NFR-SHOP-COMP-01 | **Applied** | new NFR-SHOP-COMP-02 |
 
 **Status:** on 28 Dec 2026 the owner approved these 19 requirements, and the 3 new ones, as reviewed.
+
+## SRS-R5 (28 Dec 2026): ShopSphere SRS, results of the trial
+
+- Source: a trial by Claude Code with one throwaway account (28 Dec 2026), not a new review of the requirements.
+- Scope: the 26 requirements whose text changed in SRS v1.1: FR-SHOP-REG-03, FR-SHOP-REG-06, FR-SHOP-AUTH-02, FR-SHOP-AUTH-06, FR-SHOP-PWD-01, FR-SHOP-PRD-02, FR-SHOP-PRD-03, FR-SHOP-PRD-04, FR-SHOP-PRD-08, FR-SHOP-CART-01, FR-SHOP-CART-02, FR-SHOP-CART-04, FR-SHOP-CHK-03, FR-SHOP-CHK-07, FR-SHOP-CHK-08, FR-SHOP-ORD-01, FR-SHOP-ORD-06, API-SHOP-06, API-SHOP-08, API-SHOP-10, API-SHOP-11, API-SHOP-12, API-SHOP-14, API-SHOP-15, API-SHOP-18, API-SHOP-20.
+- Change: the trial's results replaced `[verify]` marks and added confirmed messages and status codes.
+- Owner decision (28 Dec 2026): "approve, mark SRS-R5". All 26 are marked as reviewed (`docs/srs-review-status.md`).
+
+| # | Severity | Finding | SRS ID | Decision | Applied in |
+|---|---|---|---|---|---|
+| 1 | Low | Unknown product or deleted order shows internal class names | API-SHOP-21, FR-SHOP-PRD-08, API-SHOP-18 | Logged as a possible defect | §6.2 #19 |
+| 2 | Low | Some error messages use internal field names | API-SHOP-14 | Logged as a possible defect | §6.2 #20 |
+| 3 | Low | A double click sent only one request, although the button is not disabled | FR-SHOP-CHK-08 | Logged; needs a proper test | §6.2 #3 |
