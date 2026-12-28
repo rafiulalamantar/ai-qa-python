@@ -765,6 +765,8 @@ def test_api_02_should_return_400_invalid_credentials_when_password_is_wrong(ano
 | File | Content |
 |---|---|
 | [docs/srs.md](docs/srs.md) | Requirements (`FR-*`, `API-*`, `NFR-*`): source of truth |
+| [docs/srs/shopsphere.md](docs/srs/shopsphere.md) | Requirements of the second app, ShopSphere (IDs with `SHOP`) |
+| [docs/shopsphere/system-design.md](docs/shopsphere/system-design.md) | ShopSphere system design: endpoints, data model, flows, risks |
 | [docs/architecture.md](docs/architecture.md) | System under test: endpoints, auth, flows, test seams, risks, gap analysis |
 | [docs/design/](docs/design/) | Data model, interfaces, design compliance review |
 | [docs/adr/](docs/adr/) | Architecture decision records |
