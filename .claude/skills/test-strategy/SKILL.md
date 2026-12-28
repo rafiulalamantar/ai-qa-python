@@ -26,7 +26,7 @@ Generate an actionable QA strategy tailored to the product, team, and risk profi
 
 ## Discovery Questions
 
-Before writing a single line of strategy, gather context. Check `.agents/qa-project-context.md` first — if it exists, use it as the foundation and skip questions already answered there.
+Before writing a single line of strategy, gather context. Read `CLAUDE.md`, `docs/srs/<app>.md` and the files in `docs/<app>/` first (`system-design.md` and `test-architecture.md`). Use them as the foundation and skip questions already answered there. If the app is not named, ask which one. Save the result in `docs/<app>/qa-strategy.md`.
 
 ### Product & Business Context
 - What is the product? (SaaS, e-commerce, API platform, mobile app, content site)
@@ -56,7 +56,7 @@ Before writing a single line of strategy, gather context. Check `.agents/qa-proj
 
 ---
 
-> **Calibrate to team maturity** (set `team_maturity` in `.agents/qa-project-context.md`):
+> **Calibrate to team maturity** (ask the user if `CLAUDE.md` and `docs/<app>/` do not show it):
 > - **startup** — Minimal pyramid: unit tests + a handful of critical E2E paths. Risk assessment covers the 3-5 highest-impact features only; widen the matrix as the team grows. Skip contract testing and formal metrics until CI runs reliably. Phase 1 under 4 weeks.
 > - **growing** — Full pyramid with defined coverage targets, flakiness thresholds, and CI quality gates. Add risk-based prioritization. Scale coverage targets with team capacity: raise them when the people arrive, not before.
 > - **established** — SLA-backed quality gates, multi-environment coverage, advanced tooling (contract testing, chaos, observability), and formal review cadence.

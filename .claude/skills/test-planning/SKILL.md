@@ -34,7 +34,7 @@ Create actionable test plans for sprints and releases. A test plan answers four 
 
 ## Discovery Questions
 
-Before writing a test plan, gather context. Check `.agents/qa-project-context.md` first -- if it exists, use it as the foundation and skip questions already answered there.
+Before writing a test plan, gather context. Read `CLAUDE.md`, `docs/srs/<app>.md` and the files in `docs/<app>/` first (above all `qa-strategy.md` and `test-architecture.md`). Use them as the foundation and skip questions already answered there. If the app is not named, ask which one. Save the result in `docs/<app>/test-plan.md`.
 
 ### Scope
 
@@ -263,4 +263,4 @@ Open the produced plan and confirm: every in-scope ticket ID from the sprint boa
 - **release-readiness** -- The go/no-go decision that the release test plan's exit criteria feed into; this skill builds the plan, that one makes the ship call.
 - **qa-metrics** -- Metrics like defect escape rate and estimation accuracy that improve future test plans.
 - **exploratory-testing** -- Structured exploratory sessions referenced in the manual testing sections of the plan.
-- **qa-project-context** -- The project context file that provides baseline answers to discovery questions.
+- **Project context** (not a skill) -- `CLAUDE.md`, `docs/srs/<app>.md` and `docs/<app>/` provide the baseline answers to discovery questions.

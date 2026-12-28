@@ -36,7 +36,7 @@ Equal coverage across all features wastes effort on low-risk areas while leaving
 
 ## Discovery Questions
 
-Check `.agents/qa-project-context.md` first — if it exists, use it as the foundation and skip questions already answered there. Gather the rest from stakeholders across engineering, product, and operations.
+Read `CLAUDE.md`, `docs/srs/<app>.md` and the files in `docs/<app>/` first (above all `system-design.md` and `defects.md`). Use them as the foundation and skip questions already answered there. If the app is not named, ask which one. Gather the rest from stakeholders across engineering, product, and operations.
 
 ### Revenue-Critical Flows
 - Which user flows directly generate revenue? (checkout, subscription, billing, upgrades)
@@ -309,7 +309,7 @@ Severity is how bad a failure is; priority is how urgently to test it. A catastr
 
 Prove the matrix is real and aligned before calling it done — smallest check first:
 
-- **Artifact exists and is tracked:** `git ls-files | grep -E 'risk-matrix|qa-project-context'` returns the file. An untracked draft on someone's laptop is not a risk model.
+- **Artifact exists and is tracked:** `git ls-files docs/<app>` lists the file with the matrix: `qa-strategy.md` or `extra/risk-matrix.md`. An untracked draft on someone's laptop is not a risk model.
 - **Every in-scope feature is scored:** grep the artifact for rows missing an impact or probability number. A feature with a name but no score is a gap, not a low risk.
 - **Top items have failure mode analysis:** every item scoring ≥ 10 has a block with all five fields (Trigger, Blast Radius, Detection Method, Current Mitigation, Gap). A failure mode with an empty Gap line was not actually analyzed.
 - **Coverage aligns to the heatmap:** for each CRITICAL/HIGH feature, confirm the prescribed coverage from the Phase-5 table actually exists (run the suite, check the coverage report's per-module numbers against the target). If the heatmap says CRITICAL but the module has 40% branch coverage and no E2E, the exercise was Risk Theater.
@@ -317,7 +317,7 @@ Prove the matrix is real and aligned before calling it done — smallest check f
 
 ## Done When
 
-- A scored risk matrix exists as a tracked artifact (`.agents/qa-project-context.md` risk section or a committed `risk-matrix.md`), with every in-scope feature scored on impact (1-5) and probability (1-5)
+- A scored risk matrix exists as a tracked artifact (the risk section of `docs/<app>/qa-strategy.md`, or `docs/<app>/extra/risk-matrix.md` if there is no strategy yet), with every in-scope feature scored on impact (1-5) and probability (1-5)
 - Each feature's composite score places it in a named zone (CRITICAL, HIGH, MEDIUM, or LOW) with a corresponding testing action assigned
 - Every feature scoring ≥ 10 has a completed failure mode analysis with trigger, blast radius, detection method, current mitigation, and gap documented
 - Coverage requirements per zone are mapped against current coverage, with each gap assigned a Priority (P0-P3), an Owner, and a Target Sprint
@@ -334,4 +334,4 @@ Prove the matrix is real and aligned before calling it done — smallest check f
 - **release-readiness** — Go/no-go decisions reference the heatmap to confirm critical areas are covered.
 - **qa-metrics** — Defect escape rate and defect clustering feed back into risk reassessment.
 - **ai-system-testing** — Building the eval suites that mitigate the Phase-3 AI/LLM failure classes.
-- **qa-project-context** — Captures the critical flows, fragile areas, and dependencies this skill consumes and writes the risk matrix back into.
+- **Project context** (not a skill) — `CLAUDE.md`, `docs/srs/<app>.md` and `docs/<app>/` hold the critical flows, fragile areas, and dependencies this skill consumes.

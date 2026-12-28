@@ -29,6 +29,8 @@ Only this file or area, if the user named one: `$ARGUMENTS`
 - **Complete:** invalid input, limits and error cases are covered.
 - **Consistent:** no conflict with another requirement or with the known differences in section 6 of the SRS.
 - **Priority:** present, and it fits the risk.
+- **Source** (only if the table has this column): present. A P1 requirement with the source `Observed` needs the owner's
+  confirmation that the app *should* do this, so report it as a finding.
 
 ## Output
 1. One line: `Scope: <n> new, <n> changed, <n> open, <n> related, <n> skipped`.

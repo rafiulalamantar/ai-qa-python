@@ -68,7 +68,7 @@ owner decides.
 
 | Step | Question it answers | Use | Result is saved in |
 |---|---|---|---|
-| 1. SRS | What must the app do? | [Prompt 01](prompts/01-write-srs.md) | `docs/srs/<app>.md` |
+| 1. SRS | What must the app do? | Bring in the SRS you received, or write one: [Prompt 01](prompts/01-write-srs.md) | `docs/srs/<app>.md` |
 | 2. SRS review | Are the requirements clear and testable? | `/review-srs` | `docs/ai-review-log.md`, `docs/srs-review-status.md` |
 | 3. System design | How is the app built? | [Prompt 02](prompts/02-system-design.md) | `docs/<app>/system-design.md` |
 | 4. Test architecture | How do we test it? | `/architecture-designer` | `docs/<app>/test-architecture.md`, `docs/adr/` |
@@ -176,7 +176,7 @@ flowchart TD
     ask["1. /review-srs docs/srs/&lt;app&gt;.md"]
     script["2. The skill runs scripts/srs_review.py<br/>and finds what is new or changed"]
     find["3. Result in the chat: a findings table<br/>no file changed"]
-    owner["4. You decide:<br/>apply all and mark SRS-R1 as reviewed"]
+    owner["4. You decide:<br/>accept or reject, then approve by ID"]
     log["5. Saved: docs/ai-review-log.md<br/>findings and decisions"]
     fix["5. Saved: the SRS<br/>only the accepted changes"]
     mark["6. Saved: docs/srs-review-status.md<br/>approved requirements"]
@@ -227,7 +227,7 @@ Use the prompt in [prompts/03-find-gaps.md](prompts/03-find-gaps.md) for any doc
 
 1. **Read** the findings and check them yourself. The AI can be wrong.
 2. **Decide** on each one: accept or reject, with a reason.
-3. **Send your decisions** with the prompt in [prompts/04-apply-decisions.md](prompts/04-apply-decisions.md).
+3. **Send your decisions** with the prompt in [prompts/04-apply-decisions.md](prompts/04-apply-decisions.md). It has one version for the SRS and one for other documents.
 4. **Check the diff**, then commit.
 
 | What | Where it is saved |
@@ -497,15 +497,14 @@ IDs, such as `BANK`. **Stop after every step, read the result, and only then con
 git switch -c feature/<app>-qa
 ```
 
-**2. Write the SRS:** copy the prompt from [prompts/01-write-srs.md](prompts/01-write-srs.md), fill in the `<...>` parts and paste it
-into the AI chat. Every requirement must be one table row that starts with its ID. Otherwise the review script can't find it.
+**2. Add the SRS:** open [prompts/01-write-srs.md](prompts/01-write-srs.md). Use prompt A if you received an SRS (the usual case), or
+prompt B if there is none. Fill in the `<...>` parts and paste it into the AI chat. Every requirement must be one table row that starts with its ID. Otherwise the review script can't find it.
 
 **3. Review the SRS:**
 ```text
 /review-srs docs/srs/<app>.md
-apply 1, 2 and 4, reject 3 because <reason>, and mark SRS-R6 as reviewed
 ```
-The second line is your answer to the findings. Use the next free round number from [ai-review-log.md](docs/ai-review-log.md).
+Answer the findings with prompt A in [prompts/04-apply-decisions.md](prompts/04-apply-decisions.md), check the diff, then approve the requirements by name. Use the next free round number from [ai-review-log.md](docs/ai-review-log.md).
 
 **4. System design:** use the prompt in [prompts/02-system-design.md](prompts/02-system-design.md) in the same way.
 
