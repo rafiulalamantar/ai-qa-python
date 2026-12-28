@@ -32,12 +32,15 @@ Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) ->
 ## Docs rules
 - `docs/architecture.md`, `docs/qa-strategy.md`, `docs/adr/` (one ADR per decision), `docs/ai-review-log.md`.
 - AI reviews return findings only; I decide what to apply and log it in `docs/ai-review-log.md`.
+- `docs/srs-review-status.md` records which SRS requirements I approved as reviewed. Run `python scripts/srs_review.py mark` only for IDs I name.
+- Extra SRS files go in `docs/srs/`. Never reuse an ID: give each new area its own code (e.g. `FR-PAY-01`).
 
 ## Skills and agents
 - `/architecture-designer` — architecture + ADRs
 - `/test-strategy` — QA strategy draft
 - `/risk-based-testing` — risk ranking / P1 selection
 - `/test-planning` — test plan for a feature, sprint or release
+- `/review-srs` — review only new and changed SRS requirements (findings only)
 - `/review-qa-strategy` — senior QA lead review of `docs/qa-strategy.md` (findings table only)
 - `qa-strategy-reviewer` subagent — read-only document reviewer, same table format
 - `/playwright-python` — how to write, fix and review UI + API tests in this repo (project skill)
@@ -56,6 +59,7 @@ Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) ->
 - `python -m pytest` — all tests
 - `python -m pytest tests/api` / `tests/ui` — one suite
 - `python -m pytest --count=3 <file>` — stability check
+- `python scripts/srs_review.py` — which SRS requirements are new, changed or already reviewed
 - `reports/report.html` — HTML report of the last run
 
 ## Definition of done (per test)

@@ -770,5 +770,6 @@ def test_api_02_should_return_400_invalid_credentials_when_password_is_wrong(ano
 | [docs/adr/](docs/adr/) | Architecture decision records |
 | [docs/qa-strategy.md](docs/qa-strategy.md) | QA strategy (scope, risk priorities, entry/exit criteria) |
 | [docs/ai-review-log.md](docs/ai-review-log.md) | AI review findings and the owner's decisions |
+| [docs/srs-review-status.md](docs/srs-review-status.md) | Which SRS requirements are reviewed. Run `python scripts/srs_review.py` to see what is new or changed |
 | [docs/traceability.md](docs/traceability.md) | Requirement ↔ test mapping |
 | [docs/test-plan.md](docs/test-plan.md) | Test plan: test cases, effort, schedule, start and finish rules, open decisions |
