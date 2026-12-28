@@ -1,9 +1,9 @@
 # ShopSphere — Test Architecture
 
-> Approved by the project owner on 28 Dec 2026. Based on `docs/srs/shopsphere.md` v1.1 and
+> Approved by the project owner on 28 Dec 2026. Based on `docs/srs/shopsphere.md` v1.2 and
 > `docs/shopsphere/system-design.md`. Decisions: `docs/adr/0002-shopsphere-account-per-worker.md` and
 > `docs/adr/0003-shopsphere-in-same-framework.md` (both accepted). ADR-0001 (pytest + Playwright + page objects) also applies here.
-> No code exists yet. Anything not confirmed is marked **[verify]**.
+> The API part is built (batches 0 to 2 of the test plan). `src/pages/shop/` and `tests/ui/shop/` are planned. Anything not confirmed is marked **[verify]**.
 
 ## 1. What the tests need
 
@@ -48,11 +48,11 @@ conftest.py                     + a "ShopSphere" section with the fixtures from 
 src/api/shop_api_client.py      one method per API request
 src/data/shop_factories.py      new account data: unique email, 10-digit phone, strong password
 src/utils/shop_helpers.py       small checks used by several test files
-src/pages/shop/                 login, register, reset_password, products, product_details,
+src/pages/shop/  (planned)      login, register, reset_password, products, product_details,
                                 cart, checkout, thank_you, orders, order_details, menu
 tests/api/shop/                 test_shop_register, test_shop_login, test_shop_password_reset, test_shop_limits,
-                                test_shop_products, test_shop_cart, test_shop_orders
-tests/ui/shop/                  test_shop_auth, test_shop_products, test_shop_cart, test_shop_checkout, test_shop_orders
+                                test_shop_products, test_shop_cart, test_shop_orders, test_shop_security
+tests/ui/shop/   (planned)      test_shop_auth, test_shop_products, test_shop_cart, test_shop_checkout, test_shop_orders
 ```
 
 `src/api/endpoints.py` already has the ShopSphere paths. The menu (cart count, Sign Out) is on every dashboard page, so it is one shared class.
@@ -119,6 +119,7 @@ UI tests that place an order through the screen delete it afterwards using the i
 | 10 per minute for one email | Register, login and password reset **together** | 429 "Too Many Attempts." with `Retry-After` |
 | 30 per minute in total | The same three endpoints, for all emails together. Probably per IP address **[verify]** | The same |
 
+- The shop tests (products, cart, orders, security) need about 14 of these requests, so they fit into one run.
 - The account tests need about 69 of these requests, so they don't fit into one minute. They are split into files that do:
   `test_shop_register`, `test_shop_login` with `test_shop_password_reset`, and `test_shop_limits`. Leave one minute between these groups.
 - **Running all of them at once fails with 429.** How to pace them automatically is an open owner decision (test plan S4).

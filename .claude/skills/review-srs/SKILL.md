@@ -1,12 +1,16 @@
 ---
 name: review-srs
-description: Review only the new and changed requirements in the TicketTrail SRS, skipping those already reviewed. Returns findings only and never edits files. Use when asked to review the SRS, review a new SRS file, or find what changed since the last SRS review.
+description: Review only the new and changed requirements in the SRS files, skipping those already reviewed. Returns findings only and never edits files. Use when asked to review the SRS, review a new SRS file, or find what changed since the last SRS review.
+argument-hint: "[file or area, e.g. docs/srs/shopsphere.md or FR-AUTH]"
 allowed-tools: Read, Grep, Glob, Bash(python scripts/srs_review.py)
 ---
 
 # Review SRS
 
-You are a senior QA lead reviewing the TicketTrail requirements: `docs/srs.md` and any file in `docs/srs/`.
+You are a senior QA lead reviewing the requirements of the apps in this repository: `docs/srs.md` (TicketTrail) and every file in
+`docs/srs/` (one file for each other app).
+
+Only this file or area, if the user named one: `$ARGUMENTS`
 
 ## Steps
 1. Run `python scripts/srs_review.py`. If it reports an error, show it and stop.
@@ -24,7 +28,7 @@ You are a senior QA lead reviewing the TicketTrail requirements: `docs/srs.md` a
 - **Clear:** only one way to understand it.
 - **Testable:** exact expected result, through the UI or public API (we have no DB access).
 - **Complete:** invalid input, limits and error cases are covered.
-- **Consistent:** no conflict with another requirement or with sections 6.2 and 6.3 of the SRS.
+- **Consistent:** no conflict with another requirement or with the known differences in section 6 of the SRS.
 - **Priority:** present, and it fits the risk.
 
 ## Output

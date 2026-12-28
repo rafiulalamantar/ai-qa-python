@@ -1,4 +1,4 @@
-# Prompts used in this session (22 Dec 2026)
+# Prompts used in this project
 
 These are the prompts from the Claude Code session, in order, worded for the Python version of the project. Shell commands run with `!` and answers
 to multiple-choice questions are listed in short notes; their output is not repeated. No credentials appear here.
@@ -167,3 +167,28 @@ for `git init`, and the v2 naming choice.
 ```
 write all prompt in prompt.md file
 ```
+
+## 21. SRS review tracking (28 Dec 2026)
+
+```
+my confusion this. if i review all my SRS and use multiple srs at a time if previously srs are there how the framwork
+understand that previously this is already reviewd. think as Principle SQA Engineer
+```
+Result: `scripts/srs_review.py`, `docs/srs-review-status.md` and the `/review-srs` skill.
+
+## 22. ShopSphere: the full flow for a second app (28 Dec 2026)
+
+The owner answered each step with one short message. The next step started only after that.
+
+| Step | Prompt | Result |
+|---|---|---|
+| New SRS | `nope for new branch i need new srs and full flow`, then the address of the app and "Stop after each step" | `docs/srs/shopsphere.md` |
+| SRS review | `yes` (run `/review-srs` on the draft) | Rounds SRS-R1 to SRS-R4 |
+| Decisions | `apply all and mark SRS-R1 as reviewed` (the same for SRS-R2) | `docs/ai-review-log.md`, `docs/srs-review-status.md` |
+| System design | `apply all, mark SRS-R3 and SRS-R4 as reviewed, start system design` | `docs/shopsphere/system-design.md` |
+| Test architecture | `approve, use one account per worker, start architecture` | `docs/shopsphere/test-architecture.md`, ADR-0002, ADR-0003 |
+| QA strategy | `approve all, start QA strategy` | `docs/shopsphere/qa-strategy.md` |
+| Strategy review | `approve, mark SRS-R5, run the review` | Round SHOP-STRATEGY-R1, by the `qa-strategy-reviewer` agent |
+| Test plan | `apply all, update the SRS, start test plan` | `docs/shopsphere/test-plan.md` |
+| Tests, batches 0 and 1 | `approve, rules are correct, use GitHub Issues, start batch 0 and 1` | `tests/api/shop/` (accounts) |
+| Tests, batch 2 | `start batch 2 when the runs pass` | `tests/api/shop/` (products, cart, orders, security) |

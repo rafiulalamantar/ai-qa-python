@@ -2,7 +2,11 @@
 
 > Source: `docs/srs.md` v1.2 (13 Dec 2026). Requirement names and priorities are copied from the SRS; the test level is the
 > **primary** level chosen for automation (UI = Playwright browser test in `tests/ui/`, API = Playwright request test in
-> `tests/api/`, Manual = not automatable in one run). Test case IDs, files and status are left empty for the test-plan step.
+> `tests/api/`, Manual = not automatable in one run). An empty file and status means: no automated test yet (updated 28 Dec 2026).
+> Test case IDs are in `docs/test-plan.md`.
+>
+> **Other apps:** this file covers TicketTrail only. For ShopSphere, section 2 of `docs/shopsphere/test-plan.md` links every
+> test case to its requirements and shows its status.
 
 ## 1. P1 and P2 requirements
 
@@ -14,10 +18,10 @@
 | FR-REG-04 | Password ≥ 8 chars with ≥ 1 uppercase, ≥ 1 digit, ≥ 1 symbol | P1 | UI |  |  |  |
 | FR-REG-06 | Password and confirmation must match | P2 | UI |  |  |  |
 | FR-REG-07 | All fields required | P2 | UI |  |  |  |
-| FR-AUTH-01 | Sign in with email + password | P1 | UI |  |  |  |
-| FR-AUTH-02 | Wrong credentials rejected with one generic message | P1 | UI |  |  |  |
-| FR-AUTH-03 | Email and password validated before sending | P1 | UI |  |  |  |
-| FR-AUTH-04 | Logout | P1 | UI |  |  |  |
+| FR-AUTH-01 | Sign in with email + password | P1 | UI |  | `tests/ui/auth/test_login.py` | Automated |
+| FR-AUTH-02 | Wrong credentials rejected with one generic message | P1 | UI |  | `tests/ui/auth/test_login.py` | Automated; one test is an expected failure (SRS gap) |
+| FR-AUTH-03 | Email and password validated before sending | P1 | UI |  | `tests/ui/auth/test_login.py` | Automated |
+| FR-AUTH-04 | Logout | P1 | UI |  | `tests/ui/auth/test_login.py` | Automated |
 | FR-AUTH-05 | Protected pages need a session | P1 | UI |  |  |  |
 | FR-AUTH-06 | Session expires | P2 | UI |  |  |  |
 | FR-EVT-01 | List upcoming events, soonest first | P1 | UI |  |  |  |
@@ -48,9 +52,9 @@
 | FR-TKT-06 | Booking details page | P2 | UI |  |  |  |
 | FR-TKT-07 | Cancelled booking cannot be cancelled again | P2 | UI |  |  |  |
 | FR-TKT-08 | Refund eligibility check (intentionally slow) | P2 | UI |  |  |  |
-| API-01 | Register: `POST /auth/register` | P1 | API |  |  |  |
-| API-02 | Login: `POST /auth/login` | P1 | API |  |  |  |
-| API-03 | Token required | P1 | API |  |  |  |
+| API-01 | Register: `POST /auth/register` | P1 | API |  | `tests/api/test_auth.py` | Partly automated: "201 for a new email" is skipped |
+| API-02 | Login: `POST /auth/login` | P1 | API |  | `tests/api/test_auth.py` | Automated |
+| API-03 | Token required | P1 | API |  | `tests/api/test_auth.py` | Partly automated |
 | API-04 | List events: `GET /events` | P1 | API |  |  |  |
 | API-05 | Event filters and sort | P2 | API |  |  |  |
 | API-06 | Event and seat availability: `GET /events/{id}` | P1 | API |  |  |  |

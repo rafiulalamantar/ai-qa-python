@@ -7,7 +7,7 @@
         Record that the project owner approved the review of these requirements.
         Add --open if a question about them is still open.
 
-SRS files: docs/srs.md and any extra file in docs/srs/. An ID may exist only once across all of them.
+SRS files: docs/srs.md (optional) and any file in docs/srs/. An ID may exist only once across all of them.
 """
 
 import argparse
@@ -38,9 +38,11 @@ STATUS_HEADER = """# SRS Review Status
 
 
 def find_srs_files(root: Path) -> list[Path]:
-    """Return docs/srs.md and every extra SRS file in docs/srs/."""
+    """Return docs/srs.md, if it exists, and every SRS file in docs/srs/."""
     main_file = root / "docs" / "srs.md"
     extra_files = sorted((root / "docs" / "srs").glob("*.md"))
+    if not main_file.exists():
+        return extra_files  # a project may keep all its SRS files in docs/srs/
     return [main_file] + extra_files
 
 

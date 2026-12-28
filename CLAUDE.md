@@ -1,8 +1,10 @@
-# TicketTrail AI-driven QA
+# AI-driven QA framework
 
 ## Project
-AI-driven QA for TicketTrail (app: https://www.qapracticelabs.com/tickets,
-API spec: https://www.qapracticelabs.com/api/tickets/openapi.json).
+A framework for AI-driven QA, with two example apps:
+- **TicketTrail:** https://www.qapracticelabs.com/tickets (API spec: https://www.qapracticelabs.com/api/tickets/openapi.json)
+- **ShopSphere:** https://www.qapracticelabs.com/client/auth/login (API reference: https://www.qapracticelabs.com/docs/api)
+
 Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) -> test plan -> UI + API tests -> GitHub.
 
 ## Source of truth
@@ -17,9 +19,9 @@ Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) ->
 
 ## Tech stack
 - Python 3.12, pytest and pytest-playwright (sync API). Versions pinned in `requirements.txt`, settings in `pytest.ini`.
-- Page objects in `src/pages/`; API client `src/api/api_client.py`; shared fixtures in `conftest.py`.
+- Page objects in `src/pages/`; one API client per app: `src/api/api_client.py` (TicketTrail), `src/api/shop_api_client.py` (ShopSphere); shared fixtures in `conftest.py`.
 - Endpoint paths live only in `src/api/endpoints.py` (no hard-coded paths elsewhere).
-- Tests in `tests/ui/` and `tests/api/`.
+- Tests in `tests/ui/` and `tests/api/`; ShopSphere tests in a `shop/` subfolder.
 
 ## Coding rules
 - Write code a junior QA can understand: one step per line, plain names, small functions, simple type hints, short comments that say why. Label test steps `# Arrange`, `# Act`, `# Assert`.
@@ -27,11 +29,13 @@ Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) ->
 - No `wait_for_timeout` or `time.sleep`; use web-first assertions (`expect(locator).to_be_visible()` etc.).
 - One behaviour per test. Name: `test_<srs_id>_should_<result>_when_<condition>`; docstring: `"<SRS-ID> should <result> when <condition>"`.
 - Markers on every test: `srs("<SRS-ID>")`, priority (`p1`..`p3`) and `api` or `ui`.
-- Cancel bookings created by a test in fixture teardown (after `yield`) via the API.
+- Remove data created by a test (bookings, orders, cart) in fixture teardown (after `yield`) via the API.
 - Mark anything unconfirmed (selectors, endpoints, behaviour) with `[verify]`.
 
 ## Docs rules
-- `docs/architecture.md`, `docs/qa-strategy.md`, `docs/adr/` (one ADR per decision), `docs/ai-review-log.md`.
+- TicketTrail: `docs/architecture.md`, `docs/qa-strategy.md`, `docs/test-plan.md`. Any other app: `docs/<app>/` with
+  `system-design.md`, `test-architecture.md`, `qa-strategy.md`, `test-plan.md`, `defects.md`.
+- Shared by all apps: `docs/adr/` (one ADR per decision), `docs/ai-review-log.md`, `docs/srs-review-status.md`.
 - AI reviews return findings only; I decide what to apply and log it in `docs/ai-review-log.md`.
 - `docs/srs-review-status.md` records which SRS requirements I approved as reviewed. Run `python scripts/srs_review.py mark` only for IDs I name.
 - Extra SRS files go in `docs/srs/`. Never reuse an ID: give each new area its own code (e.g. `FR-PAY-01`).
@@ -42,7 +46,7 @@ Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) ->
 - `/risk-based-testing` — risk ranking / P1 selection
 - `/test-planning` — test plan for a feature, sprint or release
 - `/review-srs` — review only new and changed SRS requirements (findings only)
-- `/review-qa-strategy` — senior QA lead review of `docs/qa-strategy.md` (findings table only)
+- `/review-qa-strategy` — senior QA lead review of a QA strategy (findings table only); add the app name for any app except TicketTrail
 - `qa-strategy-reviewer` subagent — read-only document reviewer, same table format
 - `/playwright-python` — how to write, fix and review UI + API tests in this repo (project skill)
 - `/python-testing-patterns` — pytest fixtures, parametrizing, markers (from `wshobson/agents` @ 6bd8827, MIT)
@@ -57,8 +61,13 @@ Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) ->
 
 ## Commands
 - `python -m venv .venv`, activate it, then `pip install -r requirements.txt` / `python -m playwright install` — setup
-- `python -m pytest` — all tests
-- `python -m pytest tests/api` / `tests/ui` — one suite
+- `python -m pytest --ignore=tests/api/shop` — all TicketTrail tests
+- ShopSphere, one minute between the groups (the site allows 30 register, login and reset requests per minute):
+  1. `python -m pytest tests/api/shop/test_shop_register.py`
+  2. `python -m pytest tests/api/shop/test_shop_login.py tests/api/shop/test_shop_password_reset.py`
+  3. `python -m pytest tests/api/shop/test_shop_limits.py`
+  4. `python -m pytest tests/api/shop/test_shop_products.py tests/api/shop/test_shop_cart.py tests/api/shop/test_shop_orders.py tests/api/shop/test_shop_security.py`
+- Don't run plain `python -m pytest` or `tests/api`: both apps together go over that limit and fail with 429.
 - `python -m pytest --count=3 <file>` — stability check
 - `python scripts/srs_review.py` — which SRS requirements are new, changed or already reviewed
 - `reports/report.html` — HTML report of the last run

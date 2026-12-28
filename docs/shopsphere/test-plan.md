@@ -1,6 +1,6 @@
 # Test Plan: ShopSphere
 
-v1, 28 Dec 2026. Status: draft, waiting for the owner's review.
+v1, 28 Dec 2026. Status: approved by the owner on 28 Dec 2026. Batches 0 to 2 are done; batches 3 to 6 are not started.
 Based on [the SRS](../srs/shopsphere.md) v1.2, [the QA strategy](qa-strategy.md) v1.1, [the test architecture](test-architecture.md)
 and round SHOP-STRATEGY-R1 in [ai-review-log.md](../ai-review-log.md).
 
@@ -9,12 +9,15 @@ and round SHOP-STRATEGY-R1 in [ai-review-log.md](../ai-review-log.md).
 
 ## 1. Scope
 
-| Requirements | Total | Planned here | Tested now |
+| Requirements | Total | Planned here | At least one test exists |
 |---|---|---|---|
-| P1 | 48 | 48 | 0 |
-| P2 | 30 | 30 | 0 |
-| P3 | 7 | 7 | 0 |
-| **All** | **85** | **85** | **0** |
+| P1 | 48 | 48 | 31 |
+| P2 | 30 | 30 | 10 |
+| P3 | 7 | 7 | 2 |
+| **All** | **85** | **85** | **43** |
+
+The last column counts requirements named in an `srs(...)` marker. It does not mean that every rule of them is tested:
+many also need the UI cases of batches 3 to 5. All 22 `API-SHOP` requirements have a test.
 
 Out of scope: see the strategy, section 2. **Two rules can't be tested now:** rounding of prices with cents (SRS §6.2 #22) and the
 password reset of the shared demo account (it would affect other people).
@@ -200,12 +203,12 @@ the owner before marking them `xfail`.
 
 **Start when:**
 - [x] The owner has approved this plan
-- [ ] `python scripts/srs_review.py` lists no `SHOP` requirement as NEW or CHANGED
-- [ ] An account can be registered and logged in through the API
+- [x] `python scripts/srs_review.py` lists no `SHOP` requirement as NEW or CHANGED
+- [x] An account can be registered and logged in through the API
 
 **Finish when** all exit criteria of the strategy (section 6) are met. The ones most likely to be missed:
 - [ ] Every rule of the 48 P1 requirements was tested, or has a recorded reason
-- [ ] The privacy cases TC-S22, TC-S24 and TC-S25 passed
+- [x] The privacy cases TC-S22, TC-S24 and TC-S25 passed (28 Dec 2026)
 - [ ] The manual results TC-S73 and TC-S74 are recorded
 - [ ] One run each in Firefox, WebKit, small screen and challenge mode is recorded
 - [ ] No open Critical or High defect, unless the owner accepted it in writing

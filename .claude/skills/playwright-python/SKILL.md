@@ -1,15 +1,27 @@
 ---
 name: playwright-python
-description: Write, fix or review TicketTrail UI and API tests in Python with pytest, pytest-playwright and page objects. Use when adding a test, page object, ApiClient method or fixture, or when a test in this repo is failing or flaky.
+description: Write, fix or review UI and API tests of any app in this repository (TicketTrail, ShopSphere) in Python with pytest, pytest-playwright and page objects. Use when adding a test, page object, ApiClient method or fixture, or when a test in this repo is failing or flaky.
 ---
 
-# Playwright with Python for TicketTrail
+# Playwright with Python in this repository
 
 `CLAUDE.md` holds the rules and `docs/adr/0001-playwright-python-pom.md` the reasons. This skill shows how to apply them.
 
+The examples below are from TicketTrail. The rules are the same for every app; only these parts differ:
+
+| | TicketTrail | ShopSphere |
+|---|---|---|
+| SRS | `docs/srs.md` | `docs/srs/shopsphere.md` |
+| API client | `src/api/api_client.py` | `src/api/shop_api_client.py` |
+| Test data | `src/data/factories.py` | `src/data/shop_factories.py` |
+| Tests | `tests/api/`, `tests/ui/auth/` | `tests/api/shop/`, `tests/ui/shop/` (planned) |
+| Account | Your own, from `.env` | Created by the tests (ADR-0002) |
+| Another user's data | 404 | 403 |
+| Login limit | About 10 per window for one email | 10 per minute for one email and 30 per minute in total: register, login and reset together |
+
 ## Before writing a test
-1. Find the requirement in `docs/srs.md`. No SRS ID, no test: report an SRS gap instead.
-2. Check `src/pages/`, `src/api/api_client.py` and `conftest.py` for something to reuse.
+1. Find the requirement in the SRS of the app. No SRS ID, no test: report an SRS gap instead.
+2. Check `src/pages/`, the API client of the app and `conftest.py` for something to reuse.
 3. Confirm locators on the real page. Mark what you could not confirm with `[verify]`.
 
 ## Which fixture
@@ -21,7 +33,10 @@ description: Write, fix or review TicketTrail UI and API tests in Python with py
 | UI test about logging in or registering | `page` |
 | Any other UI test | `signed_in_page` |
 
-The API allows about 10 logins per window for one email. Never log in through the UI only to reach another page.
+ShopSphere has its own fixtures: `anon_shop_api`, `shop_api`, `shop_other_api` (a second user), `shop_page`, `empty_cart`,
+`empty_orders` and `own_shop_user` (a new account for one test). They are explained at the top of `conftest.py`.
+
+The TicketTrail API allows about 10 logins per window for one email. Never log in through the UI only to reach another page.
 
 ## Test
 
@@ -67,7 +82,7 @@ def test_fr_auth_03_should_show_error_when_password_is_empty(page: Page):
 
 ## API test
 - `ApiClient` returns the raw response. `response.status` and `response.ok` are properties; `response.json()` is a method.
-- Assert the status first, then the body. Another user's resource must be exactly 404, never 403.
+- Assert the status first, then the body. Another user's resource must return exactly the status in the SRS (see the table above).
 - Send invalid bodies through `ApiClient` too; do not build URLs in a test.
 
 ## Waiting

@@ -98,6 +98,11 @@ def test_should_fail_when_no_requirements_are_found(project: Path):
     assert main([], project) == 1
 
 
+def test_should_read_extra_files_when_main_srs_does_not_exist(project: Path):
+    (project / "docs" / "srs.md").rename(project / "docs" / "srs" / "my-app.md")
+    assert get_groups(project)["UNCHANGED"] == ["FR-A-01", "FR-A-02", "API-01"]
+
+
 def test_should_write_nothing_when_marked_id_is_unknown(project: Path):
     status_file = project / "docs" / "srs-review-status.md"
     before = status_file.read_text(encoding="utf-8")
