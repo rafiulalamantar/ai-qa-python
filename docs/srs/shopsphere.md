@@ -1,9 +1,9 @@
-# ShopSphere — Software Requirements Specification (v0.4 draft, 28 Dec 2026)
+# ShopSphere — Software Requirements Specification (v1.0, 28 Dec 2026)
 
-> **Draft, not yet approved by the project owner.** Built from the live pages, the app's own JavaScript, the published API
+> Approved by the project owner on 28 Dec 2026 (review rounds SRS-R1 to SRS-R4). Built from the live pages, the app's own JavaScript, the published API
 > reference and API calls without a login on 28 Dec 2026. Nobody logged in, so behaviour behind the login comes from the
 > code or the API reference. Anything neither of them confirms is marked **[verify]**.
-> Priorities are proposals. Log app vs SRS differences as "possible defect or SRS gap".
+> Log app vs SRS differences as "possible defect or SRS gap".
 
 ## 1. Introduction
 
@@ -139,7 +139,7 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 |---|---|---|---|
 | API-SHOP-01 | Register: `POST /auth/register` | P1 | Valid → 201 "Registered Successfully"; duplicate email → 400; invalid body → 422 with `errors.<field>[]` (422 confirmed) |
 | API-SHOP-02 | Login: `POST /auth/login` | P1 | Valid → 200 with `token`, `userId`, `message`; wrong password or unknown email → 401 "Incorrect email or password." (unknown email confirmed); empty body or bad email format → 422 (confirmed); no token on any failure |
-| API-SHOP-03 | Token required | P1 | Every endpoint except register, login and password reset returns 401 `{"message":"Unauthenticated."}` without a token (confirmed for all 14) or with an invalid or expired one (invalid confirmed on `/user/get-cart-products`) |
+| API-SHOP-03 | Token required | P1 | Every endpoint except register, login and password reset returns 401 `{"message":"Unauthenticated."}` without a token (confirmed for all 14) or with an invalid or expired one (invalid confirmed on `/user/get-cart-products`; expired is a manual check, see NFR-SHOP-SEC-04) |
 | API-SHOP-04 | Both token formats work | P3 | `Authorization: Bearer <token>` and `Authorization: <token>` give the same result |
 | API-SHOP-05 | Current user: `GET /auth/me` | P2 | 200 with `userId`, `firstName`, `lastName`, `userEmail`; no password data |
 | API-SHOP-06 | Logout: `POST /auth/logout` | P1 | 200 "Logout Successfully"; the same token then gets 401 **[verify]** |
@@ -156,24 +156,27 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 | API-SHOP-17 | Order details: `GET /order/get-orders-details?id={orderId}` | P1 | Own → 200; another user's → 403 "You are not authorize to view this order"; unknown → 404 |
 | API-SHOP-18 | Delete order: `DELETE /order/delete-order/{orderId}` | P1 | Own → 200 "Orders Deleted Successfully" and it is gone from the list; another user's → 403 and it still exists for its owner; unknown or already deleted → 404 **[verify]** |
 | API-SHOP-19 | CSV: `GET /order/download-csv` | P2 | 200 `text/csv` as an attachment, with only the user's own orders |
-| API-SHOP-20 | Login rate limit | P2 | More than 10 login attempts in one minute for one email → 429 **[verify code and message]** |
-| API-SHOP-21 | Errors show no internal details | P2 | Every 4xx/5xx body has a `message` and no stack trace, SQL or file path |
+| API-SHOP-20 | Login rate limit | P2 | The 11th login attempt in one minute for one email → 429 **[verify code and message]**. Test only with a made-up email, never with the main account |
+| API-SHOP-21 | Errors show no internal details | P2 | Every 4xx/5xx body has a `message` and no stack trace, SQL or file path; response headers show no server version (see 6.2 #17) |
 | API-SHOP-22 | Carts are private | P1 | User B adding, reading or removing products never shows or changes user A's cart: A's products, quantities and `count` stay the same |
 
 ## 5. Non-functional requirements
-| ID | Requirement | Measure |
-|---|---|---|
-| NFR-SHOP-SEC-01 | User data isolated | FR-SHOP-ORD-03 and API-SHOP-16 to API-SHOP-19 and API-SHOP-22 pass with two own accounts |
-| NFR-SHOP-SEC-02 | Passwords never exposed | The password is in no API response, URL or browser storage |
-| NFR-SHOP-SEC-03 | HTTPS only | `http://` requests redirect to `https://` (308 confirmed on the login page) |
-| NFR-SHOP-SEC-04 | Token lifetime | The token stops working (401) 24 hours after login **[verify]** |
-| NFR-SHOP-PERF-01 | Pages are responsive | Login form and first product card visible within 3 s of navigation, challenge mode off **[proposed target]** |
-| NFR-SHOP-PERF-02 | Waiting is visible | The loader is shown while an API call is running and hidden afterwards |
-| NFR-SHOP-REL-01 | Network errors are handled | When a request fails, "Network error, please retry" is shown and the loader disappears |
-| NFR-SHOP-REL-02 | Works in challenge mode | P1 tests pass 3 runs in a row with `?chaos=1`, without fixed waits |
-| NFR-SHOP-A11Y-01 | WCAG 2.1 AA basics | axe-core reports 0 critical and 0 serious violations on login, register, products, cart, order and Your Orders **[proposed target]** |
-| NFR-SHOP-A11Y-02 | Keyboard-only purchase | Login → add to cart → check out → place order, using only the keyboard |
-| NFR-SHOP-COMP-01 | Cross-browser | P1 UI tests pass on Chromium, Firefox and WebKit at 1280×720 **[proposed target]** |
+| ID | Requirement | P | Measure |
+|---|---|---|---|
+| NFR-SHOP-SEC-01 | User data isolated | P1 | FR-SHOP-ORD-03 and API-SHOP-16 to API-SHOP-19 and API-SHOP-22 pass with two own accounts |
+| NFR-SHOP-SEC-02 | Passwords never exposed | P1 | The password is in no API response, URL or browser storage |
+| NFR-SHOP-SEC-03 | HTTPS only | P1 | `http://` requests redirect to `https://` (308 confirmed on the login page) |
+| NFR-SHOP-SEC-04 | Token lifetime | P2 | The token stops working (401) 24 hours after login **[verify]**. Manual check: save a token and try it the next day |
+| NFR-SHOP-SEC-05 | Harmful input is plain text | P2 | HTML or SQL text in search, name, coupon and country fields is never executed and never causes a 5xx response |
+| NFR-SHOP-PERF-01 | Pages are responsive | P2 | Login form and first product card visible within 3 s of navigation, challenge mode off: middle value of 5 loads |
+| NFR-SHOP-PERF-02 | Waiting is visible | P2 | The loader is shown while an API call is running and hidden afterwards |
+| NFR-SHOP-REL-01 | Network errors are handled | P2 | When a request fails, "Network error, please retry" is shown and the loader disappears |
+| NFR-SHOP-REL-02 | Works in challenge mode | P2 | P1 tests pass 3 runs in a row with `?chaos=1`, without fixed waits. Runs reuse one login and stay under the limits in section 2 |
+| NFR-SHOP-A11Y-01 | WCAG 2.1 AA basics | P2 | axe-core reports 0 critical and 0 serious violations on every page: login, register, password reset, products, product details, cart, order, thank-you, Your Orders and order details |
+| NFR-SHOP-A11Y-02 | Keyboard-only purchase | P2 | Login → add to cart → check out → place order, using only the keyboard |
+| NFR-SHOP-A11Y-03 | Labels and lasting errors | P2 | Every form field has a visible label; validation errors stay visible next to their field until corrected (see 6.2 #18) |
+| NFR-SHOP-COMP-01 | Cross-browser | P3 | P1 UI tests pass on Chromium, Firefox and WebKit at 1280×720. Browsers run one after another, reusing one login, to stay under the limits in section 2 |
+| NFR-SHOP-COMP-02 | Small screens | P3 | At 375×667 a user can log in and place an order through the mobile menu |
 
 ## 6. Open questions and observed differences
 
@@ -204,6 +207,8 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 | 14 | The cart page has no way to change a quantity; the user can only delete the line | app JS | FR-SHOP-CART-02 |
 | 15 | Prices with cents lose the last zero: 10.50 is shown as `$ 10.5` | app JS | FR-SHOP-PRD-01, FR-SHOP-CART-03 |
 | 16 | For an unknown product the page stays blank after the toast disappears | app JS | FR-SHOP-PRD-08 |
+| 17 | Responses reveal the PHP version in the `X-Powered-By` header | probe | API-SHOP-21 |
+| 18 | The price filters have only placeholder text as a label, and many errors appear only in a toast that disappears after about 3.5 s | page + app JS | NFR-SHOP-A11Y-03 |
 
 ## 7. Change history
 
@@ -213,3 +218,4 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 | v0.2 | 28 Dec 2026 | Claude Code (changes approved by the project owner) | Applied round SRS-R1 (accounts and login): test account rules, missing validation cases, email case rule; new FR-SHOP-PWD-04 |
 | v0.3 | 28 Dec 2026 | Claude Code (changes approved by the project owner) | Applied round SRS-R2 (checkout and orders): cart after order, rounding, all-or-nothing orders, coupon rules; new FR-SHOP-CHK-10 and FR-SHOP-ORD-07 |
 | v0.4 | 28 Dec 2026 | Claude Code (changes approved by the project owner) | Applied round SRS-R3 (products and cart): count in units, price format, filter edge cases; new API-SHOP-22 (private carts) |
+| v1.0 | 28 Dec 2026 | Claude Code (approved by the project owner) | Applied round SRS-R4 (security, limits, quality): priorities for all NFRs; new NFR-SHOP-SEC-05, NFR-SHOP-A11Y-03 and NFR-SHOP-COMP-02 |

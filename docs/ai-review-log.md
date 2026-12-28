@@ -153,3 +153,26 @@ One section per review round.
 | 8 | Low | No price format | FR-SHOP-CART-03, FR-SHOP-PRD-01 | **Applied**, logged as a possible defect | FR-SHOP-PRD-01, FR-SHOP-CART-03, §6.2 #15 |
 | 9 | Low | Unknown product: text missing, page stays blank | FR-SHOP-PRD-08 | **Applied**, logged as a possible defect | FR-SHOP-PRD-08, §6.2 #16 |
 | 10 | Low | No code or message for a refused reset attempt | FR-SHOP-PWD-04 | **Applied:** 429, `[verify]` | FR-SHOP-PWD-04 |
+
+**Status:** on 28 Dec 2026 the owner approved these 20 requirements as reviewed (`docs/srs-review-status.md`).
+
+## SRS-R4 (28 Dec 2026): ShopSphere SRS review, security, limits and quality
+
+- Reviewer: Claude Code (`/review-srs`). The same AI wrote the draft, so this is not an independent review.
+- Scope: `docs/srs/shopsphere.md` v0.4: API-SHOP-03, 04, 05, 20, 21, 22, all 11 NFR-SHOP requirements, FR-SHOP-CHK-10, FR-SHOP-ORD-07.
+- Owner decision (28 Dec 2026): "apply all". Applied in SRS v1.0.
+
+| # | Severity | Finding | SRS ID | Decision | Applied in |
+|---|---|---|---|---|---|
+| 1 | High | Testing the login limit could block the main account | API-SHOP-20 | **Applied:** made-up email only | API-SHOP-20 |
+| 2 | Medium | An expired token cannot be tested in one run | NFR-SHOP-SEC-04, API-SHOP-03 | **Applied:** manual check | NFR-SHOP-SEC-04, API-SHOP-03 |
+| 3 | Medium | Repeated runs can hit the login and request limits | NFR-SHOP-REL-02, NFR-SHOP-COMP-01 | **Applied** | both |
+| 4 | Medium | NFRs have no priority | all NFR-SHOP | **Applied:** SEC-01 to SEC-03 P1, COMP P3, the rest P2 | §5 |
+| 5 | Medium | Accessibility check leaves out four pages | NFR-SHOP-A11Y-01 | **Applied** | NFR-SHOP-A11Y-01 |
+| 6 | Medium | Labels and lasting error messages not covered | NFR-SHOP-A11Y-01 | **Applied**, logged as a possible defect | new NFR-SHOP-A11Y-03, §6.2 #18 |
+| 7 | Medium | Harmful input not covered | NFR-SHOP-SEC-02 | **Applied** | new NFR-SHOP-SEC-05 |
+| 8 | Low | Page speed has no number of runs | NFR-SHOP-PERF-01 | **Applied:** middle value of 5 loads | NFR-SHOP-PERF-01 |
+| 9 | Low | Headers reveal the server version | API-SHOP-21 | **Applied**, logged as a possible defect | API-SHOP-21, §6.2 #17 |
+| 10 | Low | No small-screen requirement | NFR-SHOP-COMP-01 | **Applied** | new NFR-SHOP-COMP-02 |
+
+**Status:** on 28 Dec 2026 the owner approved these 19 requirements, and the 3 new ones, as reviewed.
