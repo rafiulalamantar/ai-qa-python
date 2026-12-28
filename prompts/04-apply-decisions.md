@@ -1,6 +1,6 @@
 # Prompt 04: apply your decisions after a review
 
-Replace every `<...>` part, then paste the text into the Claude chat.
+Replace every `<...>` part, then paste the text into your AI chat (Claude Code or another tool).
 
 ```text
 My decisions: #1 accept, #2 reject: <reason>, #3 accept with change: <change>

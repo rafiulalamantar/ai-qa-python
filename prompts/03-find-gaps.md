@@ -1,6 +1,6 @@
 # Prompt 03: find gaps in a document
 
-Replace every `<...>` part, then paste the text into the Claude chat.
+Replace every `<...>` part, then paste the text into your AI chat (Claude Code or another tool).
 
 ```text
 Review docs/<app>/<document>.md against docs/srs/<app>.md. Act as a senior QA reviewer.

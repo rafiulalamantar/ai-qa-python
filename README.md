@@ -3,7 +3,7 @@
 A framework for testing web apps with the help of AI, from the first requirement to automated UI and API tests.
 **The AI writes and checks. A person decides.** Every test is linked to a numbered requirement.
 
-- **Tools:** Python, pytest and Playwright with page objects ([ADR-0001](docs/adr/0001-playwright-python-pom.md)), and Claude Code for the AI skills and agents.
+- **Tools:** Python, pytest and Playwright with page objects ([ADR-0001](docs/adr/0001-playwright-python-pom.md)), and Claude Code for the AI skills and agents. [Another AI tool or LLM](#using-another-ai-tool-or-llm) works too.
 - **For any app:** add your own app next to the examples. Every app uses the same steps and the same folders.
 - **You can run the tests without any AI tool.** It is a normal pytest project.
 
@@ -14,6 +14,7 @@ A framework for testing web apps with the help of AI, from the first requirement
 | Understand the idea | [The framework in one picture](#the-framework-in-one-picture) |
 | Run the tests | [Getting started](#getting-started) |
 | Learn skills and agents, with commands | [Commands: skills and agents, step by step](#commands-skills-and-agents-step-by-step) |
+| Use another AI tool, such as Codex, Gemini or Copilot | [Using another AI tool or LLM](#using-another-ai-tool-or-llm) |
 | Test my own app | [Use the framework for your own app](#use-the-framework-for-your-own-app) |
 | See a complete example | [Example apps](#example-apps) |
 
@@ -428,6 +429,63 @@ Run `mark` only after a person has approved the review.
 
 ---
 
+## Using another AI tool or LLM
+
+This project was built with Claude Code, but **you can use another AI tool**, such as Codex, Gemini CLI, GitHub Copilot, Cursor or
+ChatGPT. The tests, the scripts and the documents are normal files and don't depend on any AI. The skills, agents and rules are plain
+Markdown text, so any LLM can read them. **We have tested the skills and agents only with Claude Code.**
+
+### The way that works with every tool
+
+If your tool can read the project files, name the file instead of typing `/<skill>`:
+
+```text
+Read CLAUDE.md and follow its rules.
+Then follow the instructions in .claude/skills/review-qa-strategy/SKILL.md for the app shopsphere.
+Do not edit any file.
+```
+
+For an agent, start a **new chat**, so that the review is independent:
+
+```text
+Act as described in .claude/agents/qa-strategy-reviewer.md and review docs/shopsphere/test-plan.md.
+Do not edit any file.
+```
+
+If your tool is only a chat page and can't read your files, paste the text of `CLAUDE.md`, the `SKILL.md` file and the documents
+that it needs. Save the answer in the right file yourself. The prompts in [prompts/](prompts/) work in the same way.
+
+### Let your tool find the rules and skills by itself
+
+| Tool | Rules file it reads | Skills folder it reads | How to start a skill |
+|---|---|---|---|
+| Claude Code | `CLAUDE.md` | `.claude/skills/` | `/<name>` |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `AGENTS.md` | `.agents/skills/` | `$<name>`, or choose it with `/skills` |
+| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `GEMINI.md` | `.gemini/skills/` or `.agents/skills/` | Describe the task; it chooses the skill |
+| [GitHub Copilot in VS Code](https://code.visualstudio.com/docs/copilot/customization/agent-skills) | `AGENTS.md` or `.github/copilot-instructions.md` | `.github/skills/`; some modes also read `.claude/skills/` and `.agents/skills/` | `/<name>` |
+| Cursor and others | See the guide of your tool | See the guide of your tool | Or name the file, as shown above |
+
+Checked in the official guides on 28 Dec 2026. These tools change often, so look at the guide if something does not work.
+
+**Example for Codex:** copy the rules and the skills to the places that it reads.
+
+```bash
+cp CLAUDE.md AGENTS.md
+cp -r .claude/skills/* .agents/skills/
+```
+
+For Gemini CLI, copy the rules to `GEMINI.md` instead of `AGENTS.md`. When you change a rule or a skill, copy it again.
+
+### What to look out for
+
+- **Agents:** the files in `.claude/agents/` are made for Claude Code. In other tools, use the new-chat prompt above.
+- **`$ARGUMENTS`** in a skill may not be replaced by your text. Write the app or file name in your message.
+- **`allowed-tools` and `tools`** may be ignored, so an "only read" agent could still change files. Check `git diff` after a review.
+- **Results differ** between models. Check every finding yourself; the rule stays the same: the AI finds, a person decides.
+- **Never paste** `.env`, passwords or tokens into any AI chat.
+
+---
+
 ## Use the framework for your own app
 
 Replace `<app>` with a short name for your app, such as `bank`, and `<CODE>` with a short code for its requirement
@@ -439,7 +497,7 @@ git switch -c feature/<app>-qa
 ```
 
 **2. Write the SRS:** copy the prompt from [prompts/01-write-srs.md](prompts/01-write-srs.md), fill in the `<...>` parts and paste it
-into the Claude chat. Every requirement must be one table row that starts with its ID. Otherwise the review script can't find it.
+into the AI chat. Every requirement must be one table row that starts with its ID. Otherwise the review script can't find it.
 
 **3. Review the SRS:**
 ```text

@@ -1,6 +1,6 @@
 # Prompt 02: system design
 
-Replace every `<...>` part, then paste the text into the Claude chat.
+Replace every `<...>` part, then paste the text into your AI chat (Claude Code or another tool).
 
 ```text
 Read docs/srs/<app>.md and the API description at <address>.

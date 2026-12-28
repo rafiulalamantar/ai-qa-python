@@ -1,6 +1,6 @@
 # Prompt 01: write the SRS
 
-Replace every `<...>` part, then paste the text into the Claude chat.
+Replace every `<...>` part, then paste the text into your AI chat (Claude Code or another tool).
 
 ```text
 Write docs/srs/<app>.md for the app at <address>. API description: <address, or "none">.
