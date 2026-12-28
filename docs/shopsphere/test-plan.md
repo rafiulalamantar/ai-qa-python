@@ -49,22 +49,22 @@ Where: `tests/api/shop/test_shop_products.py`, `test_shop_cart.py`, `test_shop_o
 
 | ID | SRS ID | Check | Type | Risk | Status |
 |---|---|---|---|---|---|
-| TC-S13 | API-SHOP-08 | Without filters all products are returned and `count` matches; Min above Max gives none; bad price and unknown category give 422 | API | Medium | To do |
-| TC-S14 | API-SHOP-08, FR-SHOP-PRD-03, FR-SHOP-PRD-04 | Name, price limits, one group (OR) and two groups (AND) return exactly the matching products | API | Medium | To do |
-| TC-S15 | API-SHOP-09 | Details equal the list data; an unknown id returns 404 | API | Medium | To do |
-| TC-S16 | API-SHOP-10, API-SHOP-11 | Adding raises quantity and count; both count endpoints agree; an unknown or missing product gives 422 and changes nothing | API | Medium | To do |
-| TC-S17 | API-SHOP-12 | Removing a line with 2 units removes it all; a second removal returns 404 | API | Medium | To do |
-| TC-S18 | API-SHOP-13 | The 3 valid coupons give 10, 25 and 5 percent, also in lower case; expired and unknown codes give 404 | API | High | To do |
-| TC-S19 | API-SHOP-14 | Valid order returns one id per item. Each invalid case, and one valid + one invalid item, gives 422 and no new order | API | High | To do |
-| TC-S20 | API-SHOP-14 | The same request sent twice creates two sets of orders (records the current rule) | API | Medium | To do |
-| TC-S21 | API-SHOP-15, FR-SHOP-CHK-03 | The order price is right without a coupon and with each coupon; a false price is ignored; a code works a second time | API | High | To do |
-| TC-S22 | API-SHOP-16, API-SHOP-17, API-SHOP-18, NFR-SHOP-SEC-01 | User B gets 403 for A's list, details and delete; A's order is still there | API | High | To do |
-| TC-S23 | API-SHOP-16, API-SHOP-17, API-SHOP-18 | Own orders can be listed, opened and deleted; unknown and deleted ids return 404 | API | High | To do |
-| TC-S24 | API-SHOP-19, NFR-SHOP-SEC-01 | A and B both have orders; each CSV contains only its owner's orders | API | High | To do |
-| TC-S25 | API-SHOP-22, NFR-SHOP-SEC-01 | B adds, reads and removes products; A's cart does not change | API | High | To do |
-| TC-S26 | API-SHOP-21 | Error replies and headers show no internal details. **Expected to fail (`xfail`): SRS §6.2 #17 and #19** | API | Medium | To do |
-| TC-S27 | NFR-SHOP-SEC-05 | HTML and SQL text in search, names, coupon and country never causes a 5xx | API | Medium | To do |
-| TC-S28 | NFR-SHOP-SEC-03 | `http://` redirects to `https://` | API | Medium | To do |
+| TC-S13 | API-SHOP-08 | Without filters all products are returned and `count` matches; Min above Max gives none; bad price and unknown category give 422 | API | Medium | Done |
+| TC-S14 | API-SHOP-08, FR-SHOP-PRD-03, FR-SHOP-PRD-04 | Name, price limits, one group (OR) and two groups (AND) return exactly the matching products | API | Medium | Done |
+| TC-S15 | API-SHOP-09 | Details equal the list data; an unknown id returns 404 | API | Medium | Done |
+| TC-S16 | API-SHOP-10, API-SHOP-11 | Adding raises quantity and count; both count endpoints agree; an unknown or missing product gives 422 and changes nothing | API | Medium | Done |
+| TC-S17 | API-SHOP-12 | Removing a line with 2 units removes it all; a second removal returns 404 | API | Medium | Done |
+| TC-S18 | API-SHOP-13 | The 3 valid coupons give 10, 25 and 5 percent, also in lower case; expired and unknown codes give 404 | API | High | Done |
+| TC-S19 | API-SHOP-14 | Valid order returns one id per item. Each invalid case, and one valid + one invalid item, gives 422 and no new order | API | High | Done |
+| TC-S20 | API-SHOP-14 | The same request sent twice creates two sets of orders (records the current rule) | API | Medium | Done |
+| TC-S21 | API-SHOP-15, FR-SHOP-CHK-03 | The order price is right without a coupon and with each coupon; a false price is ignored; a code works a second time | API | High | Done |
+| TC-S22 | API-SHOP-16, API-SHOP-17, API-SHOP-18, NFR-SHOP-SEC-01 | User B gets 403 for A's list, details and delete; A's order is still there | API | High | Done |
+| TC-S23 | API-SHOP-16, API-SHOP-17, API-SHOP-18 | Own orders can be listed, opened and deleted; unknown and deleted ids return 404 | API | High | Done |
+| TC-S24 | API-SHOP-19, NFR-SHOP-SEC-01 | A and B both have orders; each CSV contains only its owner's orders | API | High | Done |
+| TC-S25 | API-SHOP-22, NFR-SHOP-SEC-01 | B adds, reads and removes products; A's cart does not change | API | High | Done |
+| TC-S26 | API-SHOP-21 | Error replies and headers show no internal details. **Expected to fail (`xfail`): SRS §6.2 #17 and #19** | API | Medium | Done |
+| TC-S27 | NFR-SHOP-SEC-05 | HTML and SQL text in search, names, coupon and country never causes a 5xx. Names are checked only with a rejected registration, so no account with such a name is created | API | Medium | Done |
+| TC-S28 | NFR-SHOP-SEC-03 | `http://` redirects to `https://` | API | Medium | Done |
 
 ### Batch 3: Accounts UI
 

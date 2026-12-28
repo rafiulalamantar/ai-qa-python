@@ -91,7 +91,11 @@ class ShopApiClient:
     def add_to_cart(self, product_id: str) -> APIResponse:
         """POST /user/add-to-cart: add one unit of a product (API-SHOP-10)."""
         # The API sends product ids as text, but its reference and the website send them back as a number.
-        return self._post(ShopCart.ADD, {"productId": int(product_id)})
+        return self.send_add_to_cart({"productId": int(product_id)})
+
+    def send_add_to_cart(self, body: dict) -> APIResponse:
+        """POST /user/add-to-cart with any body, so tests can also leave out the product (API-SHOP-10)."""
+        return self._post(ShopCart.ADD, body)
 
     def get_cart(self) -> APIResponse:
         """GET /user/get-cart-products: the cart with quantities (API-SHOP-11)."""

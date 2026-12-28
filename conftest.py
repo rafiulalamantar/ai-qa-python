@@ -19,7 +19,8 @@ Fixtures for ShopSphere, the second app (its tests create their own accounts, se
     anon_shop_api       API client without a login
     shop_api            API client logged in as shop_user
     empty_cart          empties the cart of shop_user before and after the test
-    shop_order_factory  creates orders for shop_user and deletes them after the test
+    empty_orders        deletes the orders of shop_user before and after the test
+    shop_other_api      API client logged in as shop_other_user, with clean-up
     shop_page           browser page logged in as shop_user
 """
 
@@ -272,36 +273,30 @@ def empty_cart(shop_api: ShopApiClient):
     remove_all_from_cart(shop_api)
 
 
+def delete_all_orders(client: ShopApiClient, user_id: str) -> None:
+    """Delete every order of this user, and check that none is left."""
+    response = client.list_orders(user_id)
+    assert response.status == 200, "read the orders"
+    for order in response.json()["data"]:
+        client.delete_order(order["_id"])
+    assert client.list_orders(user_id).json()["count"] == 0, "all orders are deleted"
+
+
 @pytest.fixture
-def shop_order_factory(shop_api: ShopApiClient):
-    """Creates orders for shop_user and deletes them after the test.
+def empty_orders(shop_api: ShopApiClient, shop_user: ShopUser):
+    """Start without orders, and leave no orders behind."""
+    delete_all_orders(shop_api, shop_user.user_id)
+    yield
+    delete_all_orders(shop_api, shop_user.user_id)
 
-    order_ids = shop_order_factory(["1", "2"])          one order for each product
-    order_ids = shop_order_factory(["1"], "QA25")       with a coupon
-    """
-    created_ids = []
 
-    def create(product_ids: list, coupon: str = None) -> list:
-        body = {"orders": []}
-        for product_id in product_ids:
-            body["orders"].append({"country": "Bangladesh", "productOrderedId": int(product_id)})
-        if coupon:
-            body["couponCode"] = coupon
-
-        response = shop_api.create_order(body)
-        assert response.status == 201, "order created"
-        new_ids = response.json()["orders"]
-        created_ids.extend(new_ids)
-        return new_ids
-
-    yield create
-
-    not_deleted = []
-    for order_id in created_ids:
-        response = shop_api.delete_order(order_id)
-        if response.status not in (200, 404):  # 404: the test has already deleted this order
-            not_deleted.append(order_id)
-    assert not_deleted == [], "all test orders are deleted"
+@pytest.fixture
+def shop_other_api(api_request: APIRequestContext, base_url: str, shop_other_user: ShopUser):
+    """ShopSphere API client logged in as the second user. Its cart and orders are removed after the test."""
+    client = ShopApiClient(api_request, base_url, shop_other_user.token)
+    yield client
+    remove_all_from_cart(client)
+    delete_all_orders(client, shop_other_user.user_id)
 
 
 @pytest.fixture

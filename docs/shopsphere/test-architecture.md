@@ -67,7 +67,8 @@ tests/ui/shop/                  test_shop_auth, test_shop_products, test_shop_ca
 | `anon_shop_api` | one test | API client without a login |
 | `shop_api` | one test | API client logged in as `shop_user` |
 | `empty_cart` | one test | Empties the cart of `shop_user` before and after the test |
-| `shop_order_factory` | one test | Creates orders through the API and deletes them after the test |
+| `empty_orders` | one test | Deletes the orders of `shop_user` before and after the test |
+| `shop_other_api` | one test | API client logged in as `shop_other_user`; its cart and orders are removed afterwards |
 | `shop_page` | one test | Browser page already logged in as `shop_user` |
 
 ```mermaid
