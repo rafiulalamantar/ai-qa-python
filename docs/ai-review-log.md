@@ -111,3 +111,24 @@ One section per review round.
 | 8 | Medium | Empty registration password not covered | FR-SHOP-REG-04 | **Applied** | FR-SHOP-REG-04 |
 | 9 | Low | Message for a wrong password not confirmed | FR-SHOP-AUTH-02 | **Applied:** `[verify]` added | FR-SHOP-AUTH-02 |
 | 10 | Low | Email upper/lower case rule missing | FR-SHOP-REG-03, FR-SHOP-AUTH-01 | **Applied**, `[verify]` | §2 Assumptions, FR-SHOP-REG-03 |
+
+**Status:** on 28 Dec 2026 the owner approved these 20 requirements as reviewed (`docs/srs-review-status.md`).
+
+## SRS-R2 (28 Dec 2026): ShopSphere SRS review, checkout and orders
+
+- Reviewer: Claude Code (`/review-srs`). The same AI wrote the draft, so this is not an independent review.
+- Scope: `docs/srs/shopsphere.md` v0.2: FR-SHOP-CHK-01..09, FR-SHOP-ORD-01..06, API-SHOP-13..19.
+- Owner decision (28 Dec 2026): "apply all". Applied in SRS v0.3.
+
+| # | Severity | Finding | SRS ID | Decision | Applied in |
+|---|---|---|---|---|---|
+| 1 | High | Cart content after an order not stated | FR-SHOP-CHK-07, FR-SHOP-CHK-02 | **Applied**, `[verify]` | FR-SHOP-CHK-02, FR-SHOP-CHK-07, §6.1 |
+| 2 | High | Request with valid and unknown products not covered | API-SHOP-14 | **Applied:** all or nothing, `[verify]` | API-SHOP-14 |
+| 3 | Medium | No rounding rule; order prices not tied to the Total | FR-SHOP-CHK-03, API-SHOP-15 | **Applied** | FR-SHOP-CHK-03, API-SHOP-15 |
+| 4 | Medium | API rule for a repeated order request missing | FR-SHOP-CHK-08, API-SHOP-14 | **Applied**, `[verify]` | API-SHOP-14 |
+| 5 | Medium | Payment fields have no requirement | FR-SHOP-CHK-07 | **Applied** | new FR-SHOP-CHK-10 |
+| 6 | Medium | Order ids stay in the tab after Sign Out | FR-SHOP-CHK-07 | **Applied**, logged as a possible defect | new FR-SHOP-ORD-07, §6.2 #12 |
+| 7 | Medium | Deleting an unknown order not covered | API-SHOP-18 | **Applied**, `[verify]` | API-SHOP-18 |
+| 8 | Low | No sort order for the order list | FR-SHOP-ORD-01 | **Applied**, `[verify]` | FR-SHOP-ORD-01 |
+| 9 | Low | Coupon case and reuse rules missing | FR-SHOP-CHK-04 | **Applied**, `[verify]` | FR-SHOP-CHK-03 |
+| 10 | Low | Country name must match exactly | FR-SHOP-CHK-06 | **Applied** | FR-SHOP-CHK-06 |

@@ -1,4 +1,4 @@
-# ShopSphere — Software Requirements Specification (v0.2 draft, 28 Dec 2026)
+# ShopSphere — Software Requirements Specification (v0.3 draft, 28 Dec 2026)
 
 > **Draft, not yet approved by the project owner.** Built from the live pages, the app's own JavaScript, the published API
 > reference and API calls without a login on 28 Dec 2026. Nobody logged in, so behaviour behind the login comes from the
@@ -111,24 +111,26 @@ P1 = must work for release · P2 = important · P3 = nice to have
 | ID | Requirement | P | Acceptance criteria |
 |---|---|---|---|
 | FR-SHOP-CHK-01 | Check out the whole cart | P1 | Checkout opens the order page with one summary row per unit; Subtotal equals the cart Total; the account email is shown |
-| FR-SHOP-CHK-02 | Buy one product | P2 | Buy Now on a cart line opens the order page with one unit of that product only |
-| FR-SHOP-CHK-03 | Valid coupon | P1 | `PRACTICE10`, `QA25` and `FREESHIP` → "* Coupon Applied"; Discount is 10%, 25% and 5% of Subtotal; Total = Subtotal − Discount |
+| FR-SHOP-CHK-02 | Buy one product | P2 | Buy Now on a cart line opens the order page with one unit of that product only. After the order, that product leaves the cart and other lines stay **[verify, also for quantity > 1]** |
+| FR-SHOP-CHK-03 | Valid coupon | P1 | `PRACTICE10`, `QA25` and `FREESHIP` → "* Coupon Applied"; Discount is 10%, 25% and 5% of Subtotal; Total = Subtotal − Discount, rounded to 2 decimals. Codes are not case-sensitive and can be used again for a later order **[verify both]** |
 | FR-SHOP-CHK-04 | Invalid coupon | P2 | Unknown code or `EXPIRED50` → "* Invalid Coupon", discount 0; empty code → toast "Please Enter Coupon" and no request |
 | FR-SHOP-CHK-05 | Country selection | P2 | Typing shows up to 12 matching countries after about 300 ms; click, or arrow keys + Enter, selects one; Esc closes the list |
-| FR-SHOP-CHK-06 | A country from the list is required | P1 | Empty or unknown country → toast "Please Enter Full Shipping Information"; no order is created |
-| FR-SHOP-CHK-07 | Place an order | P1 | Valid country → `/client/dashboard/thanks` with toast "Order Placed Successfully" and one order id per unit; the same ids appear in Your Orders |
+| FR-SHOP-CHK-06 | A country from the list is required | P1 | Empty or unknown country, or a name that is not written exactly as in the list (`bangladesh`), → toast "Please Enter Full Shipping Information"; no order is created |
+| FR-SHOP-CHK-07 | Place an order | P1 | Valid country → `/client/dashboard/thanks` with toast "Order Placed Successfully" and one order id per unit; the same ids appear in Your Orders; the ordered items leave the cart **[verify]** |
 | FR-SHOP-CHK-08 | Double click places the order once | P1 | Two rapid clicks on Place Order create one order per unit, not two **[verify: the code does not disable the button; see 6.2 #3]** |
 | FR-SHOP-CHK-09 | Empty checkout | P2 | Opening the order page with an empty cart → cart page with "No Product in Your Cart" |
+| FR-SHOP-CHK-10 | Payment fields are for practice only | P2 | An order succeeds with CVV and Name on Card empty; no payment data is sent in any request |
 
 ### 3.7 Orders (FR-SHOP-ORD)
 | ID | Requirement | P | Acceptance criteria |
 |---|---|---|---|
-| FR-SHOP-ORD-01 | Order history | P1 | Your Orders lists only the user's own orders with id, image, name, price, date, View and Delete |
+| FR-SHOP-ORD-01 | Order history | P1 | Your Orders lists only the user's own orders with id, image, name, price, date, View and Delete, newest first **[verify order]** |
 | FR-SHOP-ORD-02 | Order details | P1 | View shows order id, email, country, date, product and price, equal to the API data |
 | FR-SHOP-ORD-03 | No access to another user's order | P1 | Opening another account's order id shows "You are not authorize to view this order" and none of its data |
 | FR-SHOP-ORD-04 | Delete an order | P2 | Delete → toast "Orders Deleted Successfully"; the row is gone, also after a reload |
 | FR-SHOP-ORD-05 | No orders | P3 | "You have No Orders to show at this time. Please Visit Back Us" with a link to the shop |
 | FR-SHOP-ORD-06 | Download orders as CSV | P2 | The button on the thank-you page downloads `order-invoice_<email>.csv` containing the new order ids **[verify columns, and whether older orders are included]** |
+| FR-SHOP-ORD-07 | Order ids are not kept after Sign Out | P2 | Place an order, Sign Out and log in as another user in the same tab → the thank-you page shows none of the first user's order ids (see 6.2 #12) |
 
 ## 4. API requirements
 Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless stated.
@@ -148,11 +150,11 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 | API-SHOP-11 | Read cart: `GET /user/get-cart-products`, `GET /user/get-cart-count` | P1 | 200; both return the same `count`; each product has a `quantity` **[verify whether count is lines or units]** |
 | API-SHOP-12 | Remove from cart: `DELETE /user/remove-from-cart/{productId}` | P1 | 200 and the product is gone; not in the cart → 404 |
 | API-SHOP-13 | Coupon: `POST /order/apply-coupon` | P1 | `PRACTICE10` → 10, `QA25` → 25, `FREESHIP` → 5 in `discountPercent`; `EXPIRED50` or unknown → 404 "Invalid Coupon" |
-| API-SHOP-14 | Create order: `POST /order/create-order` | P1 | 201 with one id in `orders[]` per requested item; missing or unknown country, unknown product, empty `orders` or invalid `couponCode` → 4xx and no order is created **[verify codes]** |
-| API-SHOP-15 | Order price is set by the server | P1 | `orderPrice` equals the catalogue price less the coupon discount; a price sent by the client is ignored **[verify]** |
+| API-SHOP-14 | Create order: `POST /order/create-order` | P1 | 201 with one id in `orders[]` per requested item; missing or unknown country, unknown product, empty `orders` or invalid `couponCode` → 4xx and no order is created **[verify codes]**. All or nothing: one invalid item in the request means no order at all **[verify]**. The same request sent twice creates two sets of orders, so the UI must prevent it (FR-SHOP-CHK-08) **[verify]** |
+| API-SHOP-15 | Order price is set by the server | P1 | `orderPrice` equals the catalogue price less the coupon discount, rounded to 2 decimals; the order prices add up to the Total shown at checkout; a price sent by the client is ignored **[verify]** |
 | API-SHOP-16 | List orders: `GET /order/get-orders-for-customer/{userId}` | P1 | Own id → 200 with `data[]` and `count`; another user's id → 403 |
 | API-SHOP-17 | Order details: `GET /order/get-orders-details?id={orderId}` | P1 | Own → 200; another user's → 403 "You are not authorize to view this order"; unknown → 404 |
-| API-SHOP-18 | Delete order: `DELETE /order/delete-order/{orderId}` | P1 | Own → 200 "Orders Deleted Successfully" and it is gone from the list; another user's → 403 and it still exists for its owner |
+| API-SHOP-18 | Delete order: `DELETE /order/delete-order/{orderId}` | P1 | Own → 200 "Orders Deleted Successfully" and it is gone from the list; another user's → 403 and it still exists for its owner; unknown or already deleted → 404 **[verify]** |
 | API-SHOP-19 | CSV: `GET /order/download-csv` | P2 | 200 `text/csv` as an attachment, with only the user's own orders |
 | API-SHOP-20 | Login rate limit | P2 | More than 10 login attempts in one minute for one email → 429 **[verify code and message]** |
 | API-SHOP-21 | Errors show no internal details | P2 | Every 4xx/5xx body has a `message` and no stack trace, SQL or file path |
@@ -175,7 +177,7 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 ## 6. Open questions and observed differences
 
 ### 6.1 Open questions
-- [ ] Is the cart emptied after an order is placed? The UI code does not empty it (FR-SHOP-CHK-07)
+- [ ] Is the cart emptied after an order is placed? Required since v0.3, but the UI code does not do it, so the API would have to (FR-SHOP-CHK-02, FR-SHOP-CHK-07)
 - [ ] Which orders does the CSV contain, and with which columns? (FR-SHOP-ORD-06, API-SHOP-19)
 - [ ] Is a cart count the number of lines or units? (API-SHOP-11)
 - [ ] Does a password reset end existing sessions? (FR-SHOP-PWD-01)
@@ -196,6 +198,7 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 | 9 | Registration tells whether an email is already registered, although login does not | API reference | API-SHOP-01 |
 | 10 | The password reset page does not compare the two passwords or check the phone number before sending, unlike the registration page | app JS | FR-SHOP-PWD-03 |
 | 11 | No limit on password reset attempts is documented, so phone numbers could be guessed | API reference | FR-SHOP-PWD-04 |
+| 12 | The last order ids stay in the tab's `sessionStorage` after Sign Out, so the next user of that tab can see them on the thank-you page | app JS | FR-SHOP-ORD-07 |
 
 ## 7. Change history
 
@@ -203,3 +206,4 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 |---|---|---|---|
 | v0.1 | 28 Dec 2026 | Claude Code (requested by the project owner) | First draft, waiting for the owner's review |
 | v0.2 | 28 Dec 2026 | Claude Code (changes approved by the project owner) | Applied round SRS-R1 (accounts and login): test account rules, missing validation cases, email case rule; new FR-SHOP-PWD-04 |
+| v0.3 | 28 Dec 2026 | Claude Code (changes approved by the project owner) | Applied round SRS-R2 (checkout and orders): cart after order, rounding, all-or-nothing orders, coupon rules; new FR-SHOP-CHK-10 and FR-SHOP-ORD-07 |
