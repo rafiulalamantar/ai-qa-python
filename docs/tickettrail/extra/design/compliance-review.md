@@ -1,7 +1,7 @@
 # TicketTrail: Design Compliance Review (DESIGN-R1)
 
 > Date: 22 Dec 2026. Reviewer: Claude Code (AI design review). Decisions: the project owner ("defaults OK", 22 Dec 2026).
-> Checked: `docs/tickettrail/system-design.md` (arch), `docs/tickettrail/design/data-model.md` (DM), `docs/tickettrail/design/interfaces.md` (IF),
+> Checked: `docs/tickettrail/system-design.md` (arch), `docs/tickettrail/extra/design/data-model.md` (DM), `docs/tickettrail/extra/design/interfaces.md` (IF),
 > `docs/adr/0001-playwright-python-pom.md` (ADR), against `docs/srs/tickettrail.md` v1.2. `docs/srs/tickettrail.md` was not edited.
 > Scope: every P1 functional requirement, every API requirement (P2/P3 marked), and every NFR (the SRS gives NFRs no priority).
 > Findings and decisions are logged in `docs/ai-review-log.md` under round DESIGN-R1.

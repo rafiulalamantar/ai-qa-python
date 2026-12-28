@@ -1,7 +1,7 @@
 # TicketTrail — Interfaces and Integration Points (QA view)
 
 > Sources: OpenAPI 3.0.3 spec "TicketTrail API" v1.0.0 (https://www.qapracticelabs.com/api/tickets/openapi.json,
-> fetched 13 Dec 2026), `docs/srs/tickettrail.md` v1.2, `docs/tickettrail/system-design.md`, `docs/tickettrail/design/data-model.md`.
+> fetched 13 Dec 2026), `docs/srs/tickettrail.md` v1.2, `docs/tickettrail/system-design.md`, `docs/tickettrail/extra/design/data-model.md`.
 > Anything **not in the spec** is marked **[verify]**. UI screens and browser storage come from the SRS, not the spec.
 > Paths are relative to the API base `https://www.qapracticelabs.com/api/tickets`; in code they live only in `src/api/endpoints.py`.
 

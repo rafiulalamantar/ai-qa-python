@@ -89,7 +89,8 @@ CLAUDE.md                 project rules; the AI reads them at the start of every
 .claude/agents/           agents: one .md file per agent
 prompts/                  prompts to copy for the steps that have no skill
 docs/srs/<app>.md         requirements, one file per app
-docs/<app>/               design, strategy, plan and defects of one app
+docs/<app>/               the same 6 files for every app: README, system-design, test-architecture,
+                          qa-strategy, test-plan, defects (anything else is in extra/)
 docs/adr/                 technical decisions, one file per decision
 docs/ai-review-log.md     review findings and your decisions, for all apps
 docs/srs-review-status.md which requirements are already reviewed, for all apps

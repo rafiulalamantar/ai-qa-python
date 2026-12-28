@@ -3,11 +3,11 @@
 **This is a history, not a guide.** To test your own app, copy the prompts in [prompts/](prompts/) instead.
 The prompts below are quoted as they were typed, so they use the file names of that time. On 28 Dec 2026 the TicketTrail files moved:
 `docs/srs.md` → `docs/srs/tickettrail.md`, `docs/architecture.md` → `docs/tickettrail/system-design.md`, and `docs/design/`,
-`docs/qa-strategy.md`, `docs/test-plan.md` and `docs/traceability.md` → `docs/tickettrail/`.
+`docs/qa-strategy.md`, `docs/test-plan.md` and `docs/traceability.md` → `docs/tickettrail/` (extra documents are in its `extra/` folder).
 
 These are the prompts from the Claude Code session, in order, worded for the Python version of the project. Shell commands run with `!` and answers
 to multiple-choice questions are listed in short notes; their output is not repeated. No credentials appear here.
-The earlier system-design prompt is in [docs/tickettrail/system-design-prompt.md](docs/tickettrail/system-design-prompt.md).
+The earlier system-design prompt is in [docs/tickettrail/extra/system-design-prompt.md](docs/tickettrail/extra/system-design-prompt.md).
 
 ---
 

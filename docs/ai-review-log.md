@@ -11,8 +11,8 @@ One section per review round.
 ## DESIGN-R1 (22 Dec 2026): design compliance review
 
 - Reviewer: Claude Code (AI design review). Owner decision: "defaults OK" (22 Dec 2026).
-- Scope: `docs/tickettrail/system-design.md`, `docs/tickettrail/design/data-model.md`, `docs/tickettrail/design/interfaces.md` and `docs/adr/0001-playwright-python-pom.md`, checked against `docs/srs/tickettrail.md` v1.2.
-- The full matrix is in `docs/tickettrail/design/compliance-review.md`. This table logs every Partial, Missing and Conflict row (38).
+- Scope: `docs/tickettrail/system-design.md`, `docs/tickettrail/extra/design/data-model.md`, `docs/tickettrail/extra/design/interfaces.md` and `docs/adr/0001-playwright-python-pom.md`, checked against `docs/srs/tickettrail.md` v1.2.
+- The full matrix is in `docs/tickettrail/extra/design/compliance-review.md`. This table logs every Partial, Missing and Conflict row (38).
 
 | # | SRS ID | Status | Finding | Decision | Applied in |
 |---|---|---|---|---|---|

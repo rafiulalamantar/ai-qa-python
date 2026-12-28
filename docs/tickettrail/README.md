@@ -10,12 +10,20 @@ TicketTrail is an event-booking practice app. It is the first example app of thi
 |---|---|
 | [SRS](../srs/tickettrail.md) | Requirements (`FR-*`, `API-*`, `NFR-*`): source of truth |
 | [system-design.md](system-design.md) | Endpoints, login, flows, risks, gap analysis |
-| [design/](design/) | Data model, interfaces, design compliance review |
-| [ADR-0001](../adr/0001-playwright-python-pom.md) | Test architecture: tools and structure |
-| [qa-strategy.md](qa-strategy.md) | Scope, risk priorities, entry and exit criteria. The older approved v2 is [here](qa-strategy-v2-approved.md) |
+| [test-architecture.md](test-architecture.md) | Folders, fixtures, limits, runs |
+| [ADR-0001](../adr/0001-playwright-python-pom.md) | Why pytest, Playwright and page objects |
+| [qa-strategy.md](qa-strategy.md) | Scope, risk priorities, entry and exit criteria |
 | [test-plan.md](test-plan.md) | Test cases, effort, schedule, open decisions |
-| [traceability.md](traceability.md) | Requirement ↔ test mapping |
-| [system-design-prompt.md](system-design-prompt.md) | The prompt that was used for the system design |
+| [defects.md](defects.md) | Defects and SRS gaps found by the tests |
+
+**Extra files.** TicketTrail was the first app, so it has more documents than a new app needs. They are in [extra/](extra/):
+
+| File | Content |
+|---|---|
+| [extra/design/](extra/design/) | Data model, interfaces, design compliance review |
+| [extra/traceability.md](extra/traceability.md) | Requirement ↔ test mapping |
+| [extra/qa-strategy-v2-approved.md](extra/qa-strategy-v2-approved.md) | The older approved strategy |
+| [extra/system-design-prompt.md](extra/system-design-prompt.md) | The prompt that was used for the system design |
 
 **The files have moved.** Until 28 Dec 2026 they were directly in `docs/`: `docs/srs.md` is now `docs/srs/tickettrail.md`, and
 `docs/architecture.md` is now `docs/tickettrail/system-design.md`. The SRS itself and the [prompt log](../../prompt.md) still name the old paths.
@@ -91,7 +99,7 @@ What we learned, and why it shapes everything later:
 
 ### Step 3: Design: data and interfaces
 
-**Files:** [docs/tickettrail/design/data-model.md](design/data-model.md), [docs/tickettrail/design/interfaces.md](design/interfaces.md)
+**Files:** [docs/tickettrail/extra/design/data-model.md](extra/design/data-model.md), [docs/tickettrail/extra/design/interfaces.md](extra/design/interfaces.md)
 
 - **Data model:** data-flow diagrams (who sends what to whom) and an entity diagram (User, Event, Booking). Entities that the API doesn't expose are marked *speculative (not tested)*.
 - **Interfaces:** 24 numbered integration points (`IF-01` Register … `IF-24` OpenAPI document). Each lists its request, response, auth, error cases and SRS IDs, followed by the contract tests that check it.
@@ -101,102 +109,18 @@ This is where "what to check" becomes concrete. For example, `IF-08 Create booki
 
 ### Step 4: Test architecture: how we test it
 
-**File:** [docs/adr/0001-playwright-python-pom.md](../adr/0001-playwright-python-pom.md)
+**Files:** [docs/adr/0001-playwright-python-pom.md](../adr/0001-playwright-python-pom.md) (the decision), [test-architecture.md](test-architecture.md) (how it is built)
 
 ADR-0001 compares Playwright (Python, or JavaScript/TypeScript), Cypress and Selenium, and chooses **Playwright +
 Python (pytest) + Page Object Model**. The main reason: one tool covers both UI and API tests, network stubbing, three
 browsers and parallel browser contexts.
 
-**How the code is layered:**
-
-```mermaid
-flowchart TB
-    subgraph tests["tests/ (one behaviour per test, SRS ID in every name)"]
-        apiSpecs["api/test_*.py"]
-        uiSpecs["ui/**/test_*.py"]
-    end
-
-    fixtures["conftest.py (fixtures)<br/>api, anon_api, signed_in_page<br/>auth_session: one API login per run"]
-
-    subgraph src["src/ (framework)"]
-        pages["pages/*<br/>page objects"]
-        client["api/api_client.py"]
-        endpoints["api/endpoints.py<br/>the only place for paths"]
-        env["utils/env.py<br/>.env loader + demo-account guard"]
-        data["data/factories.py"]
-    end
-
-    auth[("playwright/.auth/<br/>api-token.json, user.json<br/>(git-ignored)")]
-    app["TicketTrail UI<br/>/tickets"]
-    api["TicketTrail REST API<br/>/api/tickets"]
-
-    apiSpecs --> fixtures --> client
-    uiSpecs --> pages
-    uiSpecs --> fixtures
-    fixtures -. token + storage_state .-> auth
-    apiSpecs -.-> data
-    uiSpecs -.-> data
-    client --> endpoints
-    pages --> endpoints
-    fixtures --> env
-    pages --> app
-    client --> api
-    app --> api
-```
-
-**How to read this diagram**
-- Start at the top with the tests and follow the arrows down to the app. **Solid arrow:** "uses" or "calls".
-- **Dotted arrow:** supporting data, such as the saved login or generated test data.
-- Example: an API test uses a fixture, the fixture gives it the API client, and the client calls the TicketTrail API.
-
-| Layer | Responsibility | Rule |
-|---|---|---|
-| Tests (`tests/`) | Assertions only; one behaviour per test | Name: `test_<srs_id>_should_<result>_when_<condition>`, full title in the docstring, plus markers such as `srs("FR-AUTH-01")`, `p1`, `ui` |
-| Fixtures (`conftest.py`) | Provide an authenticated `api` client, an anonymous `anon_api` client and a `signed_in_page` | Tests ask for them by argument name; no import needed |
-| Page objects (`src/pages/`) | Locators and actions per screen | `get_by_role` > `get_by_label` > `get_by_placeholder` > `get_by_test_id`; no assertions |
-| API client (`src/api/api_client.py`) | HTTP calls; returns the raw response | Paths only from `endpoints.py` |
-| Endpoints (`src/api/endpoints.py`) | API paths and UI routes | No hard-coded paths anywhere else |
-| Env (`src/utils/env.py`) | Loads `.env` and fails fast | Never prints values; **refuses the shared demo account** |
-
-**What happens when you run `python -m pytest`:**
-
-```mermaid
-sequenceDiagram
-    participant R as pytest (3 workers)
-    participant S as auth_session fixture
-    participant API as TicketTrail API
-    participant F as playwright/.auth/
-    participant T as Tests
-    R->>T: start the tests in parallel
-    T->>S: first test that needs a session
-    S->>API: POST /auth/login (once per run, guarded by a file lock)
-    API-->>S: token + user
-    S->>F: save api-token.json + user.json (session in localStorage)
-    T->>F: other workers reuse the saved login
-    T->>T: UI: open /tickets with that session, check we are signed in
-    T->>API: test requests (UI tests through the browser)
-```
-
-**How to read this diagram**
-- Read it from top to bottom, in order of time. Each column is one part of the system.
-- **Solid arrow:** one part does something or asks another part for something. **Dotted arrow:** the answer that comes back.
-- An arrow that returns to its own column is a step that part does by itself.
-
-| Fixture | Used by | Session |
-|---|---|---|
-| `anon_api` | API tests of public endpoints and 401 checks | None |
-| `api` | API tests that need a login | Bearer token of this run (API calls are not traced, so the token isn't recorded there) |
-| `page` | UI tests about logging in | Fresh browser; real UI login only where the test is about it |
-| `signed_in_page` | All other UI tests | Starts signed in (`storage_state`: `user.json`) |
-
-**Why it's built this way:**
-- **One login per run:** the login API allows only **10 requests per window per email**. Repeated logins get 429 "Too many requests".
-- **Clean data:** tests create bookings through the API and cancel them afterwards. Seat counts are only checked on events we own, because featured events are shared with every user. Tests that would push out other tests' data run alone (`account_exclusive`).
-- **No hard waits:** slow flows (refund check ≈ 4 s, chaos mode 2–7 s) use waits that watch the page (`expect(locator).to_be_visible()`), never `wait_for_timeout`.
+**How the tests are built:** the folders, diagrams, fixtures, login and rules are in [test-architecture.md](test-architecture.md).
+In short: tests use fixtures, fixtures give them an API client or a page that is already logged in, and every path is in one file.
 
 ### Step 5: Design review: does the design cover the SRS?
 
-**Files:** [docs/tickettrail/design/compliance-review.md](design/compliance-review.md), [docs/ai-review-log.md](../ai-review-log.md) (round **DESIGN-R1**)
+**Files:** [docs/tickettrail/extra/design/compliance-review.md](extra/design/compliance-review.md), [docs/ai-review-log.md](../ai-review-log.md) (round **DESIGN-R1**)
 
 An AI reviewer checked steps 2–4 against every P1 functional requirement, every API requirement and every NFR,
 giving each one a status:
@@ -252,18 +176,8 @@ What exists today:
 **Results (27 Dec 2026, live site, own account):** 19 tests, **17 passed, 1 skipped, 1 expected failure**. The suite gave the
 same result in **3 consecutive runs**, spaced to respect the login rate limit.
 
-**Differences found between the SRS and the live app.** Each is logged as a possible defect or SRS gap; neither side is
-picked automatically.
-
-| # | What we found | SRS IDs | How the tests handle it |
-|---|---|---|---|
-| 1 | Wrong password shows "Invalid credentials", but an unknown email shows "No account found for this email…". This reveals which accounts exist. | FR-AUTH-02, NFR-SEC-04 | Test asserts the SRS and is marked `xfail` (expected failure) |
-| 2 | The API accepts 6-character passwords; the UI requires 8+ with an uppercase letter, a number and a symbol | FR-REG-04, API-01 | Logged; UI and API tested separately |
-| 3 | The app saves `tt_token_expires` but its JavaScript never reads it, so the 24-hour client expiry may never apply [verify] | FR-AUTH-06 | Logged; test planned |
-| 4 | Validation errors **do** include `details[]` (the OpenAPI spec leaves it out, so the spec is incomplete, not the API) | API-01, API-08 | Tests assert `details[]` |
-| 5 | Login is limited to 10 requests per window | API-15, NFR-SEC-05 | One login per run; logout tests reuse the saved session |
-| 6 | The same user id is `user.id` at login but `user.userId` from `/auth/me` | API-02, API-03 | Logged |
-| 7 | A manual check reported "incorrect email" for a wrong password; the app's code and live API show "Invalid credentials" instead | FR-AUTH-02 | A test checks that the message names no field (it passes) |
+**Differences found between the SRS and the live app:** seven, all listed in [defects.md](defects.md). The most important one is TD1:
+the login page shows a different message for an unknown email, which reveals which accounts exist. Neither side is picked automatically.
 
 **Coverage so far:** **7 of 32** P1 functional and API IDs have automated tests (FR-AUTH-01..04, API-01..03), about 22%. Two of the 7 (API-01, API-03) are only partly covered.
 
@@ -286,7 +200,7 @@ Follow `FR-AUTH-02` through the whole chain:
 4. **Design review** (`compliance-review.md`): status **Conflict**, decision "accept as is: triage item".
 5. **Strategy** (`qa-strategy.md` §4): Login rated High impact × High likelihood → **P1**.
 6. **Test** (`test_login.py`): asserts the SRS, marked `xfail` with an `srs-gap` annotation.
-7. **Analysis** (above, finding #1): reported to the owner, who decides: fix the app, or change the SRS.
+7. **Analysis** ([defects.md](defects.md), TD1): reported to the owner, who decides: fix the app, or change the SRS.
 
 ---
 
@@ -298,8 +212,8 @@ TicketTrail.
 ```mermaid
 flowchart TD
     srs["docs/srs/tickettrail.md<br/>source of truth"]
-    prompt1["Saved prompt<br/>docs/tickettrail/system-design-prompt.md"]
-    arch["System design<br/>docs/tickettrail/system-design.md, docs/tickettrail/design/"]
+    prompt1["Saved prompt<br/>docs/tickettrail/extra/system-design-prompt.md"]
+    arch["System design<br/>docs/tickettrail/system-design.md, docs/tickettrail/extra/design/"]
     adr["Test architecture<br/>docs/adr/"]
     gap1{"Design review<br/>any gaps?"}
     strategy["QA strategy<br/>docs/tickettrail/qa-strategy.md"]
@@ -342,7 +256,7 @@ The next diagrams show what happened inside each step for TicketTrail. **Green b
 flowchart TD
     srs["1. docs/srs/tickettrail.md<br/>what the app must do"]
     write["2. A person writes instructions for the AI<br/>what to read, what to create, what not to guess"]
-    prompt["3. Saved as<br/>docs/tickettrail/system-design-prompt.md"]
+    prompt["3. Saved as<br/>docs/tickettrail/extra/system-design-prompt.md"]
     spec["OpenAPI spec<br/>the app's official API list"]
     ai["4. The prompt is pasted into the AI chat<br/>The AI reads the SRS and the spec and compares them"]
     arch["5. Saved: docs/tickettrail/system-design.md<br/>diagram, endpoints, login, user flows, risks"]
@@ -397,10 +311,10 @@ flowchart TD
 ```mermaid
 flowchart TD
     ask["1. Gap prompt: act as a design reviewer<br/>do NOT edit any file"]
-    inp["2. The AI compares docs/tickettrail/system-design.md,<br/>docs/tickettrail/design/ and docs/adr/ with docs/srs/tickettrail.md"]
+    inp["2. The AI compares docs/tickettrail/system-design.md,<br/>docs/tickettrail/extra/design/ and docs/adr/ with docs/srs/tickettrail.md"]
     find["3. Result in the chat: 38 rows are<br/>Partial, Missing or Conflict"]
     owner["4. The AI suggests a decision for each row<br/>The owner answers: defaults OK"]
-    matrix["5. Saved: docs/tickettrail/design/<br/>compliance-review.md"]
+    matrix["5. Saved: docs/tickettrail/extra/design/<br/>compliance-review.md"]
     log["5. Saved: docs/ai-review-log.md<br/>round DESIGN-R1"]
     fix["5. Saved: 18 accepted fixes in<br/>the design files"]
 
@@ -458,7 +372,7 @@ flowchart TD
 ```mermaid
 flowchart TD
     ask["1. /test-planning"]
-    inp["2. The AI reads docs/srs/tickettrail.md, docs/tickettrail/qa-strategy.md,<br/>docs/tickettrail/traceability.md and the existing tests"]
+    inp["2. The AI reads docs/srs/tickettrail.md, docs/tickettrail/qa-strategy.md,<br/>docs/tickettrail/extra/traceability.md and the existing tests"]
     check["3. The AI checks that the documents agree<br/>It finds 4 logged fixes missing from the strategy"]
     plan["4. Saved: docs/tickettrail/test-plan.md<br/>42 test cases, hours, schedule"]
     owner["5. Waiting for the owner:<br/>decisions D1 to D5"]

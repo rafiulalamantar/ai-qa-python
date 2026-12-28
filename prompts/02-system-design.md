@@ -19,4 +19,4 @@ Rules: only use what is in the sources. Mark anything else [verify]. Do not edit
 ```
 
 **Next step:** `/architecture-designer`. The prompt that this one comes from is in
-[docs/tickettrail/system-design-prompt.md](../docs/tickettrail/system-design-prompt.md).
+[docs/tickettrail/extra/system-design-prompt.md](../docs/tickettrail/extra/system-design-prompt.md).

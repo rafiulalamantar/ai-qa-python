@@ -34,8 +34,8 @@ Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) ->
 - Mark anything unconfirmed (selectors, endpoints, behaviour) with `[verify]`.
 
 ## Docs rules
-- Each app has a folder `docs/<app>/` with `README.md`, `system-design.md`, `test-architecture.md`, `qa-strategy.md`, `test-plan.md` and
-  `defects.md`. TicketTrail has no `test-architecture.md` (see ADR-0001) and no `defects.md` (see its `README.md`).
+- Each app has a folder `docs/<app>/` with the same 6 files: `README.md`, `system-design.md`, `test-architecture.md`, `qa-strategy.md`,
+  `test-plan.md` and `defects.md`. Anything else goes into `docs/<app>/extra/`.
 - The main `README.md` describes only the framework. App details go into `docs/<app>/README.md`.
 - Shared by all apps: `docs/adr/` (one ADR per decision), `docs/ai-review-log.md`, `docs/srs-review-status.md`.
 - AI reviews return findings only; I decide what to apply and log it in `docs/ai-review-log.md`.
