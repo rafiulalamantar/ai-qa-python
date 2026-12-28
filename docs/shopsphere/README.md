@@ -16,6 +16,16 @@ ShopSphere is an online shop practice app. It is the second example app of this 
 | [test-plan.md](test-plan.md) | Test cases with their requirements and status |
 | [defects.md](defects.md) | Defects and SRS gaps found by the tests |
 
+**Extra files**, the same design files as TicketTrail has. They are in [extra/design/](extra/design/):
+
+| File | Content |
+|---|---|
+| [data-model.md](extra/design/data-model.md) | Data flows, entities and rules |
+| [interfaces.md](extra/design/interfaces.md) | Every interface with its errors and tests |
+| [compliance-review.md](extra/design/compliance-review.md) | Does the design cover the SRS? Findings wait for the owner |
+
+They were written after step 8 below. In a new project, write them together with the system design (step 3).
+
 ## The flow
 
 ShopSphere is a different app with different rules. It shows that the framework works for more than one app: the tools,
