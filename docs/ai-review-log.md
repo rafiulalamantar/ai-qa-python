@@ -211,3 +211,26 @@ One section per review round.
 
 **Status:** on 28 Dec 2026 the owner approved the test plan, confirmed the five business rules in its section 7, and approved
 FR-SHOP-CHK-02, FR-SHOP-CHK-03 and FR-SHOP-CHK-11 (P1) as reviewed.
+
+## SHOP-DESIGN-R1 (28 Dec 2026): ShopSphere design compliance review
+
+- Reviewer: Claude Code. It also wrote the design, so this is not an independent review.
+- Scope: the system design, the test architecture, ADR-0002 and ADR-0003, against 64 requirements of SRS v1.2.
+- Result before the changes: 41 Compliant, 18 Partial, 1 Missing, 4 Conflict. All rows: [compliance-review.md](shopsphere/extra/design/compliance-review.md).
+- Owner decision (28 Dec 2026): "apply all". The SRS was not changed.
+
+| # | Finding | SRS ID | Decision | Applied in |
+|---|---|---|---|---|
+| 1 | No test case checks that harmful text never runs in the browser | NFR-SHOP-SEC-05 | **Applied** | new case TC-S75 (to do); system design §7; test architecture §6 |
+| 2 | The lost order reply is missing in the design | FR-SHOP-CHK-11 | **Applied** | system design §6, §7; test architecture §6 |
+| 3 | No design for switching on challenge mode | NFR-SHOP-REL-02 | **Applied** (designed, not built) | test architecture §8 |
+| 4 | HTTPS was checked for a page, not for the API | NFR-SHOP-SEC-03 | **Applied** | new test in `test_shop_security.py` |
+| 5 | The sub category filter had no test | API-SHOP-08, FR-SHOP-PRD-04 | **Applied** | new test in `test_shop_products.py` |
+| 6 | Error codes missing in the endpoint table | API-SHOP-08, API-SHOP-10, API-SHOP-14, API-SHOP-18 | **Applied** | system design §3 |
+| 7 | Password check names only the browser storage | NFR-SHOP-SEC-02 | **Applied** | system design §7 |
+| 8 | Shared request limits missing | API-SHOP-20 | **Applied** | system design R3; strategy §5 |
+| 9 | Old version, numbers, fields and file names (C1 to C4, C6, C7) | — | **Applied** | system design; test plan |
+| 10 | Rounding and the demo account reset can't be tested | FR-SHOP-CHK-03, API-SHOP-15, API-SHOP-07 | **Accepted** | — |
+
+**Still open for the owner:** a maximum quantity (FR-SHOP-CART-02), the cart after a refused order (API-SHOP-14), the SRS text about
+the limits (D1, D2), and who does the manual check TC-S73.

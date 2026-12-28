@@ -9,7 +9,7 @@ Every test has the same three steps:
 import pytest
 from playwright.sync_api import APIRequestContext
 
-from src.api.endpoints import ShopRoutes
+from src.api.endpoints import SHOP_API_BASE, ShopAuth, ShopRoutes
 from src.api.shop_api_client import ShopApiClient
 from src.data.shop_factories import new_shop_account
 from src.utils.shop_helpers import order_body
@@ -153,6 +153,23 @@ def test_nfr_shop_sec_03_should_redirect_to_https_when_page_is_opened_with_http(
     """NFR-SHOP-SEC-03 should redirect to https when the login page is opened with http"""
     # Arrange
     http_address = base_url.replace("https://", "http://") + ShopRoutes.LOGIN
+
+    # Act: don't follow the redirect, so we can check it
+    response = api_request.get(http_address, max_redirects=0)
+
+    # Assert
+    assert response.status == 308
+    assert response.headers["location"].startswith("https://")
+
+
+@pytest.mark.p1
+@pytest.mark.srs("NFR-SHOP-SEC-03")
+def test_nfr_shop_sec_03_should_redirect_to_https_when_api_is_called_with_http(
+    api_request: APIRequestContext, base_url: str
+):
+    """NFR-SHOP-SEC-03 should redirect to https when the API is called with http"""
+    # Arrange: no token, because http would send it unprotected
+    http_address = base_url.replace("https://", "http://").rstrip("/") + SHOP_API_BASE + ShopAuth.ME
 
     # Act: don't follow the redirect, so we can check it
     response = api_request.get(http_address, max_redirects=0)

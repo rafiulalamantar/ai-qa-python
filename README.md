@@ -23,7 +23,7 @@ A framework for testing web apps with the help of AI, from the first requirement
 | App | What it is | Full story | Tests today |
 |---|---|---|---|
 | TicketTrail | Event booking | [docs/tickettrail/README.md](docs/tickettrail/README.md) | 19 (API and UI) |
-| ShopSphere | Online shop | [docs/shopsphere/README.md](docs/shopsphere/README.md) | 125 (API) |
+| ShopSphere | Online shop | [docs/shopsphere/README.md](docs/shopsphere/README.md) | 127 (API) |
 
 Each guide shows what was done at every step, why, and what was found.
 

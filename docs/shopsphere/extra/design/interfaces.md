@@ -90,8 +90,8 @@ A contract test checks the status, the fields and the errors of one interface. T
 
 ### IF-07 List and filter products
 - **Status:** 200 without filters; 200 and empty for Min above Max; 422 for a bad price or category. Done: TC-S13.
-- **Filters:** name, price, two categories (OR), category + "for" (AND). Done: TC-S14. **Not tested:** `productSubCategory[]`.
-- **UI:** a late reply must not replace a newer one. Planned: TC-S45.
+- **Filters:** name, price, sub category, two categories (OR), category + "for" (AND). Done: TC-S14.
+- **UI:** a late reply must not replace a newer one. Planned: TC-S45. HTML text is shown as text. Planned: TC-S75.
 
 ### IF-08 Product details
 - **Fields:** the same data as in the list; 404 for an unknown id. Done: TC-S15.
@@ -132,7 +132,7 @@ A contract test checks the status, the fields and the errors of one interface. T
 - **IF-20:** the cart after an order (TC-S57) and after Buy Now with 3 units (TC-S53). Planned.
 - **IF-21:** can't be tested in one run. Every test creates its own data instead.
 - **IF-22:** TC-S11 and TC-S12 check the limit for one email. No test checks the total of 30, because it would block the other tests.
-- **IF-23:** TC-S72. The API client can't send `X-Chaos-Mode` yet.
+- **IF-23:** TC-S72. The switch is designed in the test architecture, section 8, and not built yet.
 
 ## 3. Open questions found while listing interfaces
 

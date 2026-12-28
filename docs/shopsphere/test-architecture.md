@@ -110,6 +110,8 @@ UI tests that place an order through the screen delete it afterwards using the i
 | Element ids | Not used, because challenge mode can change them |
 | Late replies (FR-SHOP-PRD-02) | `page.route` holds the first reply until the second one has arrived |
 | Double click (FR-SHOP-CHK-08) | Count the create-order requests and the new orders in the API |
+| Lost reply (FR-SHOP-CHK-11) | `page.route` sends create-order to the server and then drops the reply. Press Place Order again and count the new orders in the API |
+| Harmful text (NFR-SHOP-SEC-05) | Type HTML that would open a dialog. Fail the test if a dialog opens |
 | Known differences | Test what the SRS says, with `xfail(raises=SrsGapError, strict=True)` and an `srs-gap` note |
 
 **Limits** (measured on 28 Dec 2026; the API reference mentions only the first one, and only for login):
@@ -140,6 +142,12 @@ UI tests that place an order through the screen delete it afterwards using the i
 | Manual | Token after 24 hours (NFR-SHOP-SEC-04) | — |
 
 ShopSphere needs no secrets on GitHub, because the tests create their accounts. The nightly run does not exist yet for either app.
+
+**Challenge mode (planned, batch 6):** one pytest option, `--shop-chaos`, in `conftest.py`. With it, `shop_page` opens pages with
+`?chaos=1`, and `ShopApiClient` adds the header `X-Chaos-Mode: 1`. Without it nothing changes. Tests never switch it on themselves.
+Whether `?chaos=1` stays on after a click to the next page is **[verify]**. The API tests still run in the groups from section 6.
+
+**Other browsers and small screen:** until a nightly run exists, run them once by hand in batch 6 and record the result (TC-S71).
 
 ## 9. Security of test data
 

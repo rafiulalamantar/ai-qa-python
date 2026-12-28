@@ -1,6 +1,6 @@
 # ShopSphere — System Design (QA view)
 
-> Approved by the project owner on 28 Dec 2026. Read against `docs/srs/shopsphere.md` v1.0 on 28 Dec 2026.
+> Approved by the project owner on 28 Dec 2026. Read against `docs/srs/shopsphere.md` v1.2; updated after round SHOP-DESIGN-R1.
 > Sources: the API reference (https://www.qapracticelabs.com/docs/api), the page HTML, `assets/js/client.js` API calls
 > without a login, and a trial with one throwaway account. There is no OpenAPI file. Anything not confirmed is marked **[verify]**.
 > How the tests are built (tools, folders, fixtures): `docs/shopsphere/test-architecture.md`.
@@ -48,17 +48,17 @@ Every page is a thin shell. All data comes from the API, so tests can prepare da
 | POST | `/auth/password-new` | no | `userEmail`, `userMobile`, `userPassword`, `confirmPassword` → 200; 404 no match; 403 demo account; 422 | API-SHOP-07 |
 | GET | `/auth/me` | yes | → 200 `userId`, `firstName`, `lastName`, `userEmail` | API-SHOP-05 |
 | POST | `/auth/logout` | yes | → 200 `message` | API-SHOP-06 |
-| POST | `/product/get-all-products` | yes | optional `productName`, `minPrice`, `maxPrice`, `productCategory[]`, `productSubCategory[]`, `productFor[]` → 200 `data[]`, `count` | API-SHOP-08 |
+| POST | `/product/get-all-products` | yes | optional `productName`, `minPrice`, `maxPrice`, `productCategory[]`, `productSubCategory[]`, `productFor[]` → 200 `data[]`, `count`; 422 | API-SHOP-08 |
 | GET | `/product/get-product-detail/{id}` | yes | → 200 `data`; 404 | API-SHOP-09 |
-| POST | `/user/add-to-cart` | yes | `productId` → 200 `message`, `count` | API-SHOP-10 |
+| POST | `/user/add-to-cart` | yes | `productId` → 200 `message`, `count`; 422 | API-SHOP-10 |
 | GET | `/user/get-cart-products` | yes | → 200 `products[]` with `quantity`, `count` | API-SHOP-11 |
 | GET | `/user/get-cart-count` | yes | → 200 `count` | API-SHOP-11 |
 | DELETE | `/user/remove-from-cart/{productId}` | yes | → 200; 404 not in cart | API-SHOP-12 |
 | POST | `/order/apply-coupon` | yes | `couponCode` → 200 `discountPercent`; 404 | API-SHOP-13 |
-| POST | `/order/create-order` | yes | `orders[{country, productOrderedId}]`, optional `couponCode` → 201 `orders[]`, `productOrderId[]`, `message` | API-SHOP-14, API-SHOP-15 |
+| POST | `/order/create-order` | yes | `orders[{country, productOrderedId}]`, optional `couponCode` → 201 `orders[]`, `productOrderId[]`, `message`; 422 | API-SHOP-14, API-SHOP-15 |
 | GET | `/order/get-orders-for-customer/{userId}` | yes | → 200 `data[]`, `count`; 403 another user | API-SHOP-16 |
 | GET | `/order/get-orders-details?id={orderId}` | yes | → 200 `data`; 403 another user; 404 | API-SHOP-17 |
-| DELETE | `/order/delete-order/{orderId}` | yes | → 200 `message`; 403 another user | API-SHOP-18 |
+| DELETE | `/order/delete-order/{orderId}` | yes | → 200 `message`; 403 another user; 404 unknown or already deleted | API-SHOP-18 |
 | GET | `/order/download-csv` | yes | → 200 CSV attachment | API-SHOP-19 |
 
 ## 4. Data model
@@ -96,11 +96,14 @@ erDiagram
         string _id
         string orderBy
         string country
+        string productOrderedId
         string productName
         number orderPrice
         datetime createdAt
     }
 ```
+
+The CSV has a "Discount %" column, so an order also stores its discount. The field name is **[verify]**.
 
 **Rules tests rely on**
 - An order is one unit of one product. There is no order header, so "one purchase" is only a list of order ids.
@@ -133,7 +136,7 @@ stateDiagram-v2
 | F3 | Reset password | Form → `/auth/password-new` → login | FR-SHOP-PWD-01..04 |
 | F4 | Find a product | Filters → `/product/get-all-products` → View → details | FR-SHOP-PRD-01..08 |
 | F5 | Fill the cart | Add To Cart, Delete → `/user/*` | FR-SHOP-CART-01..06, API-SHOP-22 |
-| F6 | Buy | Order page → coupon → country → `/order/create-order` → thank-you page | FR-SHOP-CHK-01..10 |
+| F6 | Buy | Order page → coupon → country → `/order/create-order` → thank-you page. After a lost reply, Place Order again must not order twice | FR-SHOP-CHK-01..11 |
 | F7 | Look after orders | Your Orders → View, Delete; CSV from the thank-you page | FR-SHOP-ORD-01..07 |
 
 ```mermaid
@@ -165,8 +168,10 @@ The UI only displays the discount. The API must calculate the real price itself 
 |---|---|---|
 | API | Rules, prices, errors, isolation; setup and cleanup for UI tests | API-SHOP-01..22, NFR-SHOP-SEC-01 |
 | UI | What the user sees and does | FR-SHOP-*, NFR-SHOP-A11Y-01..03, NFR-SHOP-COMP-01..02, NFR-SHOP-PERF-01 |
-| Network (`page.route`) | Slow, late or failed replies; counting requests | FR-SHOP-PRD-02, FR-SHOP-CHK-08, FR-SHOP-CHK-10, NFR-SHOP-PERF-02, NFR-SHOP-REL-01 |
+| Network (`page.route`) | Slow, late, lost or failed replies; counting requests | FR-SHOP-PRD-02, FR-SHOP-CHK-08, FR-SHOP-CHK-10, FR-SHOP-CHK-11, NFR-SHOP-PERF-02, NFR-SHOP-REL-01 |
 | Browser storage | Session values and leftovers after Sign Out. Check only that a token exists, never print it | FR-SHOP-AUTH-06, FR-SHOP-ORD-07, NFR-SHOP-SEC-02 |
+| API replies and page addresses | They never contain the password. Report only yes or no | NFR-SHOP-SEC-02 |
+| Browser dialogs and page content | Harmful text is shown as text and never runs | NFR-SHOP-SEC-05 |
 | Challenge mode | Random delays | NFR-SHOP-REL-02 |
 | HTTP | Redirect to HTTPS, response headers, harmful input | NFR-SHOP-SEC-03, NFR-SHOP-SEC-05, API-SHOP-21 |
 | Manual | Token after 24 hours | NFR-SHOP-SEC-04 |
@@ -190,7 +195,7 @@ The UI only displays the discount. The API must calculate the real price itself 
 |---|---|---|---|
 | R1 | One cart per account | Parallel tests change each other's cart and count | One account per worker (ADR-0002) |
 | R2 | Sign Out ends the token it uses | A logout test breaks all tests that share the token | Logout tests log in for themselves |
-| R3 | 10 logins and 300 requests per minute | Tests fail with 429 | Log in once per run and reuse the token; use a made-up email for the limit test |
+| R3 | 300 requests per minute for one user. Register, login and reset **share** two more limits: 10 for one email and 30 in total (test architecture, section 6) | Tests fail with 429 | Log in once per run and reuse the token; use a made-up email for the limit test |
 | R4 | Accounts cannot be deleted | Throwaway accounts pile up | Create few; they expire after 30 days |
 | R5 | The test account itself expires after 30 days | Every test fails at login | Give a clear message at login, and register again |
 | R6 | Isolation needs a second user | API-SHOP-16..18 and API-SHOP-22 cannot run | A second throwaway account, created only when needed (ADR-0002) |
@@ -200,12 +205,12 @@ The UI only displays the discount. The API must calculate the real price itself 
 
 ## 9. Gaps between the SRS and the app
 
-Each row is a "possible defect or SRS gap". The SRS section 6.2 has 20 more; they are not repeated here.
+Each row is a "possible defect or SRS gap". More of them are in the SRS, section 6.2; they are not repeated here.
 
 ### 9.1 SRS requirements that nothing in the API reference supports
 | SRS ID | Gap |
 |---|---|
-| FR-SHOP-PWD-04 | No limit on reset attempts is documented |
+| FR-SHOP-PWD-04 | No limit on reset attempts is documented. Test TC-S12 showed that there is one: the 11th attempt gets 429 (D2 in [defects.md](defects.md)) |
 | FR-SHOP-CHK-02, FR-SHOP-CHK-07 | Not documented that ordered items leave the cart (the trial confirmed it). Buy Now with a quantity above 1 is still open |
 | API-SHOP-14 | All-or-nothing orders and the 422 codes are not documented (the trial confirmed both) |
 | FR-SHOP-CART-06 | How long a cart is kept is not in the reference |

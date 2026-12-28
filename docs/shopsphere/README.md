@@ -22,7 +22,7 @@ ShopSphere is an online shop practice app. It is the second example app of this 
 |---|---|
 | [data-model.md](extra/design/data-model.md) | Data flows, entities and rules |
 | [interfaces.md](extra/design/interfaces.md) | Every interface with its errors and tests |
-| [compliance-review.md](extra/design/compliance-review.md) | Does the design cover the SRS? Findings wait for the owner |
+| [compliance-review.md](extra/design/compliance-review.md) | Does the design cover the SRS? Findings and decisions |
 
 They were written after step 8 below. In a new project, write them together with the system design (step 3).
 
@@ -40,8 +40,8 @@ flowchart TD
     trial["Trial with one throwaway account<br/>checks the facts marked [verify]"]
     strategy["5. /test-strategy<br/>docs/shopsphere/qa-strategy.md"]
     r2["6. qa-strategy-reviewer agent<br/>10 findings, all applied"]
-    plan["7. /test-planning<br/>74 test cases in batches 1 to 6"]
-    tests["8. /playwright-python<br/>batches 0 to 2: 125 tests"]
+    plan["7. /test-planning<br/>75 test cases in batches 1 to 6"]
+    tests["8. /playwright-python<br/>batches 0 to 2: 127 tests"]
     defects["9. docs/shopsphere/defects.md<br/>D1 to D4"]
 
     srs --> r1 --> design --> arch --> trial --> strategy --> r2 --> plan --> tests --> defects
@@ -67,7 +67,7 @@ then the next step started.
 |---|---|---|---|
 | 0 | Setup: fixtures, API client, test data | — | Done |
 | 1 | Register, login, logout, password reset, limits | 62 | 62 passed |
-| 2 | Products, cart, coupons, orders, CSV, security | 63 | 61 passed, 2 expected failures |
+| 2 | Products, cart, coupons, orders, CSV, security | 65 | 63 passed, 2 expected failures |
 | 3 to 6 | UI, accessibility, other browsers, manual checks | — | Not started |
 
 43 of the 85 requirements have at least one test, including all 22 API requirements. Many of them still need UI tests.
@@ -99,5 +99,5 @@ python -m pytest tests/api/shop/test_shop_limits.py
 python -m pytest tests/api/shop/test_shop_products.py tests/api/shop/test_shop_cart.py tests/api/shop/test_shop_orders.py tests/api/shop/test_shop_security.py
 ```
 
-Expected result: 17 passed, 43 passed, 2 passed, and 61 passed with 2 xfailed. Every run creates a few throwaway accounts with
+Expected result: 17 passed, 43 passed, 2 passed, and 63 passed with 2 xfailed. Every run creates a few throwaway accounts with
 made-up details. They can't be deleted, so don't run the tests more often than you need.

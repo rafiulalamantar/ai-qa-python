@@ -74,7 +74,7 @@ P1: automated plus exploratory. P2: automated where cheap. P3: spot check.
 - **Environment:** the public site, `/client` and `/api/ecom`, in Chromium at 1280×720. There is no separate test environment.
 - **Accounts:** every worker creates its own (ADR-0002), 3 to 11 per full run. The three stability runs together may use up to 21, because the 5 tests that need a new account of their own run 3 times. No secrets in `.env` or on GitHub, and never the demo account.
 - **Data:** the cart is emptied before and after each cart test. Orders are created by the test and deleted afterwards. Prices are read from the API.
-- **Limits:** 10 logins per minute per email, 300 requests per minute per user. The limit test uses a made-up email.
+- **Limits:** 300 requests per minute per user. Register, login and reset share 10 per minute for one email and 30 in total (test architecture, section 6). The limit test uses a made-up email.
 - **Waiting:** web-first waits only, each at most 15 s.
 
 ## 6. Entry and exit criteria

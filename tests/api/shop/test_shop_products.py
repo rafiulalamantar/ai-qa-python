@@ -145,6 +145,23 @@ def test_api_shop_08_should_return_products_that_match_all_when_two_groups_are_c
     assert get_ids(found) == get_ids(expected)
 
 
+@pytest.mark.srs("API-SHOP-08")
+@pytest.mark.srs("FR-SHOP-PRD-04")
+def test_api_shop_08_should_return_only_this_sub_category_when_one_is_chosen(shop_api: ShopApiClient):
+    """API-SHOP-08 should return only products of the sub category when one sub category is chosen"""
+    # Arrange: use the sub category of the first product
+    all_products = get_products(shop_api)
+    sub_category = all_products[0]["productSubCategory"]
+    expected = [p for p in all_products if p["productSubCategory"] == sub_category]
+    assert len(expected) < len(all_products), "the filter must leave out some products"
+
+    # Act
+    found = get_products(shop_api, {"productSubCategory": [sub_category]})
+
+    # Assert
+    assert get_ids(found) == get_ids(expected)
+
+
 # ---------- TC-S15: product details ----------
 
 

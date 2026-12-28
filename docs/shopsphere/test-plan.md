@@ -24,7 +24,7 @@ password reset of the shared demo account (it would affect other people).
 
 ## 2. Test cases
 
-74 test cases. A case is a group of checks: it becomes one or more tests, because every test checks one behaviour.
+75 test cases. A case is a group of checks: it becomes one or more tests, because every test checks one behaviour.
 **Risk** comes from the strategy, section 4. **Status:** To do, Done, Failed or Blocked.
 
 ### Batch 1: Accounts API
@@ -48,12 +48,12 @@ Where: `tests/api/shop/test_shop_register.py`, `test_shop_login.py`, `test_shop_
 
 ### Batch 2: Shop API
 
-Where: `tests/api/shop/test_shop_products.py`, `test_shop_cart.py`, `test_shop_orders.py`
+Where: `tests/api/shop/test_shop_products.py`, `test_shop_cart.py`, `test_shop_orders.py`, `test_shop_security.py`
 
 | ID | SRS ID | Check | Type | Risk | Status |
 |---|---|---|---|---|---|
 | TC-S13 | API-SHOP-08 | Without filters all products are returned and `count` matches; Min above Max gives none; bad price and unknown category give 422 | API | Medium | Done |
-| TC-S14 | API-SHOP-08, FR-SHOP-PRD-03, FR-SHOP-PRD-04 | Name, price limits, one group (OR) and two groups (AND) return exactly the matching products | API | Medium | Done |
+| TC-S14 | API-SHOP-08, FR-SHOP-PRD-03, FR-SHOP-PRD-04 | Name, price limits, sub category, one group (OR) and two groups (AND) return exactly the matching products | API | Medium | Done |
 | TC-S15 | API-SHOP-09 | Details equal the list data; an unknown id returns 404 | API | Medium | Done |
 | TC-S16 | API-SHOP-10, API-SHOP-11 | Adding raises quantity and count; both count endpoints agree; an unknown or missing product gives 422 and changes nothing | API | Medium | Done |
 | TC-S17 | API-SHOP-12 | Removing a line with 2 units removes it all; a second removal returns 404 | API | Medium | Done |
@@ -67,7 +67,7 @@ Where: `tests/api/shop/test_shop_products.py`, `test_shop_cart.py`, `test_shop_o
 | TC-S25 | API-SHOP-22, NFR-SHOP-SEC-01 | B adds, reads and removes products; A's cart does not change | API | High | Done |
 | TC-S26 | API-SHOP-21 | Error replies and headers show no internal details. **Expected to fail (`xfail`): SRS §6.2 #17 and #19** | API | Medium | Done |
 | TC-S27 | NFR-SHOP-SEC-05 | HTML and SQL text in search, names, coupon and country never causes a 5xx. Names are checked only with a rejected registration, so no account with such a name is created | API | Medium | Done |
-| TC-S28 | NFR-SHOP-SEC-03 | `http://` redirects to `https://` | API | Medium | Done |
+| TC-S28 | NFR-SHOP-SEC-03 | `http://` redirects to `https://`, for a page and for the API | API | Medium | Done |
 
 ### Batch 3: Accounts UI
 
@@ -126,6 +126,7 @@ Where: `tests/ui/shop/test_shop_checkout.py`, `test_shop_orders.py`
 | TC-S63 | FR-SHOP-ORD-04, FR-SHOP-ORD-05 | Delete removes the row, also after a reload; without orders the message and link are shown | UI | Medium | To do |
 | TC-S64 | FR-SHOP-ORD-06 | The CSV download has the right name, columns and order ids | UI | Medium | To do |
 | TC-S65 | FR-SHOP-ORD-07 | After Sign Out, the next user in the tab sees no old order ids. **Expected to fail (`xfail`): SRS §6.2 #12** | UI | Medium | To do |
+| TC-S75 | NFR-SHOP-SEC-05 | HTML text typed in search, coupon and country is shown as text and never runs. Added in round SHOP-DESIGN-R1 | UI | Medium | To do |
 
 ### Batch 6: Quality and manual checks
 
@@ -152,7 +153,7 @@ Where: `tests/ui/shop/test_shop_quality.py`, or a recorded result
 | 2 | Shop API | 16 | TC-S13 to TC-S28 | All tests ran 3 times in a row with the same result; differences are logged |
 | 3 | Accounts UI | 13 | TC-S29 to TC-S41 | All tests ran 3 times in a row with the same result; differences are logged |
 | 4 | Products and cart UI | 10 | TC-S42 to TC-S51 | All tests ran 3 times in a row with the same result; differences are logged |
-| 5 | Checkout and orders UI | 14 | TC-S52 to TC-S65 | All tests ran 3 times in a row with the same result; differences are logged |
+| 5 | Checkout and orders UI | 15 | TC-S52 to TC-S65, TC-S75 | All tests ran 3 times in a row with the same result; differences are logged |
 | 6 | Quality and manual checks | 9 | TC-S66 to TC-S74 | All results are recorded |
 
 - The API comes first: UI tests use it to prepare and clean up data, and it shows price and privacy problems early.
