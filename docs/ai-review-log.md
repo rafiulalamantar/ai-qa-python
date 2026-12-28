@@ -189,3 +189,22 @@ One section per review round.
 | 1 | Low | Unknown product or deleted order shows internal class names | API-SHOP-21, FR-SHOP-PRD-08, API-SHOP-18 | Logged as a possible defect | §6.2 #19 |
 | 2 | Low | Some error messages use internal field names | API-SHOP-14 | Logged as a possible defect | §6.2 #20 |
 | 3 | Low | A double click sent only one request, although the button is not disabled | FR-SHOP-CHK-08 | Logged; needs a proper test | §6.2 #3 |
+
+## SHOP-STRATEGY-R1 (28 Dec 2026): ShopSphere QA strategy review
+
+- Reviewer: the `qa-strategy-reviewer` agent. It did not write the strategy, but it is also an AI.
+- Scope: `docs/shopsphere/qa-strategy.md` v1, checked against SRS v1.1, the system design, the test architecture and ADR-0002/0003.
+- Owner decision (28 Dec 2026): "apply all, update the SRS". Applied in strategy v1.1 and SRS v1.2.
+
+| # | Severity | Finding | SRS ID | Decision | Applied in |
+|---|---|---|---|---|---|
+| 1 | Low | The Total and the order prices use two rounding rules (reviewer: High; lowered to Low, not reachable with current prices) | FR-SHOP-CHK-03, API-SHOP-15 | **Applied** | SRS FR-SHOP-CHK-03, §6.2 #22 |
+| 2 | High | A lost order reply can lead to a second order | FR-SHOP-CHK-08, API-SHOP-14 | **Applied** | new FR-SHOP-CHK-11; strategy §3 |
+| 3 | High | CSV privacy could be skipped | NFR-SHOP-SEC-01, API-SHOP-19 | **Applied** | strategy §3, §4, §6 exit 4 |
+| 4 | High | One test per P1 requirement is too weak | API-SHOP-14, API-SHOP-03 | **Applied** | strategy §6 exit 1, §9 |
+| 5 | High | No check for exposed passwords; two P1 IDs missing from the risk table | NFR-SHOP-SEC-02, NFR-SHOP-SEC-03 | **Applied** | strategy §3, §4 |
+| 6 | Medium | Reset limit could be skipped | FR-SHOP-PWD-04 | **Applied** | strategy §3, §4, §6 exit 4 and 5 |
+| 7 | Medium | Account target conflicts with the stability runs | FR-SHOP-REG-01, FR-SHOP-PWD-01 | **Applied** | strategy §5, §9; ADR-0002 |
+| 8 | Medium | Other browsers, small screen, challenge mode and P3 do not affect the release | NFR-SHOP-COMP-01, NFR-SHOP-COMP-02, NFR-SHOP-REL-02 | **Applied** | strategy §6 exit 10 and 11 |
+| 9 | Medium | Some expected results come only from the trial | API-SHOP-15, FR-SHOP-CHK-07 | **Applied** | strategy §10; test plan §7 |
+| 10 | Medium | Buy Now with a quantity above 1 has no rule and no test | FR-SHOP-CHK-02 | **Applied** | SRS FR-SHOP-CHK-02; strategy §3, §4 |

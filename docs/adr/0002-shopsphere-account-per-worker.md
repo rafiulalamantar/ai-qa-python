@@ -21,8 +21,8 @@ for all its tests in this run.
 - Tests of registration and password reset create their own accounts.
 - The shared demo account is never used.
 
-**Accounts per run:** 3 for the workers, up to 3 for isolation tests, and about 4 for registration and password reset tests.
-That is 3 to 10 per full run.
+**Accounts per run:** 3 for the workers, up to 3 for isolation tests, and 5 for registration and password reset tests.
+That is 3 to 11 per full run.
 
 ## Consequences
 
@@ -34,7 +34,7 @@ That is 3 to 10 per full run.
 
 ### Negative
 - If registration is broken, no ShopSphere test can run.
-- Unused accounts stay on the public site for up to 30 days. Ten full runs a day would leave up to 3,000 of them.
+- Unused accounts stay on the public site for up to 30 days. Ten full runs a day would leave up to 3,300 of them.
 - Every worker starts with two extra requests.
 - The credentials rule in `CLAUDE.md` ("own account only") has an exception for ShopSphere.
 

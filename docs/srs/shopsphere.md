@@ -1,4 +1,4 @@
-# ShopSphere — Software Requirements Specification (v1.1, 28 Dec 2026)
+# ShopSphere — Software Requirements Specification (v1.2, 28 Dec 2026)
 
 > Approved by the project owner on 28 Dec 2026 (review rounds SRS-R1 to SRS-R4). Built from the live pages, the app's own JavaScript, the published API
 > reference, and a trial with one throwaway account on 28 Dec 2026. Anything these sources do not confirm is marked **[verify]**.
@@ -110,8 +110,8 @@ P1 = must work for release · P2 = important · P3 = nice to have
 | ID | Requirement | P | Acceptance criteria |
 |---|---|---|---|
 | FR-SHOP-CHK-01 | Check out the whole cart | P1 | Checkout opens the order page with one summary row per unit; Subtotal equals the cart Total; the account email is shown |
-| FR-SHOP-CHK-02 | Buy one product | P2 | Buy Now on a cart line opens the order page with one unit of that product only. After the order, that product leaves the cart and other lines stay **[verify, also for quantity > 1]** |
-| FR-SHOP-CHK-03 | Valid coupon | P1 | `PRACTICE10`, `QA25` and `FREESHIP` → "* Coupon Applied"; Discount is 10%, 25% and 5% of Subtotal; Total = Subtotal − Discount, rounded to 2 decimals. Codes are not case-sensitive, and can be used again for a later order **[verify reuse]** |
+| FR-SHOP-CHK-02 | Buy one product | P2 | Buy Now on a cart line opens the order page with one unit of that product only. After the order, only the ordered unit leaves the cart: with 3 units in the cart, 2 stay. Other lines stay unchanged **[verify]** |
+| FR-SHOP-CHK-03 | Valid coupon | P1 | `PRACTICE10`, `QA25` and `FREESHIP` → "* Coupon Applied"; Discount is 10%, 25% and 5% of Subtotal; Total = Subtotal − Discount. Each order price is rounded to 2 decimals, and the Total is the sum of the order prices. Codes are not case-sensitive, and can be used again for a later order **[verify reuse]** |
 | FR-SHOP-CHK-04 | Invalid coupon | P2 | Unknown code or `EXPIRED50` → "* Invalid Coupon", discount 0; empty code → toast "Please Enter Coupon" and no request |
 | FR-SHOP-CHK-05 | Country selection | P2 | Typing shows up to 12 matching countries after about 300 ms; click, or arrow keys + Enter, selects one; Esc closes the list |
 | FR-SHOP-CHK-06 | A country from the list is required | P1 | Empty or unknown country, or a name that is not written exactly as in the list (`bangladesh`), → toast "Please Enter Full Shipping Information"; no order is created |
@@ -119,6 +119,7 @@ P1 = must work for release · P2 = important · P3 = nice to have
 | FR-SHOP-CHK-08 | Double click places the order once | P1 | Two rapid clicks on Place Order send one request and create one order per unit, not two (see 6.2 #3) |
 | FR-SHOP-CHK-09 | Empty checkout | P2 | Opening the order page with an empty cart → cart page with "No Product in Your Cart" |
 | FR-SHOP-CHK-10 | Payment fields are for practice only | P2 | An order succeeds with CVV and Name on Card empty; no payment data is sent in any request |
+| FR-SHOP-CHK-11 | Retry after a lost reply does not order twice | P1 | The order reaches the server but the reply is lost → "Network error, please retry". Pressing Place Order again creates no second set: in total there is one new order per unit (see 6.2 #21) |
 
 ### 3.7 Orders (FR-SHOP-ORD)
 | ID | Requirement | P | Acceptance criteria |
@@ -180,7 +181,7 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 ## 6. Open questions and observed differences
 
 ### 6.1 Open questions
-- [x] Is the cart emptied after an order is placed? **Yes**, the API removes the ordered products (FR-SHOP-CHK-07). Still open: Buy Now when the cart line has a quantity above 1 (FR-SHOP-CHK-02)
+- [x] Is the cart emptied after an order is placed? **Yes**, the API removes the ordered products (FR-SHOP-CHK-07). Still open: does Buy Now remove one unit or the whole line? Required since v1.2: one unit (FR-SHOP-CHK-02)
 - [x] Which orders does the CSV contain, and with which columns? **All current orders**; columns are in FR-SHOP-ORD-06 (FR-SHOP-ORD-06, API-SHOP-19)
 - [x] Is the cart count really the number of units, as required since v0.4? **Yes** (API-SHOP-11)
 - [x] Does a password reset end existing sessions? **Yes**, all of them (FR-SHOP-PWD-01)
@@ -210,6 +211,8 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 | 18 | The price filters have only placeholder text as a label, and many errors appear only in a toast that disappears after about 3.5 s | page + app JS | NFR-SHOP-A11Y-03 |
 | 19 | An unknown product or a deleted order returns "No query results for model [App\\Models\\Product] 999999". This shows internal class names, and the user sees it as a toast | trial | API-SHOP-21, FR-SHOP-PRD-08, API-SHOP-18 |
 | 20 | Some error messages use internal field names, e.g. "The selected orders.1.productOrderedId is invalid." | trial | API-SHOP-14 |
+| 21 | The API reference describes no protection against sending the same order twice, so a retry after a lost reply may create duplicate orders **[verify]** | API reference + app JS | FR-SHOP-CHK-11 |
+| 22 | With the current whole-number prices no coupon needs rounding, so the rounding rule cannot be tested today | trial | FR-SHOP-CHK-03, API-SHOP-15 |
 
 ## 7. Change history
 
@@ -221,3 +224,4 @@ Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless state
 | v0.4 | 28 Dec 2026 | Claude Code (changes approved by the project owner) | Applied round SRS-R3 (products and cart): count in units, price format, filter edge cases; new API-SHOP-22 (private carts) |
 | v1.0 | 28 Dec 2026 | Claude Code (approved by the project owner) | Applied round SRS-R4 (security, limits, quality): priorities for all NFRs; new NFR-SHOP-SEC-05, NFR-SHOP-A11Y-03 and NFR-SHOP-COMP-02 |
 | v1.1 | 28 Dec 2026 | Claude Code (approved by the project owner) | Results of a trial with one throwaway account: confirmed points lost their `[verify]`; §2 says that tests create their accounts; §6.2 #3 updated, #19 and #20 added |
+| v1.2 | 28 Dec 2026 | Claude Code (approved by the project owner) | Round SHOP-STRATEGY-R1: Buy Now removes only the ordered unit, one rounding rule, new FR-SHOP-CHK-11 (lost reply) |

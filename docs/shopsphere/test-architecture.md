@@ -138,7 +138,7 @@ ShopSphere needs no secrets on GitHub, because the tests create their accounts. 
 | # | Risk | How we notice | Response |
 |---|---|---|---|
 | A1 | Registration is broken or refused, so **every** ShopSphere test fails | `shop_user` stops with one clear message | Registration is P1, so this is a real finding. Report it first |
-| A2 | Many accounts pile up on the public site | About 3 to 10 new accounts per run (ADR-0002) | They expire after 30 days. If the site owner objects, reuse accounts between runs |
+| A2 | Many accounts pile up on the public site | About 3 to 11 new accounts per run (ADR-0002) | They expire after 30 days. If the site owner objects, reuse accounts between runs |
 | A3 | `@example.com` addresses are refused one day (accepted in the trial) | Registration returns 422 | Use another address pattern, chosen by the project owner |
 | A4 | Setting `localStorage` stops logging the browser in (it worked in the trial) | `shop_page` lands on the login page | Log in once through the form and save the browser session |
 | A5 | Both apps run at the same time and the site slows down | More timeouts than usual | Lower the number of workers |
