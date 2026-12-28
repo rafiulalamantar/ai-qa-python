@@ -1,0 +1,196 @@
+# ShopSphere — Software Requirements Specification (v0.1 draft, 28 Dec 2026)
+
+> **Draft, not yet approved by the project owner.** Built from the live pages, the app's own JavaScript, the published API
+> reference and API calls without a login on 28 Dec 2026. Nobody logged in, so behaviour behind the login comes from the
+> code or the API reference. Anything neither of them confirms is marked **[verify]**.
+> Priorities are proposals. Log app vs SRS differences as "possible defect or SRS gap".
+
+## 1. Introduction
+
+**Purpose:** numbered, testable requirements that every ShopSphere test and QA document traces back to.
+All IDs contain `SHOP`, so they never clash with the TicketTrail IDs in `docs/srs.md`.
+
+**Sources**
+- App: https://www.qapracticelabs.com/client/auth/login (logic in `assets/js/client.js`)
+- API reference: https://www.qapracticelabs.com/docs/api (17 endpoints, base URL `https://www.qapracticelabs.com/api/ecom`)
+- There is no OpenAPI file for this app.
+
+**In scope:** registration, login, session, logout, password reset, product list and filters, product details, cart,
+checkout with coupon, order confirmation, order history and details, CSV download, REST API, data isolation.
+
+**Out of scope:** real payment, delivery, email, product administration, load testing, the other apps on the same site.
+
+| Term | Meaning |
+|---|---|
+| Product | Shared catalogue item with name, price, category, sub category, "for" group, description and image |
+| Cart line | One product in the cart with a quantity |
+| Order | One **unit** of one product. A cart line with quantity 3 creates 3 orders |
+| Token | Login credential, sent as `Authorization: Bearer <token>` or `Authorization: <token>` |
+| Toast | Short message shown for about 3.5 s, `role=alert` |
+| Challenge mode | Practice mode with random delays: `?chaos=1` (UI) or `X-Chaos-Mode: 1` (API) |
+
+## 2. Overall description
+
+| User class | Access |
+|---|---|
+| Guest | Login, register and password reset pages; API reference |
+| Registered user | Catalogue, own cart and own orders |
+| Shared demo user | Same as registered, but the data is shared. **Not used for testing in this project** |
+
+**Constraints**
+- Public practice site with no DB access. All checks go through the UI or the public API.
+- Accounts are deleted 30 days after registration, and orders after 7 days.
+- Limits: 300 requests/min per user, 10 login attempts/min per email.
+- The UI keeps the login in `localStorage` under `token`, `userId` and `userEmail`.
+- Page protection is client-side: dashboard pages return HTTP 200 and the script redirects to login.
+
+**Assumptions:** the catalogue has 12 products (stated on the login page) that tests don't change; tests use the tester's
+own ShopSphere account **[verify whether a TicketTrail account also works here]**; tests remove their cart items and orders.
+
+## 3. Functional requirements
+
+P1 = must work for release · P2 = important · P3 = nice to have
+
+### 3.1 Registration (FR-SHOP-REG)
+| ID | Requirement | P | Acceptance criteria |
+|---|---|---|---|
+| FR-SHOP-REG-01 | Register a new account | P1 | Valid First Name, Last Name, unique Email, 10-digit Phone Number, matching compliant passwords and the 18+ box checked → toast "Registered Successfully", heading "Account Created Successfully" and a Login link; the new account can log in |
+| FR-SHOP-REG-02 | Names, email, phone and age box are checked before sending | P1 | Each invalid field shows its message: "*First Name is required", "*Last Name is required", "*Enter a valid email", "*Phone Number must be 10 digit", "*Please check above checkbox"; no `POST /auth/register` request is sent |
+| FR-SHOP-REG-03 | Email must be unique | P1 | Registering an existing email → error toast **[verify text]**; the existing account's password still works |
+| FR-SHOP-REG-04 | Password: 8+ characters with upper case, lower case, number and symbol | P1 | `Abcdef1!` accepted. `Abc1!xy` (7), `abcdef1!` (no upper), `ABCDEF1!` (no lower), `Abcdefg!` (no number), `Abcdefg1` (no symbol) are each rejected with an error toast that names the missing rule |
+| FR-SHOP-REG-05 | Passwords must match | P1 | Mismatch → toast "Password and Confirm Password must match with each other."; no request is sent |
+| FR-SHOP-REG-06 | Occupation and Gender are optional | P3 | Registration succeeds with both left empty **[verify]** |
+
+### 3.2 Login and session (FR-SHOP-AUTH)
+| ID | Requirement | P | Acceptance criteria |
+|---|---|---|---|
+| FR-SHOP-AUTH-01 | Log in with email and password | P1 | Valid credentials → `/client/dashboard/dash` with toast "Login Successfully"; `token`, `userId` and `userEmail` are stored |
+| FR-SHOP-AUTH-02 | Wrong credentials rejected with one generic message | P1 | Wrong password and unknown email both show the toast "Incorrect email or password."; the user stays on login and no token is stored |
+| FR-SHOP-AUTH-03 | Empty login fields rejected before sending | P1 | Empty email → "*Email is required"; empty password → "*Password is required"; both empty → both messages; no `POST /auth/login` request is sent |
+| FR-SHOP-AUTH-04 | Dashboard pages need a session | P1 | With no token, opening any `/client/dashboard/*` page (`dash`, `product-details/{id}`, `cart`, `order`, `thanks`, `myorders`, `order-details/{id}`) → login page with "Please login to continue" |
+| FR-SHOP-AUTH-05 | Rejected token ends the session | P1 | With an invalid or expired token, loading a dashboard page that calls the API → login page with "Session expired, please login again"; all three stored values are removed |
+| FR-SHOP-AUTH-06 | Sign out | P1 | Sign Out → login page with "Logout Successfully"; all three stored values are removed; the old token gets 401 from `GET /auth/me` **[verify]** |
+| FR-SHOP-AUTH-07 | Logged-in user skips the login page | P3 | With a stored token, opening the login page → `/client/dashboard/dash` |
+
+### 3.3 Password reset (FR-SHOP-PWD)
+| ID | Requirement | P | Acceptance criteria |
+|---|---|---|---|
+| FR-SHOP-PWD-01 | Set a new password | P1 | Registered email + its phone number + compliant matching passwords → login page with a success toast **[verify text]**; the new password works and the old one fails |
+| FR-SHOP-PWD-02 | Email and phone must belong to one account | P1 | No match → toast "No account matches this email and mobile number."; no password is changed |
+| FR-SHOP-PWD-03 | Reset form is validated | P2 | Empty email → toast "Please Enter Email"; empty password → "Please Enter New password"; neither sends a request. Weak or mismatched passwords are rejected with the rules of FR-SHOP-REG-04 and FR-SHOP-REG-05 |
+
+### 3.4 Products (FR-SHOP-PRD)
+| ID | Requirement | P | Acceptance criteria |
+|---|---|---|---|
+| FR-SHOP-PRD-01 | List products | P1 | The dashboard shows one card per product with image, name, price, View and Add To Cart; "Showing N results" equals the number of cards and the API `count` |
+| FR-SHOP-PRD-02 | Search by name | P2 | Typing sends one request after a 400 ms pause; only products whose name contains the text are shown; upper/lower case makes no difference **[verify]** |
+| FR-SHOP-PRD-03 | Filter by price range | P2 | Only products with Min ≤ price ≤ Max are shown **[verify limits are included]** |
+| FR-SHOP-PRD-04 | Filter by category, sub category and "Search For" | P2 | Several values in one group widen the result (OR); different groups narrow it (AND) **[verify]** |
+| FR-SHOP-PRD-05 | No results | P2 | No match → "No Products Found" and "Showing 0 results" |
+| FR-SHOP-PRD-06 | Clear filters | P2 | Clear filters empties every filter and shows all products again |
+| FR-SHOP-PRD-07 | Product details | P1 | View opens `/client/dashboard/product-details/{id}` with name, price, category line, description, image and Add to Cart, equal to the API data |
+| FR-SHOP-PRD-08 | Unknown product | P3 | An unknown product id shows an error toast and no product data |
+
+### 3.5 Cart (FR-SHOP-CART)
+| ID | Requirement | P | Acceptance criteria |
+|---|---|---|---|
+| FR-SHOP-CART-01 | Add to cart | P1 | Add To Cart on the list or the details page → toast "Product Added To Cart"; the cart count in the menu changes to the API `count` |
+| FR-SHOP-CART-02 | Adding the same product again raises its quantity | P1 | The cart has one line for the product with "Quantity: 2" **[verify]** |
+| FR-SHOP-CART-03 | Cart shows correct amounts | P1 | Each line shows name, price, quantity and price × quantity; Subtotal and Total equal the sum of the lines |
+| FR-SHOP-CART-04 | Remove from cart | P1 | Delete → toast; the line is gone; the count and total are updated **[verify the whole line is removed when quantity > 1]** |
+| FR-SHOP-CART-05 | Empty cart | P2 | "No Products in Your Cart !" with a Continue Shopping link; Checkout is hidden |
+| FR-SHOP-CART-06 | Cart is kept between sessions | P2 | After Sign Out and a new login, the cart has the same lines **[verify]** |
+
+### 3.6 Checkout (FR-SHOP-CHK)
+| ID | Requirement | P | Acceptance criteria |
+|---|---|---|---|
+| FR-SHOP-CHK-01 | Check out the whole cart | P1 | Checkout opens the order page with one summary row per unit; Subtotal equals the cart Total; the account email is shown |
+| FR-SHOP-CHK-02 | Buy one product | P2 | Buy Now on a cart line opens the order page with one unit of that product only |
+| FR-SHOP-CHK-03 | Valid coupon | P1 | `PRACTICE10`, `QA25` and `FREESHIP` → "* Coupon Applied"; Discount is 10%, 25% and 5% of Subtotal; Total = Subtotal − Discount |
+| FR-SHOP-CHK-04 | Invalid coupon | P2 | Unknown code or `EXPIRED50` → "* Invalid Coupon", discount 0; empty code → toast "Please Enter Coupon" and no request |
+| FR-SHOP-CHK-05 | Country selection | P2 | Typing shows up to 12 matching countries after about 300 ms; click, or arrow keys + Enter, selects one; Esc closes the list |
+| FR-SHOP-CHK-06 | A country from the list is required | P1 | Empty or unknown country → toast "Please Enter Full Shipping Information"; no order is created |
+| FR-SHOP-CHK-07 | Place an order | P1 | Valid country → `/client/dashboard/thanks` with toast "Order Placed Successfully" and one order id per unit; the same ids appear in Your Orders |
+| FR-SHOP-CHK-08 | Double click places the order once | P1 | Two rapid clicks on Place Order create one order per unit, not two **[verify: the code does not disable the button; see 6.2 #3]** |
+| FR-SHOP-CHK-09 | Empty checkout | P2 | Opening the order page with an empty cart → cart page with "No Product in Your Cart" |
+
+### 3.7 Orders (FR-SHOP-ORD)
+| ID | Requirement | P | Acceptance criteria |
+|---|---|---|---|
+| FR-SHOP-ORD-01 | Order history | P1 | Your Orders lists only the user's own orders with id, image, name, price, date, View and Delete |
+| FR-SHOP-ORD-02 | Order details | P1 | View shows order id, email, country, date, product and price, equal to the API data |
+| FR-SHOP-ORD-03 | No access to another user's order | P1 | Opening another account's order id shows "You are not authorize to view this order" and none of its data |
+| FR-SHOP-ORD-04 | Delete an order | P2 | Delete → toast "Orders Deleted Successfully"; the row is gone, also after a reload |
+| FR-SHOP-ORD-05 | No orders | P3 | "You have No Orders to show at this time. Please Visit Back Us" with a link to the shop |
+| FR-SHOP-ORD-06 | Download orders as CSV | P2 | The button on the thank-you page downloads `order-invoice_<email>.csv` containing the new order ids **[verify columns, and whether older orders are included]** |
+
+## 4. API requirements
+Base URL `https://www.qapracticelabs.com/api/ecom`. Bodies are JSON unless stated.
+
+| ID | Requirement | P | Acceptance criteria |
+|---|---|---|---|
+| API-SHOP-01 | Register: `POST /auth/register` | P1 | Valid → 201 "Registered Successfully"; duplicate email → 400; invalid body → 422 with `errors.<field>[]` (422 confirmed) |
+| API-SHOP-02 | Login: `POST /auth/login` | P1 | Valid → 200 with `token`, `userId`, `message`; wrong password or unknown email → 401 "Incorrect email or password." (unknown email confirmed); empty body or bad email format → 422 (confirmed); no token on any failure |
+| API-SHOP-03 | Token required | P1 | Every endpoint except register, login and password reset returns 401 `{"message":"Unauthenticated."}` without a token (confirmed for all 14) or with an invalid or expired one (invalid confirmed on `/user/get-cart-products`) |
+| API-SHOP-04 | Both token formats work | P3 | `Authorization: Bearer <token>` and `Authorization: <token>` give the same result |
+| API-SHOP-05 | Current user: `GET /auth/me` | P2 | 200 with `userId`, `firstName`, `lastName`, `userEmail`; no password data |
+| API-SHOP-06 | Logout: `POST /auth/logout` | P1 | 200 "Logout Successfully"; the same token then gets 401 **[verify]** |
+| API-SHOP-07 | Password reset: `POST /auth/password-new` | P1 | Match → 200; no match → 404 "No account matches this email and mobile number." (confirmed); invalid body → 422 (confirmed); demo account → 403 (from the reference, **do not test**: it targets the shared account) |
+| API-SHOP-08 | List products: `POST /product/get-all-products` | P1 | Empty body → 200 with all products in `data[]`, and `count` equal to its length; each filter returns only matching products |
+| API-SHOP-09 | Product details: `GET /product/get-product-detail/{id}` | P1 | 200 with `data`; unknown id → 404 |
+| API-SHOP-10 | Add to cart: `POST /user/add-to-cart` | P1 | 200 "Product Added To Cart" with the new `count`; unknown or missing `productId` → 4xx and the cart is unchanged **[verify code]** |
+| API-SHOP-11 | Read cart: `GET /user/get-cart-products`, `GET /user/get-cart-count` | P1 | 200; both return the same `count`; each product has a `quantity` **[verify whether count is lines or units]** |
+| API-SHOP-12 | Remove from cart: `DELETE /user/remove-from-cart/{productId}` | P1 | 200 and the product is gone; not in the cart → 404 |
+| API-SHOP-13 | Coupon: `POST /order/apply-coupon` | P1 | `PRACTICE10` → 10, `QA25` → 25, `FREESHIP` → 5 in `discountPercent`; `EXPIRED50` or unknown → 404 "Invalid Coupon" |
+| API-SHOP-14 | Create order: `POST /order/create-order` | P1 | 201 with one id in `orders[]` per requested item; missing or unknown country, unknown product, empty `orders` or invalid `couponCode` → 4xx and no order is created **[verify codes]** |
+| API-SHOP-15 | Order price is set by the server | P1 | `orderPrice` equals the catalogue price less the coupon discount; a price sent by the client is ignored **[verify]** |
+| API-SHOP-16 | List orders: `GET /order/get-orders-for-customer/{userId}` | P1 | Own id → 200 with `data[]` and `count`; another user's id → 403 |
+| API-SHOP-17 | Order details: `GET /order/get-orders-details?id={orderId}` | P1 | Own → 200; another user's → 403 "You are not authorize to view this order"; unknown → 404 |
+| API-SHOP-18 | Delete order: `DELETE /order/delete-order/{orderId}` | P1 | Own → 200 "Orders Deleted Successfully" and it is gone from the list; another user's → 403 and it still exists for its owner |
+| API-SHOP-19 | CSV: `GET /order/download-csv` | P2 | 200 `text/csv` as an attachment, with only the user's own orders |
+| API-SHOP-20 | Login rate limit | P2 | More than 10 login attempts in one minute for one email → 429 **[verify code and message]** |
+| API-SHOP-21 | Errors show no internal details | P2 | Every 4xx/5xx body has a `message` and no stack trace, SQL or file path |
+
+## 5. Non-functional requirements
+| ID | Requirement | Measure |
+|---|---|---|
+| NFR-SHOP-SEC-01 | User data isolated | FR-SHOP-ORD-03 and API-SHOP-16 to API-SHOP-19 pass with two own accounts |
+| NFR-SHOP-SEC-02 | Passwords never exposed | The password is in no API response, URL or browser storage |
+| NFR-SHOP-SEC-03 | HTTPS only | `http://` requests redirect to `https://` (308 confirmed on the login page) |
+| NFR-SHOP-SEC-04 | Token lifetime | The token stops working (401) 24 hours after login **[verify]** |
+| NFR-SHOP-PERF-01 | Pages are responsive | Login form and first product card visible within 3 s of navigation, challenge mode off **[proposed target]** |
+| NFR-SHOP-PERF-02 | Waiting is visible | The loader is shown while an API call is running and hidden afterwards |
+| NFR-SHOP-REL-01 | Network errors are handled | When a request fails, "Network error, please retry" is shown and the loader disappears |
+| NFR-SHOP-REL-02 | Works in challenge mode | P1 tests pass 3 runs in a row with `?chaos=1`, without fixed waits |
+| NFR-SHOP-A11Y-01 | WCAG 2.1 AA basics | axe-core reports 0 critical and 0 serious violations on login, register, products, cart, order and Your Orders **[proposed target]** |
+| NFR-SHOP-A11Y-02 | Keyboard-only purchase | Login → add to cart → check out → place order, using only the keyboard |
+| NFR-SHOP-COMP-01 | Cross-browser | P1 UI tests pass on Chromium, Firefox and WebKit at 1280×720 **[proposed target]** |
+
+## 6. Open questions and observed differences
+
+### 6.1 Open questions
+- [ ] Is the cart emptied after an order is placed? The UI code does not empty it (FR-SHOP-CHK-07)
+- [ ] Which orders does the CSV contain, and with which columns? (FR-SHOP-ORD-06, API-SHOP-19)
+- [ ] Is a cart count the number of lines or units? (API-SHOP-11)
+- [ ] Does a password reset end existing sessions? (FR-SHOP-PWD-01)
+- [ ] What happens when Min Price is higher than Max Price? The UI does not check it (FR-SHOP-PRD-03)
+- [ ] Is there a maximum quantity, or stock limit? None is documented (FR-SHOP-CART-02)
+
+### 6.2 Possible defects or SRS gaps
+| # | Observation | Source | Affects |
+|---|---|---|---|
+| 1 | A password can be reset with only an email and phone number: no emailed link or code. Anyone who knows both can take over the account | page + API reference | FR-SHOP-PWD-01 |
+| 2 | The 18+ box is checked only in the browser. It is not sent to the API, and the API's required-field errors do not mention it | app JS + probe | FR-SHOP-REG-02, API-SHOP-01 |
+| 3 | Place Order is not disabled while the request runs, so a double click may create duplicate orders | app JS | FR-SHOP-CHK-08 |
+| 4 | Card number, CVV and name are never checked or sent. An order can be placed with them empty (the page says it is a practice form) | page + app JS | FR-SHOP-CHK-07 |
+| 5 | Deleting an order or a cart line has no confirmation step | app JS | FR-SHOP-ORD-04, FR-SHOP-CART-04 |
+| 6 | Buy Now orders one unit, even when the cart line has a higher quantity | app JS | FR-SHOP-CHK-02 |
+| 7 | The login page says carts and orders are cleaned up after a week; the API reference mentions only orders | page vs reference | FR-SHOP-CART-06 |
+| 8 | Trying a second, invalid coupon removes a valid one already applied | app JS | FR-SHOP-CHK-04 |
+| 9 | Registration tells whether an email is already registered, although login does not | API reference | API-SHOP-01 |
+
+## 7. Change history
+
+| Version | Date | Author | Change |
+|---|---|---|---|
+| v0.1 | 28 Dec 2026 | Claude Code (requested by the project owner) | First draft, waiting for the owner's review |
