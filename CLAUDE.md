@@ -71,12 +71,12 @@ Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) ->
   3. `python -m pytest tests/api/shop/test_shop_limits.py`
   4. `python -m pytest tests/api/shop/test_shop_products.py tests/api/shop/test_shop_cart.py tests/api/shop/test_shop_orders.py tests/api/shop/test_shop_security.py`
 - Don't run plain `python -m pytest` or `tests/api`: both apps together go over that limit and fail with 429.
-- `python -m pytest --count=3 <file>` — stability check
+- `python -m pytest --count=3 <file>` — stability check. Not for tests that send register, login or reset requests themselves: run their file 3 times, one minute apart.
 - `python scripts/srs_review.py` — which SRS requirements are new, changed or already reviewed
-- `reports/report.html` — HTML report of the last run
+- `reports/report.html` — HTML report of the last run; older reports are in `reports/history/`
 
 ## Definition of done (per test)
 - Cites an SRS ID in its name and docstring.
-- Passes 3 runs in a row (`--count=3`).
+- Passes 3 runs in a row (see the stability check above).
 - No hard waits.
 - Cleans up its own data.

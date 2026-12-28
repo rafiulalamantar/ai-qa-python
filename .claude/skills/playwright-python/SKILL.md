@@ -180,6 +180,6 @@ fail, and the test also fails once the app matches the SRS, so the mark gets rem
 5. Check the real app before changing an assertion.
 
 ## Done when
-- `python -m pytest --count=3 <file>` passes. For tests that log in, run the suite 3 times about 70 s apart instead.
+- `python -m pytest --count=3 <file>` passes. Not for tests that send register, login or reset requests themselves: run their file 3 times, one minute apart.
 - No hard waits, data is cleaned up, and the SRS ID is in the name, docstring and `srs` marker.
 - You ran the suite and reported the real result.

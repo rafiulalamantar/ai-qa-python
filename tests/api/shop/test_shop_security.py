@@ -115,8 +115,9 @@ def test_nfr_shop_sec_05_should_reject_coupon_when_text_is_harmful(shop_api: Sho
 @pytest.mark.p2
 @pytest.mark.srs("NFR-SHOP-SEC-05")
 @pytest.mark.parametrize("text", HARMFUL_TEXTS)
-def test_nfr_shop_sec_05_should_reject_order_when_country_is_harmful(shop_api: ShopApiClient, text: str):
+def test_nfr_shop_sec_05_should_reject_order_when_country_is_harmful(empty_orders, shop_api: ShopApiClient, text: str):
     """NFR-SHOP-SEC-05 should reject the order normally when the country contains HTML or SQL"""
+    # `empty_orders` deletes the order if the app accepts it by mistake.
     # Act
     response = shop_api.create_order(order_body(["1"], country=text))
 

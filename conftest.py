@@ -27,6 +27,8 @@ Fixtures for ShopSphere, the second app (its tests create their own accounts, se
 import json
 import re
 import time
+from datetime import datetime
+from pathlib import Path
 
 import pytest
 from filelock import FileLock
@@ -46,6 +48,34 @@ MAX_WAIT_MS = 15_000
 
 # Longest time expect(...) keeps checking before it fails: 10 seconds.
 expect.set_options(timeout=10_000)
+
+
+# ---------- Reports ----------
+
+
+def keep_previous_report(report: Path) -> None:
+    """Move the report of the previous run to a "history" folder, so the new run does not overwrite it."""
+    if not report.exists():
+        return
+
+    history = report.parent / "history"
+    history.mkdir(exist_ok=True)
+    finished_at = datetime.fromtimestamp(report.stat().st_mtime)
+    report.replace(history / f"{report.stem}-{finished_at:%Y-%m-%d_%H-%M-%S}.html")
+
+
+@pytest.hookimpl(tryfirst=True)  # before pytest-html reads the path
+def pytest_configure(config: pytest.Config) -> None:
+    """Called by pytest once at the start of a run."""
+    is_parallel_worker = hasattr(config, "workerinput")
+    report_path = config.getoption("htmlpath", None)
+    if is_parallel_worker or not report_path:
+        return
+
+    if config.option.collectonly:
+        config.option.htmlpath = None  # no test runs, so there is nothing to report
+    else:
+        keep_previous_report(Path(report_path))
 
 
 # ---------- Settings ----------

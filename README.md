@@ -627,8 +627,8 @@ terminal, activate `.venv` again before running the tests.
 | `python -m pytest -m p1 <folder>` | P1 tests of one folder |
 | `python -m pytest -n 0 --headed tests/ui/auth` | Watch the browser, one test at a time |
 | `python -m pytest --browser firefox tests/ui` | Another browser (install it first) |
-| `python -m pytest --count=3 <file>` | Stability check: 3 runs in a row must pass. Not for tests that log in: run those 3 times, one minute apart |
-| Open `reports/report.html` | HTML report of the last run |
+| `python -m pytest --count=3 <file>` | Stability check: 3 runs in a row must pass. Not for tests that send register, login or reset requests themselves: run their file 3 times, one minute apart |
+| Open `reports/report.html` | HTML report of the last run. Older reports are kept in `reports/history/`; delete them when you like |
 | `python -m playwright show-trace test-results/<test>/trace.zip` | Debug a failed UI test |
 
 **Commands and results of each example:** [TicketTrail](docs/tickettrail/README.md#run-the-tests),

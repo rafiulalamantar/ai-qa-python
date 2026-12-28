@@ -204,3 +204,33 @@ The owner answered each step with one short message. The next step started only 
 need to make generic readme and all md files. i want to change repo to name its ai-qa-python. is it possible?
 ```
 Result: one folder per app in `docs/`, a README about the framework only, a guide for each example app, and reusable prompts in `prompts/`.
+
+## 24. Review of the whole framework (28 Dec 2026)
+
+```
+Act as Principle AI QA Engineer. Please go through this repo and share your findings which need to improve. if i accept this improvement then we will work intonew branch
+```
+```
+okay thats fine. but the framework procedure and updated md files needs any update as Principle AI QA Engineer
+```
+Result: findings only. They are logged as round FRAMEWORK-R1 in [docs/ai-review-log.md](docs/ai-review-log.md).
+
+## 25. Starting from a given SRS (28 Dec 2026)
+
+The owner copied the rows about prompt 01, prompt 04 and the three skills from the findings and added:
+
+```
+p1: Usually new SRS given to the framwork
+we are not think about pipeline.
+do now
+```
+Result: prompt 01 for a given SRS, prompt 04 for SRS reviews, and three skills that read the files of this project.
+
+## 26. Records and test reliability (28 Dec 2026)
+
+```
+this is another part we will do next . apart from this anyhting need to do for improvement
+```
+The owner then copied five of the suggested improvements and added `do this`.
+
+Result: this log, round FRAMEWORK-R1, one stability rule, two better ShopSphere tests, and a history of the test reports.
