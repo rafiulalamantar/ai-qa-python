@@ -13,7 +13,7 @@
 | Tests that don't change each other's cart | System design R1 | One account per parallel worker (ADR-0002) |
 | Two users in one test | API-SHOP-16..18, API-SHOP-22, FR-SHOP-ORD-03 | A second account, created only when a test asks for it |
 | Slow, late and failed replies | FR-SHOP-PRD-02, NFR-SHOP-PERF-02, NFR-SHOP-REL-01 | `page.route`, no fixed waits |
-| Stay under 10 logins and 300 requests per minute | SRS §2 | One login per worker; the limits count per email and per user |
+| Stay under 10 logins and 300 requests per minute | SRS §2 | One login per worker, and the rules in "Limits" (section 6) |
 | Three browsers and a small screen | NFR-SHOP-COMP-01, NFR-SHOP-COMP-02 | Browser options of pytest-playwright, in the nightly run |
 
 ## 2. Overview
@@ -47,9 +47,11 @@ Only new files are listed. The TicketTrail files stay where they are.
 conftest.py                     + a "ShopSphere" section with the fixtures from section 4
 src/api/shop_api_client.py      one method per API request
 src/data/shop_factories.py      new account data: unique email, 10-digit phone, strong password
+src/utils/shop_helpers.py       small checks used by several test files
 src/pages/shop/                 login, register, reset_password, products, product_details,
                                 cart, checkout, thank_you, orders, order_details, menu
-tests/api/shop/                 test_shop_auth, test_shop_products, test_shop_cart, test_shop_orders
+tests/api/shop/                 test_shop_register, test_shop_login, test_shop_password_reset, test_shop_limits,
+                                test_shop_products, test_shop_cart, test_shop_orders
 tests/ui/shop/                  test_shop_auth, test_shop_products, test_shop_cart, test_shop_checkout, test_shop_orders
 ```
 
@@ -61,6 +63,7 @@ tests/ui/shop/                  test_shop_auth, test_shop_products, test_shop_ca
 |---|---|---|
 | `shop_user` | the worker | A new account, logged in once: email, password, user id, token. Its printed text hides the values |
 | `shop_other_user` | the worker | A second account, created only when a test uses it |
+| `own_shop_user` | one test | A new account for this test only, e.g. to change its password |
 | `anon_shop_api` | one test | API client without a login |
 | `shop_api` | one test | API client logged in as `shop_user` |
 | `empty_cart` | one test | Empties the cart of `shop_user` before and after the test |
@@ -107,6 +110,17 @@ UI tests that place an order through the screen delete it afterwards using the i
 | Late replies (FR-SHOP-PRD-02) | `page.route` holds the first reply until the second one has arrived |
 | Double click (FR-SHOP-CHK-08) | Count the create-order requests and the new orders in the API |
 | Known differences | Test what the SRS says, with `xfail(raises=SrsGapError, strict=True)` and an `srs-gap` note |
+
+**Limits** (measured on 28 Dec 2026; the API reference mentions only the first one, and only for login):
+
+| Limit | Counts | Reply |
+|---|---|---|
+| 10 per minute for one email | Register, login and password reset **together** | 429 "Too Many Attempts." with `Retry-After` |
+| 30 per minute in total | The same three endpoints, for all emails together. Probably per IP address **[verify]** | The same |
+
+- The account tests need about 69 of these requests, so they don't fit into one minute. They are split into files that do:
+  `test_shop_register`, `test_shop_login` with `test_shop_password_reset`, and `test_shop_limits`. Leave one minute between these groups.
+- **Running all of them at once fails with 429.** How to pace them automatically is an open owner decision (test plan S4).
 
 ## 7. Traceability
 

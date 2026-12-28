@@ -26,22 +26,22 @@ password reset of the shared demo account (it would affect other people).
 
 ### Batch 1: Accounts API
 
-Where: `tests/api/shop/test_shop_auth.py`
+Where: `tests/api/shop/test_shop_register.py`, `test_shop_login.py`, `test_shop_password_reset.py`, `test_shop_limits.py`
 
 | ID | SRS ID | Check | Type | Risk | Status |
 |---|---|---|---|---|---|
-| TC-S01 | API-SHOP-01, FR-SHOP-REG-01, FR-SHOP-REG-06 | A new account, without occupation and gender, returns 201 and can log in | API | High | To do |
-| TC-S02 | API-SHOP-01, FR-SHOP-REG-03 | An existing email returns 400, also in upper case; the old password still works | API | High | To do |
-| TC-S03 | API-SHOP-01, FR-SHOP-REG-04, FR-SHOP-REG-05 | 422 with the right field for: each missing field, bad email, phone with 9 and 11 digits, each of the 5 weak passwords, different passwords | API | High | To do |
-| TC-S04 | API-SHOP-02 | Valid login returns token, user id and message, also with the email in upper case | API | High | To do |
-| TC-S05 | API-SHOP-02, FR-SHOP-AUTH-02 | Wrong password and unknown email give the same 401; empty and badly formed data give 422; never a token | API | High | To do |
-| TC-S06 | API-SHOP-03 | All 14 protected endpoints return 401 without a token and with an invalid one | API | High | To do |
-| TC-S07 | API-SHOP-04, API-SHOP-05 | `/auth/me` returns the 4 user fields with both token formats, and no password data | API | Low | To do |
-| TC-S08 | API-SHOP-06, FR-SHOP-AUTH-06 | Logout ends this token; another login of the same account keeps working | API | High | To do |
-| TC-S09 | API-SHOP-07, FR-SHOP-PWD-01 | Reset works: the new password logs in, the old one fails, earlier logins are ended | API | High | To do |
-| TC-S10 | API-SHOP-07, FR-SHOP-PWD-02, FR-SHOP-PWD-03 | No match returns 404 and invalid data 422; the old password still works | API | High | To do |
-| TC-S11 | API-SHOP-20 | The 11th login in one minute returns 429 with `Retry-After` (made-up email) | API | Medium | To do |
-| TC-S12 | FR-SHOP-PWD-04 | The 11th wrong reset attempt in one minute returns 429. **May fail: no limit is documented** | API | High | To do |
+| TC-S01 | API-SHOP-01, FR-SHOP-REG-01, FR-SHOP-REG-06 | A new account, without occupation and gender, returns 201 and can log in | API | High | Done |
+| TC-S02 | API-SHOP-01, FR-SHOP-REG-03 | An existing email returns 400, also in upper case; the old password still works | API | High | Done |
+| TC-S03 | API-SHOP-01, FR-SHOP-REG-04, FR-SHOP-REG-05 | 422 with the right field for: each missing field, bad email, phone with 9 and 11 digits, each of the 5 weak passwords, different passwords | API | High | Done |
+| TC-S04 | API-SHOP-02 | Valid login returns token, user id and message, also with the email in upper case | API | High | Done |
+| TC-S05 | API-SHOP-02, FR-SHOP-AUTH-02 | Wrong password and unknown email give the same 401; empty and badly formed data give 422; never a token | API | High | Done |
+| TC-S06 | API-SHOP-03 | All 14 protected endpoints return 401 without a token and with an invalid one | API | High | Done |
+| TC-S07 | API-SHOP-04, API-SHOP-05 | `/auth/me` returns the 4 user fields with both token formats, and no password data | API | Low | Done |
+| TC-S08 | API-SHOP-06, FR-SHOP-AUTH-06 | Logout ends this token; another login of the same account keeps working | API | High | Done |
+| TC-S09 | API-SHOP-07, FR-SHOP-PWD-01 | Reset works: the new password logs in, the old one fails, earlier logins are ended | API | High | Done |
+| TC-S10 | API-SHOP-07, FR-SHOP-PWD-02, FR-SHOP-PWD-03 | No match returns 404 and invalid data 422; the old password still works | API | High | Done |
+| TC-S11 | API-SHOP-20 | The 11th login in one minute returns 429 with `Retry-After` (made-up email) | API | Medium | Done |
+| TC-S12 | FR-SHOP-PWD-04 | The 11th wrong reset attempt in one minute returns 429 | API | High | Done |
 
 ### Batch 2: Shop API
 
@@ -171,7 +171,7 @@ Start date, end date and the number of testers are still open (section 7). Known
 - **Site:** the public site, Chromium at 1280×720. No secrets are needed.
 - **Accounts:** created by the tests, 3 to 11 per run. Only TC-S01, TC-S09, TC-S12, TC-S36 and TC-S39 create an account for one test.
 - **Data:** empty the cart before and after each cart test; delete created orders; read prices from the API.
-- **Login limit:** TC-S11 uses a made-up email. TC-S12 uses an account of its own.
+- **Account limits:** see "Limits" in the [test architecture](test-architecture.md), section 6. TC-S11 uses a made-up email. TC-S12 uses an account of its own.
 - **New package:** `axe-playwright-python` is installed with batch 6, for TC-S67.
 
 ## 6. Expected failures
@@ -186,19 +186,20 @@ the owner before marking them `xfail`.
 |---|---|---|
 | S1 | Start date, end date and number of testers? | Work goes batch by batch, without a promised end date |
 | S2 | Who does the manual checks TC-S73 and TC-S74? | They stay open, and testing can't be finished |
-| S3 | May defects be created as GitHub Issues? | They are listed only in a file in this repository |
+| S3 | **Decided (28 Dec 2026):** defects become GitHub Issues. The `gh` tool is not installed yet, so they are kept in [defects.md](defects.md) until then | — |
+| S4 | May the API client wait when the site's limit of 30 account requests per minute is reached? CLAUDE.md forbids `time.sleep` | The account tests must be run in groups, one minute apart |
 
-**Business check.** These P1 rules were confirmed only by what the app does today. Please check that each one is what the shop *should* do:
-- [ ] The coupon lowers the price of every order, and the server decides the price (API-SHOP-15, FR-SHOP-CHK-03)
-- [ ] The ordered products leave the cart (FR-SHOP-CHK-07)
-- [ ] One invalid item stops the whole order (API-SHOP-14)
-- [ ] The cart count shows units, not lines (API-SHOP-11)
-- [ ] A password reset ends all logins; Sign Out ends only one (FR-SHOP-PWD-01, FR-SHOP-AUTH-06)
+**Business check.** These P1 rules were confirmed only by what the app does today. The owner confirmed on 28 Dec 2026 that each one is what the shop *should* do:
+- [x] The coupon lowers the price of every order, and the server decides the price (API-SHOP-15, FR-SHOP-CHK-03)
+- [x] The ordered products leave the cart (FR-SHOP-CHK-07)
+- [x] One invalid item stops the whole order (API-SHOP-14)
+- [x] The cart count shows units, not lines (API-SHOP-11)
+- [x] A password reset ends all logins; Sign Out ends only one (FR-SHOP-PWD-01, FR-SHOP-AUTH-06)
 
 ## 8. Start and finish
 
 **Start when:**
-- [ ] The owner has approved this plan
+- [x] The owner has approved this plan
 - [ ] `python scripts/srs_review.py` lists no `SHOP` requirement as NEW or CHANGED
 - [ ] An account can be registered and logged in through the API
 

@@ -11,6 +11,16 @@ Fixtures for tests:
     api             API client that is logged in
     page            browser page that is not logged in
     signed_in_page  browser page that is already logged in
+
+Fixtures for ShopSphere, the second app (its tests create their own accounts, see docs/adr/0002):
+    shop_user           account of this worker: email, password, user id and token
+    shop_other_user     a second account, for tests with two users
+    own_shop_user       a new account for one test only, e.g. to change its password
+    anon_shop_api       API client without a login
+    shop_api            API client logged in as shop_user
+    empty_cart          empties the cart of shop_user before and after the test
+    shop_order_factory  creates orders for shop_user and deletes them after the test
+    shop_page           browser page logged in as shop_user
 """
 
 import json
@@ -23,6 +33,8 @@ from playwright.sync_api import APIRequestContext, Browser, Page, Playwright, ex
 
 from src.api.api_client import ApiClient
 from src.api.endpoints import UiRoutes
+from src.api.shop_api_client import ShopApiClient
+from src.data.shop_factories import ShopUser, new_shop_account
 from src.utils.env import AUTH_DIR, TOKEN_FILE, USER_STATE, get_base_url, get_credentials
 
 # The app keeps a login for 24 hours (TT.tokenMinutes = 1440 in the app config, SRS FR-AUTH-06).
@@ -178,6 +190,132 @@ def page(page: Page) -> Page:
 def signed_in_page(new_context, user_state) -> Page:
     """Browser page that is already logged in, without using the login form."""
     context = new_context(storage_state=user_state)
+    page = context.new_page()
+    page.set_default_timeout(MAX_WAIT_MS)
+    return page
+
+
+# ---------- ShopSphere: accounts ----------
+# An account has only one cart. So every worker creates its own account and tests can run in parallel (ADR-0002).
+
+
+def create_shop_user(client: ShopApiClient) -> ShopUser:
+    """Register a new ShopSphere account through the API, log in and return it."""
+    account = new_shop_account()
+
+    response = client.register(account)
+    if response.status != 201:
+        message = f"ShopSphere registration failed with {response.status}, so its tests can't run (API-SHOP-01)."
+        raise RuntimeError(message)
+
+    response = client.login(account["userEmail"], account["userPassword"])
+    if response.status != 200:
+        raise RuntimeError(f"Login with a new ShopSphere account failed with {response.status} (API-SHOP-02).")
+
+    body = response.json()
+    return ShopUser(
+        email=account["userEmail"],
+        password=account["userPassword"],
+        mobile=account["userMobile"],
+        user_id=body["userId"],
+        token=body["token"],
+    )
+
+
+@pytest.fixture(scope="session")
+def shop_user(api_request: APIRequestContext, base_url: str) -> ShopUser:
+    """The ShopSphere account of this worker. It is created when the first test asks for it."""
+    return create_shop_user(ShopApiClient(api_request, base_url))
+
+
+@pytest.fixture(scope="session")
+def shop_other_user(api_request: APIRequestContext, base_url: str) -> ShopUser:
+    """A second account, to check that users can't see each other's data."""
+    return create_shop_user(ShopApiClient(api_request, base_url))
+
+
+@pytest.fixture
+def own_shop_user(anon_shop_api: ShopApiClient) -> ShopUser:
+    """A new account for this test only. Accounts can't be deleted, so use it only when shop_user would break."""
+    return create_shop_user(anon_shop_api)
+
+
+# ---------- ShopSphere: API clients and clean-up ----------
+
+
+@pytest.fixture
+def anon_shop_api(api_request: APIRequestContext, base_url: str) -> ShopApiClient:
+    """ShopSphere API client without a login."""
+    return ShopApiClient(api_request, base_url)
+
+
+@pytest.fixture
+def shop_api(api_request: APIRequestContext, base_url: str, shop_user: ShopUser) -> ShopApiClient:
+    """ShopSphere API client that is logged in as shop_user."""
+    return ShopApiClient(api_request, base_url, shop_user.token)
+
+
+def remove_all_from_cart(client: ShopApiClient) -> None:
+    """Remove every product from the cart, and check that the cart is empty."""
+    response = client.get_cart()
+    assert response.status == 200, "read the cart"
+    for product in response.json()["products"]:
+        client.remove_from_cart(product["_id"])
+    assert client.get_cart_count().json()["count"] == 0, "the cart is empty"
+
+
+@pytest.fixture
+def empty_cart(shop_api: ShopApiClient):
+    """Start with an empty cart, and leave an empty cart behind."""
+    remove_all_from_cart(shop_api)
+    yield
+    remove_all_from_cart(shop_api)
+
+
+@pytest.fixture
+def shop_order_factory(shop_api: ShopApiClient):
+    """Creates orders for shop_user and deletes them after the test.
+
+    order_ids = shop_order_factory(["1", "2"])          one order for each product
+    order_ids = shop_order_factory(["1"], "QA25")       with a coupon
+    """
+    created_ids = []
+
+    def create(product_ids: list, coupon: str = None) -> list:
+        body = {"orders": []}
+        for product_id in product_ids:
+            body["orders"].append({"country": "Bangladesh", "productOrderedId": int(product_id)})
+        if coupon:
+            body["couponCode"] = coupon
+
+        response = shop_api.create_order(body)
+        assert response.status == 201, "order created"
+        new_ids = response.json()["orders"]
+        created_ids.extend(new_ids)
+        return new_ids
+
+    yield create
+
+    not_deleted = []
+    for order_id in created_ids:
+        response = shop_api.delete_order(order_id)
+        if response.status not in (200, 404):  # 404: the test has already deleted this order
+            not_deleted.append(order_id)
+    assert not_deleted == [], "all test orders are deleted"
+
+
+@pytest.fixture
+def shop_page(new_context, base_url: str, shop_user: ShopUser) -> Page:
+    """ShopSphere browser page that is already logged in as shop_user, without using the login form."""
+    # ShopSphere keeps its login in the browser's localStorage under these three names (confirmed 28 Dec 2026).
+    local_storage = [
+        {"name": "token", "value": shop_user.token},
+        {"name": "userId", "value": shop_user.user_id},
+        {"name": "userEmail", "value": shop_user.email},
+    ]
+    browser_session = {"cookies": [], "origins": [{"origin": base_url, "localStorage": local_storage}]}
+
+    context = new_context(storage_state=browser_session)
     page = context.new_page()
     page.set_default_timeout(MAX_WAIT_MS)
     return page

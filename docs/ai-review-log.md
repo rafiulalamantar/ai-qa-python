@@ -208,3 +208,6 @@ One section per review round.
 | 8 | Medium | Other browsers, small screen, challenge mode and P3 do not affect the release | NFR-SHOP-COMP-01, NFR-SHOP-COMP-02, NFR-SHOP-REL-02 | **Applied** | strategy §6 exit 10 and 11 |
 | 9 | Medium | Some expected results come only from the trial | API-SHOP-15, FR-SHOP-CHK-07 | **Applied** | strategy §10; test plan §7 |
 | 10 | Medium | Buy Now with a quantity above 1 has no rule and no test | FR-SHOP-CHK-02 | **Applied** | SRS FR-SHOP-CHK-02; strategy §3, §4 |
+
+**Status:** on 28 Dec 2026 the owner approved the test plan, confirmed the five business rules in its section 7, and approved
+FR-SHOP-CHK-02, FR-SHOP-CHK-03 and FR-SHOP-CHK-11 (P1) as reviewed.

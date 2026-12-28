@@ -43,8 +43,8 @@
 | FR-SHOP-CART-05 | v1.0 | f0f23b07a652 | SRS-R3 | Reviewed |
 | FR-SHOP-CART-06 | v1.0 | ab28adf7c0dd | SRS-R3 | Reviewed |
 | FR-SHOP-CHK-01 | v0.4 | f40c938a0ee3 | SRS-R2 | Reviewed |
-| FR-SHOP-CHK-02 | v0.4 | 803d72279fa4 | SRS-R2 | Reviewed |
-| FR-SHOP-CHK-03 | v1.1 | 42352041b3e9 | SRS-R5 | Reviewed |
+| FR-SHOP-CHK-02 | v1.2 | c7a79ef0703c | SHOP-STRATEGY-R1 | Reviewed |
+| FR-SHOP-CHK-03 | v1.2 | 901307d31690 | SHOP-STRATEGY-R1 | Reviewed |
 | FR-SHOP-CHK-04 | v0.4 | 0d0d8412300d | SRS-R2 | Reviewed |
 | FR-SHOP-CHK-05 | v0.4 | 07f0915dc272 | SRS-R2 | Reviewed |
 | FR-SHOP-CHK-06 | v0.4 | 83bb08573d70 | SRS-R2 | Reviewed |
@@ -52,6 +52,7 @@
 | FR-SHOP-CHK-08 | v1.1 | fa0cdf4911b6 | SRS-R5 | Reviewed |
 | FR-SHOP-CHK-09 | v0.4 | 4b54eb97a298 | SRS-R2 | Reviewed |
 | FR-SHOP-CHK-10 | v1.0 | adccc30eaac0 | SRS-R4 | Reviewed |
+| FR-SHOP-CHK-11 | v1.2 | eb10d1c62f5f | SHOP-STRATEGY-R1 | Reviewed |
 | FR-SHOP-ORD-01 | v1.1 | f9ab1d96c3a7 | SRS-R5 | Reviewed |
 | FR-SHOP-ORD-02 | v0.4 | 68aa0979040d | SRS-R2 | Reviewed |
 | FR-SHOP-ORD-03 | v0.4 | f138cd274527 | SRS-R2 | Reviewed |
