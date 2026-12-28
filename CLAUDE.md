@@ -6,12 +6,13 @@ API spec: https://www.qapracticelabs.com/api/tickets/openapi.json).
 Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) -> test plan -> UI + API tests -> GitHub.
 
 ## Source of truth
-- `docs/srs.md` (IDs `FR-*`, `API-*`, `NFR-*`). Never edit it unless I explicitly ask in that prompt.
+- `docs/srs.md` for TicketTrail (IDs `FR-*`, `API-*`, `NFR-*`) and `docs/srs/shopsphere.md` for ShopSphere (IDs with `SHOP`). Never edit them unless I explicitly ask in that prompt.
 - Report any app vs SRS difference as "possible defect or SRS gap" — do not silently pick a side.
 
 ## Credentials
 - Only from `.env` (`BASE_URL`, `TT_EMAIL`, `TT_PASSWORD`); template in `.env.example`.
-- Use my own account only, never the shared demo account.
+- TicketTrail: use my own account only, never the shared demo account.
+- ShopSphere: tests create throwaway accounts with made-up details (`docs/adr/0002-shopsphere-account-per-worker.md`). Never use the shared demo account.
 - Never print, log, or commit secrets. `.env` and `playwright/.auth/` are git-ignored.
 
 ## Tech stack

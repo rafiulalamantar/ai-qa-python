@@ -1,8 +1,8 @@
 # ShopSphere — Test Architecture
 
-> **Draft, waiting for the project owner's review (28 Dec 2026).** Based on `docs/srs/shopsphere.md` v1.0 and
-> `docs/shopsphere/system-design.md`. Decisions: `docs/adr/0002-shopsphere-account-per-worker.md` (accepted) and
-> `docs/adr/0003-shopsphere-in-same-framework.md` (proposed). ADR-0001 (pytest + Playwright + page objects) also applies here.
+> Approved by the project owner on 28 Dec 2026. Based on `docs/srs/shopsphere.md` v1.1 and
+> `docs/shopsphere/system-design.md`. Decisions: `docs/adr/0002-shopsphere-account-per-worker.md` and
+> `docs/adr/0003-shopsphere-in-same-framework.md` (both accepted). ADR-0001 (pytest + Playwright + page objects) also applies here.
 > No code exists yet. Anything not confirmed is marked **[verify]**.
 
 ## 1. What the tests need
@@ -89,10 +89,10 @@ UI tests that place an order through the screen delete it afterwards using the i
 
 1. `shop_user` logs in through the API and keeps the token in memory. It is not written to a shared file.
 2. `shop_page` starts with `token`, `userId` and `userEmail` in `localStorage`. The API reference describes this way of
-   skipping the login page **[verify that it works]**.
+   skipping the login page, and the trial confirmed it.
 3. Only login, registration and password reset tests use the forms.
-4. Sign Out tests log in again for a token of their own. We assume Sign Out ends only that token **[verify]**. If it ends every
-   token of the account, these tests create their own account.
+4. Sign Out tests log in again for a token of their own. Sign Out ends only that token, so the other
+   tests of the worker are not affected (confirmed in the trial).
 5. The login limit test uses a made-up email. Password reset tests create their own account, because they change its password.
 
 ## 6. Rules for stable tests
@@ -139,11 +139,11 @@ ShopSphere needs no secrets on GitHub, because the tests create their accounts. 
 |---|---|---|---|
 | A1 | Registration is broken or refused, so **every** ShopSphere test fails | `shop_user` stops with one clear message | Registration is P1, so this is a real finding. Report it first |
 | A2 | Many accounts pile up on the public site | About 3 to 10 new accounts per run (ADR-0002) | They expire after 30 days. If the site owner objects, reuse accounts between runs |
-| A3 | `@example.com` addresses are refused **[verify]** | Registration returns 422 | Use another address pattern, chosen by the project owner |
-| A4 | Setting `localStorage` does not log the browser in **[verify]** | `shop_page` lands on the login page | Log in once through the form and save the browser session |
+| A3 | `@example.com` addresses are refused one day (accepted in the trial) | Registration returns 422 | Use another address pattern, chosen by the project owner |
+| A4 | Setting `localStorage` stops logging the browser in (it worked in the trial) | `shop_page` lands on the login page | Log in once through the form and save the browser session |
 | A5 | Both apps run at the same time and the site slows down | More timeouts than usual | Lower the number of workers |
 
-## 11. Open decisions for the owner
+## 11. Owner decisions (28 Dec 2026)
 
-1. **New package:** the accessibility check (NFR-SHOP-A11Y-01) needs `axe-playwright-python`. It is not installed. TicketTrail waits for the same decision.
-2. **CLAUDE.md:** its credentials rule says "own account only, from `.env`". ADR-0002 needs an exception for ShopSphere.
+1. **New package:** `axe-playwright-python` is approved for NFR-SHOP-A11Y-01. It is added together with the tests.
+2. **CLAUDE.md:** the credentials rule now allows throwaway accounts for ShopSphere.

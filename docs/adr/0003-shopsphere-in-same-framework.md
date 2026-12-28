@@ -1,7 +1,7 @@
 # ADR-0003: Test ShopSphere in this repository, with its own client and page objects
 
 ## Status
-Proposed (28 Dec 2026), waiting for the project owner's review.
+Accepted by the project owner (28 Dec 2026).
 
 ## Context
 ShopSphere is a second app on the same site as TicketTrail. The tools, coding rules, reports and review process can be the same,

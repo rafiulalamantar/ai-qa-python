@@ -1,8 +1,8 @@
 # ShopSphere — System Design (QA view)
 
 > Approved by the project owner on 28 Dec 2026. Read against `docs/srs/shopsphere.md` v1.0 on 28 Dec 2026.
-> Sources: the API reference (https://www.qapracticelabs.com/docs/api), the page HTML, `assets/js/client.js` and API calls
-> without a login. There is no OpenAPI file and nobody logged in, so everything that is not confirmed is marked **[verify]**.
+> Sources: the API reference (https://www.qapracticelabs.com/docs/api), the page HTML, `assets/js/client.js` API calls
+> without a login, and a trial with one throwaway account. There is no OpenAPI file. Anything not confirmed is marked **[verify]**.
 > How the tests are built (tools, folders, fixtures): `docs/shopsphere/test-architecture.md`.
 
 ## 1. Overview
@@ -44,7 +44,7 @@ Every page is a thin shell. All data comes from the API, so tests can prepare da
 | Method | Path | Token | Request → response | SRS ID |
 |---|---|---|---|---|
 | POST | `/auth/register` | no | `firstName`, `lastName`, `userEmail`, `userMobile` (10 digits), `userPassword`, `confirmPassword`, optional `occupation`, `gender` → 201; 400 duplicate email; 422 | API-SHOP-01 |
-| POST | `/auth/login` | no | `userEmail`, `userPassword` → 200 `token`, `userId`, `message`; 401; 422; 429 **[verify]** | API-SHOP-02, API-SHOP-20 |
+| POST | `/auth/login` | no | `userEmail`, `userPassword` → 200 `token`, `userId`, `message`; 401; 422; 429 | API-SHOP-02, API-SHOP-20 |
 | POST | `/auth/password-new` | no | `userEmail`, `userMobile`, `userPassword`, `confirmPassword` → 200; 404 no match; 403 demo account; 422 | API-SHOP-07 |
 | GET | `/auth/me` | yes | → 200 `userId`, `firstName`, `lastName`, `userEmail` | API-SHOP-05 |
 | POST | `/auth/logout` | yes | → 200 `message` | API-SHOP-06 |
@@ -121,7 +121,7 @@ stateDiagram-v2
 
 1. The UI sends the bare token. The API reference also allows `Bearer <token>`.
 2. Setting `token`, `userId` and `userEmail` in `localStorage` skips the login page (stated in the API reference).
-3. A token lasts 24 hours (API reference). Whether Sign Out ends it on the server is **[verify]**.
+3. A token lasts 24 hours (API reference). Sign Out ends that token only; a password reset ends every token of the account (trial, 28 Dec 2026).
 4. Messages after a redirect are kept in `sessionStorage` (`shop.flash`) and shown as a toast on the next page.
 
 ## 6. Main user flows
@@ -189,7 +189,7 @@ The UI only displays the discount. The API must calculate the real price itself 
 | # | Risk | What can go wrong | How to handle it |
 |---|---|---|---|
 | R1 | One cart per account | Parallel tests change each other's cart and count | One account per worker (ADR-0002) |
-| R2 | Sign Out may end the token for everyone **[verify]** | A logout test breaks all tests that share the token | Logout tests log in for themselves |
+| R2 | Sign Out ends the token it uses | A logout test breaks all tests that share the token | Logout tests log in for themselves |
 | R3 | 10 logins and 300 requests per minute | Tests fail with 429 | Log in once per run and reuse the token; use a made-up email for the limit test |
 | R4 | Accounts cannot be deleted | Throwaway accounts pile up | Create few; they expire after 30 days |
 | R5 | The test account itself expires after 30 days | Every test fails at login | Give a clear message at login, and register again |
@@ -200,27 +200,28 @@ The UI only displays the discount. The API must calculate the real price itself 
 
 ## 9. Gaps between the SRS and the app
 
-Each row is a "possible defect or SRS gap". The SRS section 6.2 has 18 more; they are not repeated here.
+Each row is a "possible defect or SRS gap". The SRS section 6.2 has 20 more; they are not repeated here.
 
 ### 9.1 SRS requirements that nothing in the API reference supports
 | SRS ID | Gap |
 |---|---|
 | FR-SHOP-PWD-04 | No limit on reset attempts is documented |
-| FR-SHOP-CHK-02, FR-SHOP-CHK-07 | Nothing says that ordered items leave the cart, and Buy Now does not tell the API that the item came from the cart |
-| API-SHOP-14 | All-or-nothing orders and the error codes are not documented |
+| FR-SHOP-CHK-02, FR-SHOP-CHK-07 | Not documented that ordered items leave the cart (the trial confirmed it). Buy Now with a quantity above 1 is still open |
+| API-SHOP-14 | All-or-nothing orders and the 422 codes are not documented (the trial confirmed both) |
 | FR-SHOP-CART-06 | How long a cart is kept is not in the reference |
 
 ### 9.2 App features the SRS does not mention
 | Feature | Note |
 |---|---|
 | 300 requests per minute per user | Listed as a limit in the SRS, but no requirement describes the reply when it is exceeded |
-| `productOrderId[]` in the create-order reply | Its meaning is probably the ordered product ids **[verify]** |
+| `productOrderId[]` in the create-order reply | The ordered product ids (trial) |
 | Thank-you page opened without an order | Shows "No recent order. Visit the Orders History Page." |
 
-## 10. Points a login would settle first
+## 10. Answers from the trial (28 Dec 2026)
 
-1. Does Sign Out end the token on the server? (R2, API-SHOP-06)
-2. Is the cart emptied after an order? (FR-SHOP-CHK-07)
-3. Does the cart count show units or lines? (API-SHOP-11)
-4. Which error codes does create-order return? (API-SHOP-14)
-5. Does `orderPrice` include the discount? (API-SHOP-15)
+1. Sign Out ends that token on the server. Other logins of the account keep working.
+2. The cart is emptied after an order. The API does this.
+3. The cart count shows units.
+4. Create-order returns 422 for an unknown product, country or coupon and for an empty list, and creates nothing.
+5. `orderPrice` includes the discount: 4799 with `QA25` became 3599.25. A price sent by the client was ignored.
+6. The 11th login attempt in a minute returns 429 with `Retry-After`.

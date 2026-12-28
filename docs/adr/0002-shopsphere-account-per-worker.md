@@ -16,7 +16,7 @@ Accepted by the project owner (28 Dec 2026).
 Each worker registers a new account through the API when its first ShopSphere test starts, logs in once, and uses that account
 for all its tests in this run.
 
-- The account data is made up and unique, with an `@example.com` address **[verify that the app accepts it]**.
+- The account data is made up and unique, with an `@example.com` address (accepted in the trial of 28 Dec 2026).
 - A second account is created only in a worker that runs an isolation test.
 - Tests of registration and password reset create their own accounts.
 - The shared demo account is never used.
@@ -36,7 +36,7 @@ That is 3 to 10 per full run.
 - If registration is broken, no ShopSphere test can run.
 - Unused accounts stay on the public site for up to 30 days. Ten full runs a day would leave up to 3,000 of them.
 - Every worker starts with two extra requests.
-- The credentials rule in `CLAUDE.md` ("own account only") needs an exception for ShopSphere.
+- The credentials rule in `CLAUDE.md` ("own account only") has an exception for ShopSphere.
 
 ## Alternatives considered
 
