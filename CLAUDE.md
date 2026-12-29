@@ -5,12 +5,26 @@ A framework for AI-driven QA of web apps. Every app uses the same steps, folders
 - **TicketTrail:** https://www.qapracticelabs.com/tickets (API spec: https://www.qapracticelabs.com/api/tickets/openapi.json)
 - **ShopSphere:** https://www.qapracticelabs.com/client/auth/login (API reference: https://www.qapracticelabs.com/docs/api)
 
-Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) -> test plan -> UI + API tests -> GitHub.
+Flow: SRS -> BA questions -> **SRS lock** -> system design -> architecture + ADR -> QA strategy (AI-reviewed) -> test plan -> manual test cases
+-> **my review** -> MCP run -> results + bug reports -> **my automation decision** -> UI + API tests -> GitHub.
 
 ## Source of truth
-- `docs/srs/<app>.md`, one file per app (IDs `FR-*`, `API-*`, `NFR-*`). Never edit them unless I explicitly ask in that prompt.
+- `docs/srs/<app>.md`, the first SRS of an app (IDs `FR-*`, `API-*`, `NFR-*`). A later SRS for the same app gets its own file:
+  `docs/srs/<app>-<topic>.md`, e.g. `shopsphere-payment.md`. Never edit them unless I explicitly ask in that prompt.
 - Every app has its own code in its IDs (ShopSphere: `SHOP`). Only TicketTrail, the first app, has none.
 - Report any app vs SRS difference as "possible defect or SRS gap" — do not silently pick a side.
+- **A locked SRS never changes**, also not when asked: say that it is locked. A change comes as a new SRS with new IDs that names the
+  requirements it replaces. Neither SRS is locked today.
+
+## The three gates (`docs/adr/0004-manual-test-cases-before-automation.md`)
+Stop at each gate and wait for my decision. Never pass a gate on your own.
+1. **SRS:** ask, don't guess. Give me the gaps as questions for the business analyst. Lock only when I say "lock" and no question is open.
+2. **Test cases:** new cases are `Draft`. Set `Approved`, `Rejected` or `Retired` only for IDs I name. Run only `Approved` cases.
+3. **Automation:** after I have seen the results, ask me which cases to automate: `p1`, `all`, chosen IDs or none.
+- Every test case and bug names its SRS ID and its impacted areas.
+- Create a Jira ticket only after I approve the bug draft.
+- These gates apply to new work. The tests that existed on 29 Dec 2026 stay as they are.
+- Being built in parts: only the formats and rules exist. Until the skills and scripts are there, follow these rules by hand.
 
 ## Credentials
 - Only from `.env` (`BASE_URL`, `TT_EMAIL`, `TT_PASSWORD`); template in `.env.example`.
@@ -35,7 +49,9 @@ Flow: SRS -> system design -> architecture + ADR -> QA strategy (AI-reviewed) ->
 
 ## Docs rules
 - Each app has a folder `docs/<app>/` with the same 6 files: `README.md`, `system-design.md`, `test-architecture.md`, `qa-strategy.md`,
-  `test-plan.md` and `defects.md`. Anything else goes into `docs/<app>/extra/`.
+  `test-plan.md` and `defects.md`. Manual test cases go into `docs/<app>/test-cases/<area>.md` and bug reports into `docs/<app>/bugs/`.
+  Anything else goes into `docs/<app>/extra/`.
+- Formats: `docs/templates/test-case.md` and `docs/templates/bug-report.md`. Don't change their columns or fields without asking me.
 - The main `README.md` describes only the framework. App details go into `docs/<app>/README.md`.
 - Shared by all apps: `docs/adr/` (one ADR per decision), `docs/ai-review-log.md`, `docs/srs-review-status.md`.
 - AI reviews return findings only; I decide what to apply and log it in `docs/ai-review-log.md`.
