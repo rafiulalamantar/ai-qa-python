@@ -1,7 +1,8 @@
 # ADR-0004: Lock the SRS and review manual test cases before automation
 
 ## Status
-Accepted by the project owner (29 Dec 2026) as a process. It is built in six parts; part 6 (automation) is still missing.
+Accepted by the project owner (29 Dec 2026) as a process. Parts 1 to 5 are built. For part 6 (automation), the
+owner decided to use the existing skill `/playwright-python` instead of a new one.
 
 ## Context
 - The first two apps went from one-line checks in the test plan straight to automated tests. The owner could not review the steps, the
@@ -25,7 +26,7 @@ Three gates, and the owner decides at each one:
 - **The first run** is done by the AI through Playwright MCP in a real browser. Only approved cases are run.
 - **A failed case** becomes a bug draft in the format of `docs/templates/bug-report.md`, after the owner confirms the failure.
 - **Automation** follows ADR-0001 and links every test to its case.
-- The lock and "approved cases only" are checked by scripts, because an AI can forget or misread a rule.
+- The lock and "run approved cases only" are checked by scripts, because an AI can forget or misread a rule. Gate 3 is only a rule in `CLAUDE.md`.
 
 The two example apps and their tests were removed on 29 Dec 2026. The next SRS is the first one that uses the new process from the start.
 

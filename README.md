@@ -7,7 +7,7 @@ A framework for testing web apps with the help of AI, from the first requirement
   the browser, and Claude Code for the AI skills and agents. [Another AI tool or LLM](#using-another-ai-tool-or-llm) works too.
 - **For any app:** every app uses the same steps and the same folders.
 - **There is no app in the repository now.** It is ready for a new SRS. The first one is also the [trial of the workflow](docs/workflow-trial.md).
-- **Not ready yet:** the skill that turns chosen test cases into automated tests (part 6 of [ADR-0004](docs/adr/0004-manual-test-cases-before-automation.md)).
+- **Not tried with a real SRS yet:** the workflow is built ([ADR-0004](docs/adr/0004-manual-test-cases-before-automation.md)), and the first SRS will show if it works.
 
 ### Where to start
 
@@ -36,7 +36,7 @@ flowchart TD
     run["6. The AI runs them in the browser<br/>/run-test-cases"]
     bugs["7. Bug reports for confirmed failures<br/>/report-bug"]
     gate3{"Gate 3<br/>You: automate p1, all, chosen or none"}
-    auto["8. Automated UI and API tests"]
+    auto["8. Automated UI and API tests<br/>/playwright-python"]
 
     srs --> review --> ba --> gate1
     ba -.->|answers| review
@@ -68,7 +68,7 @@ flowchart TD
 | 6. Run | `/run-test-cases` | The test case, `docs/test-run-log.md`, screenshots in `reports/mcp/` |
 | 7. Bugs | `/report-bug` | `docs/<app>/bugs/`, `docs/<app>/defects.md`, Jira if you want |
 | **Gate 3** | You choose `p1`, `all`, test case IDs or none | — |
-| 8. Automation | `/playwright-python` | `src/`, `tests/` |
+| 8. Automation | `/playwright-python` | `src/`, `tests/`, and the name of the test in the test case |
 
 ### Project folders
 
@@ -109,6 +109,7 @@ An AI can forget a rule, misread it, or say "done" when it is not. A script give
 | `excel_tables.py` | No Excel file for the business analyst, and answers copied by hand |
 
 - Files that start with `test_` in this folder check **our scripts**. Tests of your app are in `tests/`.
+- **Gate 3 has no script:** the AI follows the rule in [CLAUDE.md](CLAUDE.md). Check that it automates only the cases that you chose.
 - **Their limit:** a script can't stop an AI that edits a file by hand. Look at `git diff` before you commit.
 
 ---
@@ -172,6 +173,7 @@ Replace `<app>` with a short name, such as `bank`, and `<jira>` with the Jira nu
 9. **Run:** `/run-test-cases <app> <area>`
 10. **Bugs:** `/report-bug <IDs of the failures that you confirm>`
 11. **Gate 3:** answer `p1`, `all`, chosen IDs or none.
+12. **Automate:** `/playwright-python automate <the IDs that you chose>`
 
 **Limits you should know**
 - `BASE_URL` in `.env` is one address for all apps. For an app on another site, add a setting in `src/utils/env.py` and a fixture.
@@ -324,6 +326,7 @@ Type `/`, the name and, if needed, some details:
 /write-test-cases bank transfer
 /run-test-cases bank transfer
 /report-bug TC-BANK-05-01
+/playwright-python automate TC-BANK-05-01
 ```
 
 ### 4. Use an agent

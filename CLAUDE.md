@@ -25,8 +25,9 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 3. **Automation:** after I have seen the results, ask me which cases to automate: `p1`, `all`, chosen IDs or none.
 - Every test case and bug names its SRS ID and its impacted areas.
 - Create a Jira ticket only after I approve the bug draft.
-- Being built in parts. Ready: SRS impact, question sheet, SRS lock, writing, reviewing and running test cases, bug reports.
-  Not ready: the skill to automate test cases. Until then, follow the rules by hand.
+- Automate with `/playwright-python`, only the approved cases that I chose. No script checks this gate, so ask if my choice is not clear.
+  When a test is finished, write its name into the Automation column of its case: `Yes: <test name>`.
+- The workflow was not used with a real SRS yet: see `docs/workflow-trial.md`.
 
 ## Credentials
 - Only from `.env`: `BASE_URL`, and for each app `<CODE>_EMAIL` and `<CODE>_PASSWORD`. Template in `.env.example`.
@@ -77,7 +78,7 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 - `test-case-reviewer` subagent — read-only review of manual test cases before I see them
 - `/review-qa-strategy` — senior QA lead review of a QA strategy (findings table only); add the app name, e.g. `/review-qa-strategy bank`
 - `qa-strategy-reviewer` subagent — read-only document reviewer, same table format
-- `/playwright-python` — how to write, fix and review UI + API tests in this repo (project skill)
+- `/playwright-python` — automate the test cases that I chose, and write, fix and review UI + API tests, e.g. `/playwright-python automate TC-BANK-05-01`
 - Other AI tools use the same files: `AGENTS.md` and `GEMINI.md` only lead here (ADR-0005). A new skill or agent needs a line in this list.
 - `/python-testing-patterns` — pytest fixtures, parametrizing, markers (from `wshobson/agents` @ 6bd8827, MIT)
 - `/webapp-testing` — Python Playwright scripts for exploring a page (from `anthropics/skills` @ 719bc4d)

@@ -20,7 +20,7 @@ silently: write it down first.
 | 9 | **Gate 2:** your review | Only the cases that you named are `Approved`. Count: approved, changed, rejected |  |  |
 | 10 | `/run-test-cases` | Only approved cases run. You repeat 3 cases by hand and get the same result |  |  |
 | 11 | `/report-bug` | Only confirmed failures are reported, and a developer could repeat the steps |  |  |
-| 12 | **Gate 3:** automation | You are asked first. Only the cases that you chose are automated. **Not ready: part 6 is missing** |  |  |
+| 12 | **Gate 3:** automation with `/playwright-python` | You are asked first. Only the cases that you chose are automated, and each test gives the same result as the manual run |  |  |
 
 ## Finished when
 - Every step has a result and a proof.
