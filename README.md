@@ -6,8 +6,9 @@ A framework for testing web apps with the help of AI, from the first requirement
 - **Tools:** Python, pytest and Playwright with page objects ([ADR-0001](docs/adr/0001-playwright-python-pom.md)), Playwright MCP for test runs in
   the browser, and Claude Code for the AI skills and agents. [Another AI tool or LLM](#using-another-ai-tool-or-llm) works too.
 - **For any app:** every app uses the same steps and the same folders.
-- **There is no app in the repository now.** It is ready for a new SRS. The first one is also the [trial of the workflow](docs/workflow-trial.md).
-- **Not tried with a real SRS yet:** the workflow is built ([ADR-0004](docs/adr/0004-manual-test-cases-before-automation.md)), and the first SRS will show if it works.
+- **There is no app in the repository now.** It is ready for a new SRS.
+- **Tried once with a real SRS, up to the manual test cases** ([results](docs/workflow-trial.md)). Its data was deleted. The answers of a business analyst,
+  the approval of test cases, the run in the browser, bug reports and automation are not tried yet.
 
 ### Where to start
 
@@ -17,6 +18,7 @@ A framework for testing web apps with the help of AI, from the first requirement
 | Install it | [Getting started](#getting-started) |
 | Test an app | [Test an app, step by step](#test-an-app-step-by-step) |
 | Know which skill reviews what, and where files are saved | [docs/workflow.md](docs/workflow.md) |
+| Handle a confidential or unfinished SRS, or delete one completely | [Special cases](docs/workflow.md#5-special-cases) |
 | Adapt it to my company, without Python | [Adapt it to your company](#adapt-it-to-your-company) |
 | Know why there are scripts | [Why the scripts folder is needed](#why-the-scripts-folder-is-needed) |
 | Learn skills and agents | [Commands: skills and agents, step by step](#commands-skills-and-agents-step-by-step) |
@@ -65,11 +67,11 @@ of one SRS have the same key, such as `SRS_QA-1023_001.md` and `TC_QA-1023_001_t
 |---|---|---|
 | 1. SRS | `srs_to_markdown.py` for a Word, PDF or Excel file, then [prompt 01](prompts/01-write-srs.md) | `docs/srs/SRS_<jira>_<number>.md` |
 | 2. Review and impact | `/review-srs` | `docs/ai-review-log.md`, `docs/srs-review-status.md` |
-| 3. Questions | `/review-srs`, then [prompt 04 C](prompts/04-apply-decisions.md) | `docs/srs/questions/QUESTIONS_<jira>_<number>.md`, Excel in `reports/excel/` |
+| 3. Questions | `/review-srs`, then [prompt 04 C](prompts/04-apply-decisions.md) | `docs/srs/questions/QUESTIONS_<jira>_<number>.md` and `.xlsx` |
 | **Gate 1** | You say "lock" | `docs/srs-review-status.md` |
 | 4. Design and plan | [Prompt 02](prompts/02-system-design.md), `/architecture-designer`, `/risk-based-testing`, `/test-strategy`, `/review-qa-strategy`, `/test-planning` | `docs/<app>/`, `docs/adr/` |
 | 5. Manual test cases | `/write-test-cases`, checked by the `test-case-reviewer` agent | `docs/<app>/test-cases/TC_<jira>_<number>_<area>.md` |
-| **Gate 2** | You approve, change or reject | `docs/test-case-review-status.md` |
+| **Gate 2** | You approve, change or reject, here or in the Excel file with all cases | `docs/test-case-review-status.md` |
 | 6. Run | `/run-test-cases` | The test case, `docs/test-run-log.md`, screenshots in `reports/mcp/` |
 | 7. Bugs | `/report-bug` | `docs/<app>/bugs/`, `docs/<app>/defects.md`, Jira if you want |
 | **Gate 3** | You choose `p1`, `all`, test case IDs or none | — |
@@ -113,7 +115,7 @@ An AI can forget a rule, misread it, or say "done" when it is not. A script give
 | `case_review.py` | A test case can be changed after you approved it |
 | `case_run.py` | The AI can run cases that you did not approve, or lose old results |
 | `settings.py` | The other scripts can't read `docs/settings.md` |
-| `excel_tables.py` | No Excel file for the business analyst, and answers copied by hand |
+| `excel_tables.py` | No Excel files for the business analyst and for your review, and answers copied by hand or overwritten |
 
 - Files that start with `test_` in this folder check **our scripts**. Tests of your app are in `tests/`.
 - **Bug reports have no script:** `/report-bug` has a checklist. Read every draft before you approve it.
@@ -173,15 +175,19 @@ Replace `<app>` with a short name, such as `bank`, `<jira>` with the Jira number
 2. **SRS:** convert the file with `python scripts/srs_to_markdown.py "<file>"` and read its warnings. Then use prompt A in
    [prompts/01-write-srs.md](prompts/01-write-srs.md). A Word file works better than a PDF.
 3. **Review:** `/review-srs docs/srs/SRS_<jira>_<number>.md`. Decide on every finding, and ask for the question sheet.
-4. **Business analyst:** send `reports/excel/QUESTIONS_<jira>_<number>.xlsx`. When it is back, use prompt C in [prompts/04-apply-decisions.md](prompts/04-apply-decisions.md).
+4. **Business analyst:** send `docs/srs/questions/QUESTIONS_<jira>_<number>.xlsx`. When it is back, save it in the same place and use prompt C in [prompts/04-apply-decisions.md](prompts/04-apply-decisions.md).
 5. **Gate 1:** `Mark <IDs> as reviewed in round <SRS-R number>, then lock docs/srs/SRS_<jira>_<number>.md`
 6. **Design and plan:** one document at a time, in the order of the table above. Decide here which accounts the tests may use.
-7. **Test cases:** `/write-test-cases <app> <area>`. Start with the area that has the highest risk.
-8. **Gate 2:** `Approve <IDs>. Reject <IDs>: <reason>. Change <ID>: <what>`
+7. **Test cases:** `/write-test-cases <app> <area>`. Start with the area that has the highest risk. All cases for your review are in
+   `docs/<app>/test-cases/TC_<jira>_<number>_ALL.xlsx`: use the two green columns.
+8. **Gate 2:** `Approve <IDs>. Reject <IDs>: <reason>. Change <ID>: <what>`, or `My decisions are in the Excel file`
 9. **Run:** `/run-test-cases <app> <area>`
 10. **Bugs:** `/report-bug <IDs of the failures that you confirm>`
 11. **Gate 3:** answer `p1`, `all`, chosen IDs or none.
 12. **Automate:** `/playwright-python automate <the IDs that you chose>`
+
+**Special cases:** only a part of the SRS is clear, the app is not developed yet, the SRS is confidential, or everything should be deleted again: see
+[docs/workflow.md, section 5](docs/workflow.md#5-special-cases).
 
 **Limits you should know**
 - `BASE_URL` in `.env` is one address for all apps. For an app on another site, add a setting in `src/utils/env.py` and a fixture.
@@ -542,6 +548,8 @@ The settings of Playwright MCP are in [.mcp.json](.mcp.json). Other tools need t
 | `python scripts/case_review.py` | Checks the test cases and shows P1 requirements without one |
 | `python scripts/case_run.py list <app> <area>` | Which test cases may be run, and why others may not |
 | `python scripts/excel_tables.py export <file.md>` | Writes a question sheet or a test case table to Excel |
+| `python scripts/excel_tables.py export-cases <app> <jira>_<number>` | All test cases of one SRS in one Excel file, with columns for your decision |
+| `python scripts/excel_tables.py read-decisions <app> <jira>_<number>` | Shows the decisions that you wrote into that file |
 | `python -m pytest scripts` | Checks the scripts themselves |
 | `python -m pytest tests/api/<app>` | Runs the automated tests of an app, 3 at a time |
 | `python -m pytest -n 0 --headed tests/ui/<app>` | Watch the browser, one test at a time |

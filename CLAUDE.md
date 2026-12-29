@@ -3,7 +3,7 @@
 ## Project
 A framework for AI-driven QA of web apps. Every app uses the same steps, folders and rules.
 There is **no app in the repository now**. The two example apps were removed on 29 Dec 2026 (last version: commit `1a1571e`). Don't use them as a
-source. The next SRS is also the trial of the workflow: after each step, write the result into `docs/workflow-trial.md`.
+source. The next SRS continues the trial of the workflow: after each step, write the result into `docs/workflow-trial.md`.
 
 Flow: SRS -> BA questions -> **SRS lock** -> system design -> architecture + ADR -> QA strategy (AI-reviewed) -> test plan -> manual test cases
 -> **my review** -> MCP run -> results + bug reports -> **my automation decision** -> UI + API tests -> GitHub.
@@ -27,7 +27,8 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 - Create a Jira ticket only after I approve the bug draft. No script checks this, so follow the checklist in `/report-bug`.
 - Automate with `/playwright-python`, only the approved cases that I chose. No script checks this gate, so ask if my choice is not clear.
   When a test is finished, write its name into the Automation column of its case: `Yes: <test name>`.
-- The workflow was not used with a real SRS yet: see `docs/workflow-trial.md`.
+- Steps 1 to 8 were tried once with a real SRS, the rest not yet: see `docs/workflow-trial.md`. Special cases (split SRS, app not ready, confidential SRS,
+  delete everything) are in `docs/workflow.md`, section 5.
 
 ## Credentials
 - Only from `.env`: `BASE_URL`, and for each app `<CODE>_EMAIL` and `<CODE>_PASSWORD`. Template in `.env.example`.
@@ -100,7 +101,9 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 - `python scripts/srs_review.py` — which SRS requirements are new, changed, impacted or already reviewed; fails if a locked SRS was changed
 - `python scripts/case_review.py` — checks the manual test cases and shows P1 requirements without one
 - `python scripts/case_run.py list <app> <area>` — which test cases may be run, and why others may not
-- `python scripts/excel_tables.py export <file.md>` — a question sheet or test case table as Excel, in `reports/excel/`
+- `python scripts/excel_tables.py export <file.md>` — a table as Excel: a question sheet in `docs/srs/questions/`, others in `reports/excel/`
+- `python scripts/excel_tables.py export-cases <app> <jira>_<number>` — all test cases of one SRS in one Excel file for my review; `read-decisions` shows
+  what I wrote into it. Decisions in the file count only after I say that I am finished
 - `python -m pytest scripts` — checks of our own scripts
 - Playwright MCP: settings in `.mcp.json`, needs Node.js 20 or later and Chrome. Screenshots go to `reports/mcp/`
 - `reports/report.html` — HTML report of the last run; older reports are in `reports/history/`

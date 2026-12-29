@@ -21,7 +21,8 @@ python scripts/srs_to_markdown.py "<path of the SRS file>"
 ```
 
 The text is saved in `reports/srs/`. **Read the part "Compare with the original"** and look at the text yourself, above all at tables and numbers.
-Use the Word file if you can get it: the tables of a PDF get mixed up. Pictures and diagrams are not converted, so describe them in the text file.
+Use the Word file if you can get it: the tables of a PDF get mixed up. Pictures are not converted, but **mock-ups often contain rules**, such as notes, messages
+and limits. So give the AI the original file too, not only the text.
 
 ## A. You have an SRS
 
@@ -36,9 +37,11 @@ where <JIRA> is the Jira number without the hyphen, e.g. QA1023.
 
 - <number> is 001, or the next free number if docs/srs/ already has an SRS with this Jira number.
 - Write the name of the app into the title.
-- Find the Jira number in the original. If there is none, or more than one that could be it, ask me. Never invent one.
+- Find the Jira number in the original, and compare it with the file name. If there is none, or more than one that could be it, ask me. Never invent one.
 - One table row per requirement, starting with its ID. Split a requirement that contains several rules.
 - The original file is <path>. If a table, a picture or a sentence in the text looks incomplete, tell me. Do not repair it by guessing.
+- Look at the pages of the original too. Rules that are only in a mock-up are requirements as well: Source "Given: <section>, mock-up".
+- If the text and a mock-up differ, write both into the row, mark it [verify], and add an open question. Do not choose.
 - Keep the meaning and every number of the original. Do not add, remove or correct a requirement.
 - Source: "Given" plus the ID or section in the original, e.g. "Given: 3.2.1".
 - If a priority (P1 to P3) or a testable result is missing, suggest one and mark it [verify].

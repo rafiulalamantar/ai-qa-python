@@ -95,3 +95,11 @@ yes, start on feature/settings-in-markdown branch. so now please go through the 
 after that which skills files need to review then where files are saved saving pattern. needed to denote clearly
 ```
 Result: `docs/settings.md` (ADR-0007), `docs/workflow.md` and the new file names (ADR-0008). `bug_review.py` was removed; its rules are in `/report-bug`.
+
+## 32. Improvements after the first trial (29 Dec 2026)
+
+```
+please take necessary input which area we need to improve. make improve to new branch and delete all these fiels and branch. no data need to stay like hard delete
+```
+Result: one Excel file for the review of all test cases, protected answers and decisions, special cases in `docs/workflow.md`, better prompts and skills. All data of the
+trial SRS was deleted.

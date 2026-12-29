@@ -34,6 +34,14 @@ Save to `docs/<app>/test-cases/TC_<key of the SRS>_<area>.md`, e.g. `TC_QA-1023_
 - **Split each acceptance criterion** into its single rules. Every rule needs a case.
 - **For each rule:** the valid case, each kind of invalid value, and the values at, just below and just above a limit. For lists of similar
   values, use one case for each different behaviour, not for each value.
+- **Often forgotten** (from the first trial):
+  - every option of a list in the criterion, not only the usual one
+  - both directions: with and without the right, the tag, the filter
+  - the result after Save, refresh or a new login, not only on the open page
+  - "until": the state before **and** after
+  - totals: the precondition says exactly which data matches, for example "exactly these 4 transactions"
+  - "unique": two objects of the **same** owner, not only of two owners
+  - an old item that was replaced by a new one
 - **Highest risk first,** using the risk table of the strategy.
 - **Expected results come only from the SRS.** If the SRS does not say it, don't invent it and don't look it up in the app. List it as an SRS gap.
 - Names of buttons and messages come from the SRS or the system design. Mark a name that is not there with `[verify]`.
@@ -48,12 +56,15 @@ Save to `docs/<app>/test-cases/TC_<key of the SRS>_<area>.md`, e.g. `TC_QA-1023_
 3. Run the script again.
 
 ## 6. Hand over, then stop (gate 2)
-1. Run `python scripts/excel_tables.py export <file>`, so that the owner can read the cases in Excel.
+1. Run `python scripts/excel_tables.py export-cases <app> <key>`: one Excel file with all cases and two green columns for the owner. Do this **after** the
+   review by the agent, because a new export replaces the file.
 2. Show: the number of cases per priority, a list with ID, name and impacted areas, the reviewer's findings and what you did with each,
    the SRS gaps, and rules without a case.
 3. Ask which cases are approved, rejected or need a change. **Wait.** Don't run or automate anything.
 
 ## After the owner's decision
+- Decisions in the Excel file: run `python scripts/excel_tables.py read-decisions <app> <key>`, show the result, and ask about everything that is not clear.
+  Then continue as below.
 - Approved or rejected: `python scripts/case_review.py mark Approved <IDs>`, only for IDs that the owner named. "All" means all cases that you showed.
 - Change: edit the case. If it was approved before, run `mark Draft <ID>`. Show the new text and ask again.
 - If the script refuses, show the reason. Never edit the Review column or `docs/test-case-review-status.md` by hand.

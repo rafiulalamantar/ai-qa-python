@@ -9,5 +9,9 @@ __pycache__/
 /reports/
 /playwright/.auth/
 
+# Excel files for the business analyst; the Markdown file next to them is the main file
+/docs/srs/questions/*.xlsx
+/docs/*/test-cases/*.xlsx
+
 # Secrets
 .env

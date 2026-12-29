@@ -5,7 +5,17 @@ from pathlib import Path
 import pytest
 from openpyxl import load_workbook
 
-from scripts.excel_tables import export_table, import_answers, read_table
+from scripts.excel_tables import (
+    EXCEL_FOLDER,
+    choose_excel_file,
+    export_cases,
+    export_table,
+    import_answers,
+    main,
+    read_decisions,
+    read_table,
+    show_decisions,
+)
 
 SHEET = """# Questions: Example
 
@@ -85,6 +95,77 @@ def test_should_change_nothing_when_number_is_unknown(files):
     with pytest.raises(ValueError, match="Q-99"):
         import_answers(*files)
     assert files[0].read_text(encoding="utf-8") == SHEET
+
+
+def test_should_save_next_to_question_sheet_when_it_is_exported(tmp_path: Path):
+    sheet = tmp_path / "QUESTIONS_QA-1_001.md"
+    sheet.write_text(SHEET, encoding="utf-8")
+    assert main(["export", str(sheet)]) == 0
+    assert (tmp_path / "QUESTIONS_QA-1_001.xlsx").exists()
+    assert choose_excel_file(tmp_path / "TC_QA-1_001_cart.md") == EXCEL_FOLDER / "TC_QA-1_001_cart.xlsx"
+
+
+def test_should_not_overwrite_answers_when_they_are_not_imported(tmp_path: Path, capsys):
+    sheet = tmp_path / "QUESTIONS_QA-1_001.md"
+    excel_file = tmp_path / "QUESTIONS_QA-1_001.xlsx"
+    sheet.write_text(SHEET, encoding="utf-8")
+    main(["export", str(sheet)])
+    fill_in(excel_file, 2, {"Answer": "Ten"})
+
+    assert main(["export", str(sheet)]) == 1
+    assert "Q-01" in capsys.readouterr().err
+    assert load_workbook(excel_file).active["I2"].value == "Ten"
+
+    assert main(["import-answers", str(sheet)]) == 0
+    assert read_table(sheet).rows[0]["Answer"] == "Ten"
+    assert main(["export", str(sheet)]) == 0, "allowed after the import"
+
+
+def test_should_report_error_when_excel_has_no_answers(tmp_path: Path, capsys):
+    sheet = tmp_path / "QUESTIONS_QA-1_001.md"
+    sheet.write_text(SHEET, encoding="utf-8")
+    main(["export", str(sheet)])
+    assert main(["import-answers", str(sheet)]) == 1
+    assert "no new answers" in capsys.readouterr().err
+
+
+@pytest.fixture
+def cases_project(tmp_path: Path) -> Path:
+    """A project with two test case files of one SRS, and one file of another SRS."""
+    folder = tmp_path / "docs" / "shop" / "test-cases"
+    folder.mkdir(parents=True)
+    for name, case_id in [("QA-1_001_cart", "TC-QA1-01-01"), ("QA-1_001_pay", "TC-QA1-02-01"), ("QA-2_001_cart", "TC-QA2-01-01")]:
+        (folder / f"TC_{name}.md").write_text(f"| ID | Name |\n|---|---|\n| {case_id} | Buy |\n", encoding="utf-8")
+    return tmp_path
+
+
+def test_should_put_all_cases_of_one_srs_into_one_excel_file(cases_project: Path):
+    sheet = load_workbook(export_cases(cases_project, "shop", "QA-1_001")).active
+    rows = list(sheet.iter_rows(values_only=True))
+    assert rows[0] == ("ID", "Name", "Your Decision", "Your Comment")
+    assert [row[0] for row in rows[1:]] == ["TC-QA1-01-01", "TC-QA1-02-01"]
+
+
+def test_should_not_overwrite_decisions_when_cases_are_exported_again(cases_project: Path):
+    excel_file = export_cases(cases_project, "shop", "QA-1_001")
+    fill_in(excel_file, 2, {"Your Decision": "Reject", "Your Comment": "Not needed"})
+
+    with pytest.raises(ValueError, match="decisions of the owner"):
+        export_cases(cases_project, "shop", "QA-1_001")
+    assert read_decisions(excel_file)[0]["Your Comment"] == "Not needed"
+
+    export_cases(cases_project, "shop", "QA-1_001", replace=True)
+    assert read_decisions(excel_file) == []
+
+
+def test_should_show_unclear_decision_separately(cases_project: Path, capsys):
+    excel_file = export_cases(cases_project, "shop", "QA-1_001")
+    fill_in(excel_file, 2, {"Your Decision": "Approve"})
+    fill_in(excel_file, 3, {"Your Comment": "Is this right?"})
+    show_decisions(excel_file)
+    output = capsys.readouterr().out
+    assert "Approve: 1\n  TC-QA1-01-01" in output
+    assert "Not clear, ask the owner: 1\n  TC-QA1-02-01  Is this right?" in output
 
 
 def test_should_fail_when_row_has_wrong_number_of_cells(tmp_path: Path):

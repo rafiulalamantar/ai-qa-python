@@ -39,9 +39,10 @@ Check the diff yourself before you commit.
 ## C. The business analyst has answered
 
 ```text
-The BA answered. Excel file: <path>. (Or: the BA sent an updated SRS: <path>)
+The BA answered. The Excel file is in docs/srs/questions/. (Or: the BA sent an updated SRS: <path>)
 You may edit docs/srs/SRS_<jira>_<number>.md in this task, but only for these answers. If it is locked, stop and tell me.
-1. Copy the answers with: python scripts/excel_tables.py import-answers docs/srs/questions/QUESTIONS_<jira>_<number>.md <path>
+1. Copy the answers with: python scripts/excel_tables.py import-answers docs/srs/questions/QUESTIONS_<jira>_<number>.md
+   If it has no answers, stop and tell me. "As per SRS" is no answer if the SRS says two things or nothing
 2. Check every answer: does it close the gap, and does it conflict with another requirement? Show me the ones that don't
 3. Show me the planned changes to the SRS as a table: SRS ID | old text | new text | question. Wait for my "ok"
 4. Apply them. Source: "BA: Q-<number>". Raise the version and add a row to the change history

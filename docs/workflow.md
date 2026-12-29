@@ -20,9 +20,9 @@ TC_QA-1023_001_transfer.md
 | Type | What it is | File name | Folder |
 |---|---|---|---|
 | `SRS` | Requirements | `SRS_QA-1023_001.md` | `docs/srs/` |
-| `QUESTIONS` | Questions for the business analyst | `QUESTIONS_QA-1023_001.md`, and `.xlsx` for sending | `docs/srs/questions/`, `reports/excel/` |
+| `QUESTIONS` | Questions for the business analyst | `QUESTIONS_QA-1023_001.md`, and `.xlsx` for sending (not in Git) | `docs/srs/questions/` |
 | `PLAN` | Test plan | `PLAN_QA-1023_001.md` | `docs/<app>/test-plans/` |
-| `TC` | Manual test cases, one file per area | `TC_QA-1023_001_transfer.md` | `docs/<app>/test-cases/` |
+| `TC` | Manual test cases, one file per area. `TC_QA-1023_001_ALL.xlsx` has all of them for your review (not in Git) | `TC_QA-1023_001_transfer.md` | `docs/<app>/test-cases/` |
 | `BUG` | Bug report; the last number counts the bugs | `BUG_QA-1023_001_01.md` | `docs/<app>/bugs/` |
 
 **IDs inside the files** have the Jira number without the hyphen:
@@ -85,3 +85,34 @@ tests/
 |---|---|
 | Name of the SRS file, its Jira number and its IDs (before the lock) | Names of test plans and bug reports |
 | Name of the test case file, and that it belongs to a locked SRS (before the approval) | That the documents of the app were updated |
+
+## 5. Special cases
+
+### Only a part of the SRS is clear
+The lock covers a whole file, so one open question stops all test cases. If the answers take long, you can split the SRS **before** the lock:
+
+1. The clear requirements stay in `SRS_QA-1023_001.md`. You approve and lock it.
+2. The unclear ones move to `SRS_QA-1023_002.md`, with their questions in `QUESTIONS_QA-1023_002.md`.
+3. All IDs and question numbers stay the same. Every ID is in only one of the two files.
+
+If the text and a mock-up differ, you can also decide a rule yourself, such as "the written text wins". It is saved as your decision, not as an answer of the
+business analyst, who should confirm it before the real test.
+
+### The app is not developed yet
+Do steps 1, 2, 3, a short test plan (7) and the manual test cases (8). Skip steps 4 to 6 and stop after gate 2. When the app is ready, continue with step 4.
+
+### The SRS is confidential
+This repository is public. Everything that is made from the SRS contains its content too: questions, plans, test cases, logs.
+
+1. Before step 1: `git switch -c local/<jira>`. Don't commit and don't push on this branch.
+2. The text that the AI reads is sent to the provider of the AI tool. Ask if your company allows it.
+
+### Remove an SRS completely
+Say: `Delete all data of <jira>`. The AI first shows the list and deletes only after your yes.
+
+- `docs/srs/`: the SRS and its questions, `.md` and `.xlsx`
+- `docs/<app>/`, if the app has no other SRS
+- `reports/srs/`, `reports/excel/` and `reports/mcp/`
+- Rows in `docs/ai-review-log.md`, `docs/srs-review-status.md`, `docs/test-case-review-status.md`, `docs/test-run-log.md` and `docs/workflow-trial.md`
+- The local branch. **If something was committed, it stays in Git; if it was pushed, it stays on GitHub.** Then ask for help first.
+- Not in this project: the original file, and the chat history of the AI tool
