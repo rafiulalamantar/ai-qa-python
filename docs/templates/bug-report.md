@@ -47,7 +47,11 @@ The AI writes a draft after a failed test case. **It becomes a Jira ticket only 
 - **Severity** is the damage; use the levels in `docs/<app>/qa-strategy.md`. **Priority** is how soon to fix it. The owner decides both.
 - **The SRS does not say what should happen?** Then it is not a bug report. Log an SRS gap and ask the business analyst.
 - **No secrets:** no password, token or real customer data, also not in a screenshot.
+- **The number** is unique for all apps. Never reuse it.
+- **Report Status** is changed only by `python scripts/bug_review.py mark`, after the owner's decision.
 - Add one line to `docs/<app>/defects.md`, so that all defects of an app are in one list.
+
+Check the reports with `python scripts/bug_review.py`.
 
 ## Example
 

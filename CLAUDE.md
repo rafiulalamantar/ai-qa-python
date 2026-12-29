@@ -24,8 +24,8 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 - Every test case and bug names its SRS ID and its impacted areas.
 - Create a Jira ticket only after I approve the bug draft.
 - These gates apply to new work. The tests that existed on 29 Dec 2026 stay as they are.
-- Being built in parts. Ready: SRS impact, question sheet, SRS lock, writing, reviewing and running test cases. Not ready: the skills to
-  report bugs and to automate test cases. Until then, follow the rules by hand.
+- Being built in parts. Ready: SRS impact, question sheet, SRS lock, writing, reviewing and running test cases, bug reports.
+  Not ready: the skill to automate test cases. Until then, follow the rules by hand.
 
 ## Credentials
 - Only from `.env` (`BASE_URL`, `TT_EMAIL`, `TT_PASSWORD`); template in `.env.example`.
@@ -72,6 +72,7 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 - `/review-srs` — review new and changed SRS requirements, impact on all other SRS files, questions for the business analyst
 - `/write-test-cases` — manual test cases with impacted areas, from a locked SRS, e.g. `/write-test-cases shopsphere checkout`
 - `/run-test-cases` — runs approved test cases in the browser through Playwright MCP, e.g. `/run-test-cases shopsphere checkout`
+- `/report-bug` — bug draft in the Jira layout for a failure that I confirmed, e.g. `/report-bug TC-05-01`
 - `test-case-reviewer` subagent — read-only review of manual test cases before I see them
 - `/review-qa-strategy` — senior QA lead review of a QA strategy (findings table only); add the app name, e.g. `/review-qa-strategy shopsphere`
 - `qa-strategy-reviewer` subagent — read-only document reviewer, same table format
@@ -99,6 +100,7 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 - `python scripts/srs_review.py` — which SRS requirements are new, changed, impacted or already reviewed; fails if a locked SRS was changed
 - `python scripts/case_review.py` — checks the manual test cases and shows P1 requirements without one
 - `python scripts/case_run.py list <app> <area>` — which test cases may be run, and why others may not
+- `python scripts/bug_review.py` — checks the bug reports. Run `mark` only for IDs I name, `jira` only for a ticket that exists
 - `python scripts/excel_tables.py export <file.md>` — a question sheet or test case table as Excel, in `reports/excel/`
 - `python -m pytest scripts` — checks of our own scripts
 - Playwright MCP: settings in `.mcp.json`, needs Node.js 20 or later and Chrome. Screenshots go to `reports/mcp/`
