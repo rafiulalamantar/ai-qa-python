@@ -1,7 +1,12 @@
 # Prompt 01: add the SRS
 
-**File name:** `docs/srs/<app>.md` for the first SRS of an app. A later SRS for the same app gets its own file:
-`docs/srs/<app>-<topic>.md`, for example `docs/srs/bank-loans.md`, and its own code in the IDs, for example `FR-LOAN-01`.
+**Jira number:** every SRS has its own, and it is written in the SRS that you received. It makes the file and all IDs unique:
+
+| Jira number | File | IDs |
+|---|---|---|
+| `QA-1023`, app "bank" | `docs/srs/bank-qa-1023.md` | `FR-QA1023-PAY-01`, `API-QA1023-01`, `NFR-QA1023-SEC-01` |
+
+A later SRS for the same app has another Jira number, so it gets its own file and its own IDs.
 Never add it to an older SRS: a locked SRS does not change.
 
 Usually you **get** an SRS from the customer, a product owner or an analyst. Then use A. Use B only if there is no SRS.
@@ -12,11 +17,13 @@ Replace every `<...>` part, then paste the text into your AI chat (Claude Code o
 This brings your SRS into the format of the framework. It does not change what the SRS asks for.
 
 ```text
-Read the SRS at <path or pasted text> and save it as docs/srs/<app>.md.
+Read the SRS at <path or pasted text> and save it as docs/srs/<app>-<jira>.md.
 Use the layout in docs/templates/srs.md.
 Leave Related empty; it is filled in after the review.
-IDs: FR-<CODE>-<AREA>-01, API-<CODE>-01, NFR-<CODE>-<AREA>-01.
+Write the line "Jira: <Jira number>" under the title. IDs: FR-<JIRA>-<AREA>-01, API-<JIRA>-01, NFR-<JIRA>-<AREA>-01,
+where <JIRA> is the Jira number without the hyphen, e.g. QA1023.
 
+- Find the Jira number in the original. If there is none, or more than one that could be it, ask me. Never invent one.
 - One table row per requirement, starting with its ID. Split a requirement that contains several rules.
 - Keep the meaning and every number of the original. Do not add, remove or correct a requirement.
 - Source: "Given" plus the ID or section in the original, e.g. "Given: 3.2.1".
@@ -34,11 +41,13 @@ The AI writes a first version from the app. **Be careful:** an SRS written from 
 tests based on it only show that the app has not changed.
 
 ```text
-Write docs/srs/<app>.md for the app at <address>. API description: <address, or "none">.
+Write docs/srs/<app>-<jira>.md for the app at <address>. API description: <address, or "none">.
 Use the layout in docs/templates/srs.md.
 Leave Related empty; it is filled in after the review.
-IDs: FR-<CODE>-<AREA>-01, API-<CODE>-01, NFR-<CODE>-<AREA>-01.
+Write the line "Jira: <Jira number>" under the title. IDs: FR-<JIRA>-<AREA>-01, API-<JIRA>-01, NFR-<JIRA>-<AREA>-01,
+where <JIRA> is the Jira number without the hyphen, e.g. QA1023.
 
+- Jira number of this SRS: <Jira number>. If I did not fill it in, ask me first.
 - One table row per requirement, starting with its ID.
 - Every requirement has a priority (P1 to P3) and a result that can be tested through the UI or the API.
 - Source: "Documented" (written in the API description or on a page) or "Observed" (only seen in the app).
@@ -63,8 +72,8 @@ requirement as CHANGED.
 
 ## The Related column
 
-It names the older requirements that this one affects, for example `replaces FR-BANK-PAY-10; extends FR-BANK-PAY-11`. `/review-srs`
+It names the older requirements that this one affects, for example `replaces FR-QA1023-PAY-10; extends FR-QA1023-PAY-11`. `/review-srs`
 suggests the links and the owner confirms them. The script then shows those requirements, and their tests, as impacted.
 The older SRS is not edited, also when one of its requirements is replaced.
 
-**Next step:** `/review-srs docs/srs/<app>.md`
+**Next step:** `/review-srs docs/srs/<app>-<jira>.md`

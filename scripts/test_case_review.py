@@ -13,7 +13,7 @@ HEADER = "# Test cases: Shop, checkout\n\nSRS: docs/srs/shop.md, version v1.0\n\
 
 GOOD_CASE = {
     "ID": "TC-01-01",
-    "SRS ID": "FR-A-01",
+    "SRS ID": "FR-QA1-01",
     "Priority": "P1",
     "Feature": "Checkout",
     "Name": "Place an order",
@@ -23,7 +23,7 @@ GOOD_CASE = {
     "Expected Result": '2. The toast "Works correctly" is shown',
     "Status": "Not Run",
     "Actual Result": "",
-    "Impacted Areas": "List (FR-A-02)",
+    "Impacted Areas": "List (FR-QA1-02)",
     "Review": "Draft",
     "Automation": "No",
 }
@@ -63,15 +63,15 @@ def test_should_pass_and_name_uncovered_p1_when_case_is_good(project: Path, caps
     assert case_review.main([], project) == 0
     output = capsys.readouterr().out
     assert "1 test cases (1 Draft)" in output
-    assert "FR-A-03" in output
-    assert "FR-A-02" not in output, "P2 is not listed"
+    assert "FR-QA1-03" in output
+    assert "FR-QA1-02" not in output, "P2 is not listed"
 
 
 @pytest.mark.parametrize(
     "column, value, message",
     [
         ("ID", "TC-1", "should look like"),
-        ("SRS ID", "FR-A-99", "FR-A-99 is not in the SRS"),
+        ("SRS ID", "FR-QA1-99", "FR-QA1-99 is not in the SRS"),
         ("SRS ID", "none", "no SRS ID"),
         ("Priority", "P2", "the SRS says P1"),
         ("Precondition", "", '"Precondition" is empty'),
@@ -79,7 +79,7 @@ def test_should_pass_and_name_uncovered_p1_when_case_is_good(project: Path, caps
         ("Expected Result", "The order is there", "should start with the number"),
         ("Expected Result", "5. The order is there", "names step 5"),
         ("Expected Result", "2. The appropriate status is shown", "not exact"),
-        ("Impacted Areas", "Cart (FR-A-77)", "impacted area FR-A-77"),
+        ("Impacted Areas", "Cart (FR-QA1-77)", "impacted area FR-QA1-77"),
         ("Status", "Passed", "the status should be"),
         ("Status", "Pass", "not approved"),
         ("Review", "Approved", "not recorded"),

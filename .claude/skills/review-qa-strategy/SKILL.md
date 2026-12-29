@@ -13,7 +13,7 @@ App named by the user: `$ARGUMENTS`. If this is empty and `docs/` has more than 
 
 ## Inputs (read all three first)
 1. `docs/<app>/qa-strategy.md` — the document under review
-2. `docs/srs/<app>.md` — source of truth (IDs `FR-*`, `API-*`, `NFR-*`)
+2. `docs/srs/<app>-*.md` — source of truth (IDs `FR-*`, `API-*`, `NFR-*`)
 3. `docs/<app>/system-design.md` — system context
 
 If any file is missing, say which one and stop.

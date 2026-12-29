@@ -63,3 +63,13 @@ yes, commit part 4 and start part 5. after that Now . make this repo fresh delet
 so start form fresh. so that the worklow work as expected or not you can define.
 ```
 Result: part 5 (`/report-bug`), both example apps removed, and [docs/workflow-trial.md](docs/workflow-trial.md) to check the workflow with a new SRS.
+
+## 29. The Jira number of an SRS (29 Dec 2026)
+
+```
+every SRS have one unique number is it any help for you? as well as readme file updated??
+```
+```
+yes in SRS you find JIRA number so that its uniques for all SRS
+```
+Result: the Jira number is in the file name, in the SRS and in every requirement ID. `scripts/srs_review.py` checks it.

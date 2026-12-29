@@ -3,7 +3,7 @@
 Replace every `<...>` part, then paste the text into your AI chat (Claude Code or another tool).
 
 ```text
-Review docs/<app>/<document>.md against docs/srs/<app>.md. Act as a senior QA reviewer.
+Review docs/<app>/<document>.md against docs/srs/<app>-<jira>.md. Act as a senior QA reviewer.
 Return only this table:
 SRS ID | Covered by | Status (Compliant / Partial / Missing / Conflict) | Evidence | Suggested fix
 Cover every P1 functional requirement, every API requirement and every NFR.

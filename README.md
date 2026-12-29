@@ -48,16 +48,18 @@ flowchart TD
 
 **How to read this diagram:** follow the numbers. At a yellow diamond the AI stops and waits for you. A dotted arrow goes back to an earlier step.
 
-- **A locked SRS never changes.** A change comes as a new SRS with new IDs.
+- **Every SRS has its own Jira number.** It is in the file name and in every ID: `QA-1023` gives `FR-QA1023-PAY-01`. So you always see which SRS
+  a test case or bug comes from, and the same SRS can't be added twice.
+- **A locked SRS never changes.** A change comes as a new SRS with its own Jira number.
 - When the app and the SRS disagree, we don't silently pick one. We log a **possible defect or SRS gap**, and the owner decides.
 
 ### The steps
 
 | Step | Use | Result is saved in |
 |---|---|---|
-| 1. SRS | [Prompt 01](prompts/01-write-srs.md) | `docs/srs/<app>.md` |
+| 1. SRS | [Prompt 01](prompts/01-write-srs.md) | `docs/srs/<app>-<jira>.md` |
 | 2. Review and impact | `/review-srs` | `docs/ai-review-log.md`, `docs/srs-review-status.md` |
-| 3. Questions | `/review-srs`, then [prompt 04 C](prompts/04-apply-decisions.md) | `docs/srs/questions/<app>.md`, Excel in `reports/excel/` |
+| 3. Questions | `/review-srs`, then [prompt 04 C](prompts/04-apply-decisions.md) | `docs/srs/questions/<app>-<jira>.md`, Excel in `reports/excel/` |
 | **Gate 1** | You say "lock" | `docs/srs-review-status.md` |
 | 4. Design and plan | [Prompt 02](prompts/02-system-design.md), `/architecture-designer`, `/risk-based-testing`, `/test-strategy`, `/review-qa-strategy`, `/test-planning` | `docs/<app>/`, `docs/adr/` |
 | 5. Manual test cases | `/write-test-cases`, checked by the `test-case-reviewer` agent | `docs/<app>/test-cases/<area>.md` |
@@ -134,14 +136,14 @@ cp .env.example .env
 
 ## Test an app, step by step
 
-Replace `<app>` with a short name, such as `bank`, and `<CODE>` with a code for its IDs, such as `BANK`.
+Replace `<app>` with a short name, such as `bank`, and `<jira>` with the Jira number of the SRS in small letters, such as `qa-1023`.
 **Read the result after every step, and only then continue.** For an SRS of your company, first check who can see this repository.
 
 1. **Branch:** `git switch -c feature/<app>-qa`
 2. **SRS:** use prompt A in [prompts/01-write-srs.md](prompts/01-write-srs.md).
-3. **Review:** `/review-srs docs/srs/<app>.md`. Decide on every finding, and ask for the question sheet.
-4. **Business analyst:** send `reports/excel/<app>.xlsx`. When it is back, use prompt C in [prompts/04-apply-decisions.md](prompts/04-apply-decisions.md).
-5. **Gate 1:** `Mark <IDs> as reviewed in round <SRS-R number>, then lock docs/srs/<app>.md`
+3. **Review:** `/review-srs docs/srs/<app>-<jira>.md`. Decide on every finding, and ask for the question sheet.
+4. **Business analyst:** send `reports/excel/<app>-<jira>.xlsx`. When it is back, use prompt C in [prompts/04-apply-decisions.md](prompts/04-apply-decisions.md).
+5. **Gate 1:** `Mark <IDs> as reviewed in round <SRS-R number>, then lock docs/srs/<app>-<jira>.md`
 6. **Design and plan:** one document at a time, in the order of the table above. Decide here which accounts the tests may use.
 7. **Test cases:** `/write-test-cases <app> <area>`. Start with the area that has the highest risk.
 8. **Gate 2:** `Approve <IDs>. Reject <IDs>: <reason>. Change <ID>: <what>`
@@ -175,7 +177,7 @@ The [project rules file](CLAUDE.md) is different from both: it is read at the st
 
 ```mermaid
 flowchart TD
-    ask["1. /review-srs docs/srs/&lt;app&gt;.md"]
+    ask["1. /review-srs docs/srs/&lt;app&gt;-&lt;jira&gt;.md"]
     script["2. The skill runs scripts/srs_review.py<br/>and finds what is new or changed"]
     find["3. Result in the chat: a findings table<br/>no file changed"]
     owner["4. You decide:<br/>accept or reject, then approve by ID"]
@@ -285,7 +287,7 @@ Or look at the files in the terminal: `ls .claude/skills` and `ls .claude/agents
 Type `/`, the name and, if needed, some details:
 
 ```text
-/review-srs docs/srs/bank.md
+/review-srs docs/srs/bank-qa-1023.md
 /review-qa-strategy bank
 /write-test-cases bank transfer
 /run-test-cases bank transfer
@@ -518,6 +520,7 @@ For Gemini CLI, copy the rules to `GEMINI.md` instead of `AGENTS.md`. When you c
 | Term | Meaning here |
 |---|---|
 | **SRS** | Software Requirements Specification: the numbered list of what the app must do. The **source of truth** |
+| **Jira number** | The unique number of an SRS, such as `QA-1023` |
 | **Requirement ID** | `FR-*` = functional, `API-*` = REST API, `NFR-*` = non-functional (speed, security, accessibility) |
 | **P1 / P2 / P3** | Priority: P1 must work for release, P2 is important, P3 is nice to have |
 | **Gate** | A point where the AI stops and waits for your decision |

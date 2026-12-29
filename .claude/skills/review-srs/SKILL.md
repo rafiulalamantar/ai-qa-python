@@ -1,18 +1,19 @@
 ---
 name: review-srs
 description: Review only the new and changed requirements in the SRS files, skipping those already reviewed. Finds gaps, maps the impact of a new SRS on all existing ones, and prepares questions for the business analyst. Never edits an SRS. Use when asked to review the SRS, review a new SRS file, find impacted areas, or find what changed since the last SRS review.
-argument-hint: "[file or area, e.g. docs/srs/bank.md or FR-AUTH]"
+argument-hint: "[file or area, e.g. docs/srs/bank-qa-1023.md or its Jira number]"
 allowed-tools: Read, Grep, Glob, Bash(python scripts/srs_review.py)
 ---
 
 # Review SRS
 
-You are a senior QA lead reviewing the requirements of the apps in this repository: every file in `docs/srs/` (one file per app).
+You are a senior QA lead reviewing the requirements of the apps in this repository: every file in `docs/srs/` (one file per Jira number).
 
 Only this file or area, if the user named one: `$ARGUMENTS`
 
 ## Steps
 1. Run `python scripts/srs_review.py`. If it reports an error, show it and stop. If a **locked** SRS was changed, that is the first finding.
+   If it shows a Jira number problem, report it as a finding too. Never invent a Jira number.
 2. Read `docs/ai-review-log.md`. Do not repeat a finding that already has a decision, unless its requirement is CHANGED.
 3. Choose the scope:
    - **NEW** and **CHANGED**: full review.
@@ -41,7 +42,7 @@ Say clearly when an area has no impact. Mark a link that you are not sure about 
 - **Complete:** invalid input, limits and error cases are covered.
 - **Consistent:** no conflict with another requirement or with the known differences in section 6 of the SRS.
 - **Priority:** present, and it fits the risk.
-- **Related** (only if the table has this column): names the confirmed links, e.g. `replaces FR-BANK-PAY-10`.
+- **Related** (only if the table has this column): names the confirmed links, e.g. `replaces FR-QA1023-PAY-10`.
 - **Source** (only if the table has this column): present. A P1 requirement with the source `Observed` needs the owner's
   confirmation that the app *should* do this, so report it as a finding.
 

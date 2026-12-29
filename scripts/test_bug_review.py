@@ -21,7 +21,7 @@ BUG = """# BUG-01: [Shop][Order page] No message after the order
 | Test Type | Feature |
 | Labels | SQA |
 | Test Case | TC-01-01 |
-| SRS ID | FR-A-01 |
+| SRS ID | FR-QA1-01 |
 | Impacted Areas | None |
 | Report Status | Draft |
 | Jira | — |
@@ -40,7 +40,7 @@ The toast "Order is created" is shown.
 **Evidence:** reports/mcp/TC-01-01-step1.png
 """
 
-CASE = ["TC-01-01", "FR-A-01", "P1", "Shop", "Buy", "Logged in", "1. Click Buy", "None", '1. "Order is created"']
+CASE = ["TC-01-01", "FR-QA1-01", "P1", "Shop", "Buy", "Logged in", "1. Click Buy", "None", '1. "Order is created"']
 CASE += ["Not Run", "", "None", "Draft", "No"]
 
 
@@ -77,7 +77,7 @@ def test_should_accept_good_report(project: Path, capsys):
         ("# BUG-01", "# BUG-02", "the file name says BUG-01"),
         ("| Bug Severity | High |", "| Bug Severity | Bad |", '"Bug Severity" should be one of'),
         ("| Labels | SQA |\n", "", "the fields should be"),
-        ("| SRS ID | FR-A-01 |", "| SRS ID | FR-A-02 |", "FR-A-02 is not an SRS ID of TC-01-01"),
+        ("| SRS ID | FR-QA1-01 |", "| SRS ID | FR-QA1-02 |", "FR-QA1-02 is not an SRS ID of TC-01-01"),
         ("| Test Case | TC-01-01 |", "| Test Case | TC-09-01 |", "there is no test case TC-09-01"),
         ("Nothing is shown.", "", '"Actual Result" is missing or empty'),
         ("Nothing is shown.", "<what happened>", "<what happened> was not filled in"),

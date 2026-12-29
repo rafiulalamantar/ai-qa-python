@@ -8,9 +8,9 @@ Replace every `<...>` part, then paste the text into your AI chat (Claude Code o
 
 ```text
 My decisions: #1 accept, #2 reject: <reason>, #3 accept with change: <change>
-You may edit docs/srs/<app>.md in this task, but only for the accepted changes. If it is locked, stop and tell me.
+You may edit docs/srs/<app>-<jira>.md in this task, but only for the accepted changes. If it is locked, stop and tell me.
 1. Log every finding and decision in docs/ai-review-log.md as round <SRS-R number>
-2. Apply only the accepted changes to docs/srs/<app>.md. Keep all IDs; a new requirement gets a new ID
+2. Apply only the accepted changes to docs/srs/<app>-<jira>.md. Keep all IDs; a new requirement gets a new ID
 3. For a rule that I decided or confirmed, set Source to "Owner", and write the confirmed links in Related, if the table has these columns
 4. Raise the SRS version and add a row to its change history
 5. Show me the diff, then run python scripts/srs_review.py and tell me which tests to recheck
@@ -40,8 +40,8 @@ Check the diff yourself before you commit.
 
 ```text
 The BA answered. Excel file: <path>. (Or: the BA sent an updated SRS: <path>)
-You may edit docs/srs/<app>.md in this task, but only for these answers. If it is locked, stop and tell me.
-1. Copy the answers with: python scripts/excel_tables.py import-answers docs/srs/questions/<app>.md <path>
+You may edit docs/srs/<app>-<jira>.md in this task, but only for these answers. If it is locked, stop and tell me.
+1. Copy the answers with: python scripts/excel_tables.py import-answers docs/srs/questions/<app>-<jira>.md <path>
 2. Check every answer: does it close the gap, and does it conflict with another requirement? Show me the ones that don't
 3. Show me the planned changes to the SRS as a table: SRS ID | old text | new text | question. Wait for my "ok"
 4. Apply them. Source: "BA: Q-<number>". Raise the version and add a row to the change history
@@ -53,5 +53,5 @@ Do not run "srs_review.py mark" or "lock" yet.
 When no question is open, approve and lock:
 
 ```text
-Mark <all IDs> as reviewed in round <SRS-R number>, then lock docs/srs/<app>.md
+Mark <all IDs> as reviewed in round <SRS-R number>, then lock docs/srs/<app>-<jira>.md
 ```

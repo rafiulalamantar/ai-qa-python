@@ -8,7 +8,7 @@ The AI writes the cases, the owner reviews them, and only then are they run.
 ```markdown
 # Test cases: <App>, <area>
 
-SRS: docs/srs/<app>.md, version <locked version>
+SRS: docs/srs/<app>-<jira>.md, version <locked version>
 Test plan: docs/<app>/test-plan.md, cases <first ID> to <last ID>
 
 | ID | SRS ID | Priority | Feature | Name | Precondition | Steps | Test Data | Expected Result | Status | Actual Result | Impacted Areas | Review | Automation |

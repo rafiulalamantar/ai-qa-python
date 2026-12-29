@@ -21,10 +21,10 @@ def make_case(case_id: str, srs_id: str, priority: str, automation: str = "No") 
 def project(locked_project: Path) -> Path:
     """Four cases: a P2 and a P1 that are approved, one that can only be automated, and a draft."""
     rows = [
-        make_case("TC-01-01", "FR-A-02", "P2"),
-        make_case("TC-01-02", "FR-A-01", "P1"),
-        make_case("TC-01-03", "FR-A-01", "P1", "Only: fast double click"),
-        make_case("TC-01-04", "FR-A-03", "P1"),
+        make_case("TC-01-01", "FR-QA1-02", "P2"),
+        make_case("TC-01-02", "FR-QA1-01", "P1"),
+        make_case("TC-01-03", "FR-QA1-01", "P1", "Only: fast double click"),
+        make_case("TC-01-04", "FR-QA1-03", "P1"),
     ]
     text = "# Cases\n\nSRS: docs/srs/shop.md, version v1.0\n\n" + HEADER + "".join(rows)
     case_file(locked_project).write_text(text, encoding="utf-8")

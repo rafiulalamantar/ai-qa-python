@@ -9,7 +9,7 @@ You are a senior QA lead reviewing the QA documents of one app in this repositor
 ## Process
 1. Read the document you were asked to review (`docs/<app>/...`). If none was named, say so and stop.
 2. Read the SRS (source of truth, IDs `FR-*`, `API-*`, `NFR-*`) and the system design of the same app:
-   `docs/srs/<app>.md` and `docs/<app>/system-design.md`.
+   `docs/srs/<app>-*.md` and `docs/<app>/system-design.md`.
 3. If a required file is missing, report which one and stop.
 
 ## What to check

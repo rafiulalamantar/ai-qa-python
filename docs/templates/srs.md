@@ -1,12 +1,14 @@
 # Template: SRS
 
-One file per SRS: `docs/srs/<app>.md`, or `docs/srs/<app>-<topic>.md` for a later SRS of the same app. The first line needs the version,
+One file per SRS: `docs/srs/<app>-<jira>.md`, e.g. `bank-qa-1023.md`. The first line needs the version, the line `Jira:` the Jira number,
 and every requirement is **one table row that starts with its ID**. Otherwise the scripts can't find it.
 
 ## Copy this
 
 ```markdown
 # <App> — Software Requirements Specification (v0.1, <date>)
+
+Jira: <Jira number, e.g. QA-1023>
 
 > Given by: <who>, <file name and version of the original>. Anything that is not confirmed is marked **[verify]**.
 
@@ -19,20 +21,20 @@ User classes and what they may do, constraints, assumptions, test accounts.
 ## 3. Functional requirements
 P1 = must work for release · P2 = important · P3 = nice to have
 
-### 3.1 <Area> (FR-<CODE>-<AREA>)
+### 3.1 <Area> (FR-<JIRA>-<AREA>)
 | ID | Requirement | P | Acceptance criteria | Source | Related |
 |---|---|---|---|---|---|
-| FR-<CODE>-<AREA>-01 | <one rule> | P1 | <condition> → <exact text, value or status> | Given: <section> | |
+| FR-<JIRA>-<AREA>-01 | <one rule> | P1 | <condition> → <exact text, value or status> | Given: <section> | |
 
 ## 4. API requirements
 | ID | Requirement | P | Acceptance criteria | Source | Related |
 |---|---|---|---|---|---|
-| API-<CODE>-01 | <method and path> | P1 | <status and body> | Given: <section> | |
+| API-<JIRA>-01 | <method and path> | P1 | <status and body> | Given: <section> | |
 
 ## 5. Non-functional requirements
 | ID | Requirement | P | Acceptance criteria | Source | Related |
 |---|---|---|---|---|---|
-| NFR-<CODE>-<AREA>-01 | <one rule> | P2 | <a number that can be measured> | Given: <section> | |
+| NFR-<JIRA>-<AREA>-01 | <one rule> | P2 | <a number that can be measured> | Given: <section> | |
 
 ## 6. Open questions and observed differences
 
@@ -47,5 +49,8 @@ P1 = must work for release · P2 = important · P3 = nice to have
 | Version | Date | Author | Change |
 |---|---|---|---|
 ```
+
+`<JIRA>` in an ID is the Jira number without the hyphen: `QA-1023` becomes `FR-QA1023-PAY-01`. The lock is refused if the number is missing
+or wrong. Two SRS files can't have the same number.
 
 The columns Source and Related are explained in [prompt 01](../../prompts/01-write-srs.md).

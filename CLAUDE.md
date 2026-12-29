@@ -9,11 +9,11 @@ Flow: SRS -> BA questions -> **SRS lock** -> system design -> architecture + ADR
 -> **my review** -> MCP run -> results + bug reports -> **my automation decision** -> UI + API tests -> GitHub.
 
 ## Source of truth
-- `docs/srs/<app>.md`, the first SRS of an app (IDs `FR-*`, `API-*`, `NFR-*`). A later SRS for the same app gets its own file:
-  `docs/srs/<app>-<topic>.md`, e.g. `bank-loans.md`. Never edit them unless I explicitly ask in that prompt.
-- Every app has its own code in its IDs, e.g. `FR-BANK-PAY-01`.
+- `docs/srs/<app>-<jira>.md`, e.g. `bank-qa-1023.md`: one file per SRS. Never edit them unless I explicitly ask in that prompt.
+- Every SRS contains its own Jira number. It is in the line `Jira: QA-1023` and in every ID: `FR-QA1023-PAY-01`, `API-QA1023-01`,
+  `NFR-QA1023-SEC-01`. Read it from the SRS that I give you. If it is not there, ask; never invent one.
 - Report any app vs SRS difference as "possible defect or SRS gap" — do not silently pick a side.
-- **A locked SRS never changes**, also not when asked: say that it is locked. A change comes as a new SRS with new IDs that names the
+- **A locked SRS never changes**, also not when asked: say that it is locked. A change comes as a new SRS with its own Jira number and new IDs, and names the
   requirements it replaces.
 
 ## The three gates (`docs/adr/0004-manual-test-cases-before-automation.md`)
@@ -60,7 +60,7 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 - `docs/test-case-review-status.md` records my decisions about test cases. Run `python scripts/case_review.py mark` only for IDs I name.
 - `docs/test-run-log.md` is the history of all manual runs, written by `python scripts/case_run.py result`. Never write results by hand.
 - Questions for the business analyst: `docs/srs/questions/<name of the SRS file>.md`, format in `docs/templates/srs-questions.md`.
-- Never reuse an ID: give each new app or area its own code. ADR-0002 and ADR-0003 belonged to the removed apps, so the next one is ADR-0005.
+- Never reuse an ID. ADR-0002 and ADR-0003 belonged to the removed apps, so the next one is ADR-0005.
 - `prompts/` has the prompts for steps without a skill. `prompt.md` is the log of prompts that were really used.
 
 ## Skills and agents
