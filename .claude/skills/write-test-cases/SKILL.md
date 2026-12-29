@@ -18,7 +18,8 @@ Run `python scripts/srs_review.py`. **Stop if the SRS of the app is not in the g
 ## 2. Read
 - `docs/templates/test-case.md`: columns and rules
 - The locked SRS: every requirement of the area, its Related column and section 6
-- `docs/<app>/test-plan.md` (which checks are planned), `qa-strategy.md` (risks), `system-design.md`, `defects.md`
+- `docs/settings.md`: columns, priorities and words that are not allowed
+- `docs/<app>/test-plans/PLAN_<key>.md`, with the key of the SRS (which checks are planned), `qa-strategy.md` (risks), `system-design.md`, `defects.md`
 - The other files in `docs/<app>/test-cases/`, so that no case is written twice
 
 ## 3. Find the impacted areas
@@ -28,7 +29,7 @@ cart count, the order history and the CSV file. Use the Related column and requi
 - write a separate regression case for it, if it needs more than one or two steps.
 
 ## 4. Write
-Save to `docs/<app>/test-cases/<area>.md`. New cases are `Draft`, `Not Run` and `No`.
+Save to `docs/<app>/test-cases/TC_<key of the SRS>_<area>.md`, e.g. `TC_QA-1023_001_transfer.md`. The area has no `_` in its name. New cases are `Draft`, `Not Run` and `No`.
 
 - **Split each acceptance criterion** into its single rules. Every rule needs a case.
 - **For each rule:** the valid case, each kind of invalid value, and the values at, just below and just above a limit. For lists of similar
@@ -36,7 +37,7 @@ Save to `docs/<app>/test-cases/<area>.md`. New cases are `Draft`, `Not Run` and 
 - **Highest risk first,** using the risk table of the strategy.
 - **Expected results come only from the SRS.** If the SRS does not say it, don't invent it and don't look it up in the app. List it as an SRS gap.
 - Names of buttons and messages come from the SRS or the system design. Mark a name that is not there with `[verify]`.
-- **ID:** the test plan ID plus a number, `TC-57-01`. If the plan has no check for a rule, say so and use the next free plan ID.
+- **ID:** the test plan ID plus a number, `TC-QA1023-57-01`. If the plan has no check for a rule, say so and use the next free plan ID.
 - For a check that can't be done by hand (fast double clicks, lost replies, rate limits), write `Only: <reason>` in Automation.
 - No real password, token or customer data. Write "own test account".
 

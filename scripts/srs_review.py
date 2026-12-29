@@ -3,17 +3,16 @@
     python scripts/srs_review.py
         Compare the SRS with docs/srs-review-status.md. Changes no files.
 
-    python scripts/srs_review.py mark FR-AUTH-01 API-02 --round SRS-R1
+    python scripts/srs_review.py mark FR-QA1023-PAY-01 API-QA1023-02 --round SRS-R1
         Record that the project owner approved the review of these requirements.
         Add --open if a question about them is still open.
 
-    python scripts/srs_review.py lock docs/srs/bank.md
+    python scripts/srs_review.py lock docs/srs/SRS_QA-1023_001.md
         Lock an SRS after the owner said "lock". From then on, every change to the file is reported as an error.
         Refused while a requirement is not approved, contains [verify], or a question to the business analyst is open.
-        Refused also if the Jira number of the SRS is missing, or is not in every ID.
+        Refused also if the file name, the Jira number and the IDs do not fit together.
 
-SRS files: every file in docs/srs/, one per Jira number (and docs/srs.md, if a project has only one).
-An ID may exist only once across all of them, and so may a Jira number.
+SRS files: every file in docs/srs/, named SRS_<Jira number>_<001, 002, ...>.md. An ID may exist only once across all of them.
 """
 
 import argparse
@@ -34,11 +33,12 @@ ID_PATTERN = r"(?:FR|API|NFR)(?:-[A-Z0-9]+)*-\d+"
 # A requirement is a table row that starts with its ID: | FR-AUTH-01 | text | P1 | criteria |
 REQUIREMENT_ROW = re.compile(rf"^\|\s*({ID_PATTERN})\s*\|(.*)\|\s*$")
 
-# A locked file is a row in docs/srs-review-status.md: | docs/srs/bank.md | v1.0 | 2026-12-29 | hash |
+# A locked file is a row in docs/srs-review-status.md: | docs/srs/SRS_QA-1023_001.md | v1.0 | 2026-12-29 | hash |
 LOCK_ROW = re.compile(r"^\|\s*(docs/\S+\.md)\s*\|\s*(\S+)\s*\|\s*(\S+)\s*\|\s*(\S+)\s*\|\s*$")
 
-# Every SRS has its own Jira number, in a line of its own: Jira: BANK-1023
-JIRA_LINE = re.compile(r"^Jira: ([A-Z][A-Z0-9_]+-\d+)\s*$", re.MULTILINE)
+# The name of an SRS file, and the line in the file with the same Jira number: Jira: QA-1023
+SRS_NAME = re.compile(r"SRS_([A-Z][A-Z0-9]*-\d+)_\d{3}\.md")
+JIRA_LINE = re.compile(r"^Jira: ([A-Z][A-Z0-9]*-\d+)\s*$", re.MULTILINE)
 
 REVIEWED = "Reviewed"
 OPEN_QUESTION = "Open question"
@@ -48,7 +48,7 @@ STATUS_HEADER = """# SRS Review Status
 > One row per requirement whose review the project owner approved. An ID that is not listed here is **not reviewed**.
 > Written by `python scripts/srs_review.py mark`. Do not edit fingerprints by hand.
 > To retire a requirement that was removed from the SRS, delete its row.
-> "Reviewed" does not mean "tested": test status is in the test plan of each app, `docs/<app>/test-plan.md`.
+> "Reviewed" does not mean "tested": the results are in the test cases, `docs/<app>/test-cases/`.
 
 | SRS ID | SRS version | Fingerprint | Review round | Result |
 |---|---|---|---|---|
@@ -68,12 +68,8 @@ FINISHED_QUESTION = ["Closed", "Removed"]
 
 
 def find_srs_files(root: Path) -> list[Path]:
-    """Return docs/srs.md, if it exists, and every SRS file in docs/srs/."""
-    main_file = root / "docs" / "srs.md"
-    extra_files = sorted((root / "docs" / "srs").glob("*.md"))
-    if not main_file.exists():
-        return extra_files  # the usual case: one file per app in docs/srs/
-    return [main_file] + extra_files
+    """Return every SRS file in docs/srs/."""
+    return sorted((root / "docs" / "srs").glob("*.md"))
 
 
 def make_fingerprint(text: str) -> str:
@@ -120,27 +116,24 @@ def read_jira_number(file: Path) -> str:
     return line.group(1) if line else ""
 
 
-def check_jira_numbers_are_unique(files: list[Path]) -> None:
-    """Stop if two SRS files have the same Jira number, because then one SRS was added twice."""
-    files_by_number = {}
-    for file in files:
-        number = read_jira_number(file)
-        if number in files_by_number:
-            raise ValueError(f"{number} is the Jira number of two SRS files: {files_by_number[number]} and {file.name}.")
-        if number:
-            files_by_number[number] = file.name
+def find_name_problems(file: Path, srs_ids: list[str]) -> list[str]:
+    """Return what does not fit together: file name, Jira line and IDs.
 
+    Example: SRS_QA-1023_001.md has the line "Jira: QA-1023" and IDs such as FR-QA1023-PAY-01.
+    """
+    name = SRS_NAME.fullmatch(file.name)
+    if name is None:
+        return [f"{file.name}: the name should look like SRS_QA-1023_001.md"]
+    number = name.group(1)
 
-def find_jira_problems(file: Path, srs_ids: list[str]) -> list[str]:
-    """Return what is wrong with the Jira number of an SRS. BANK-1023 is written as BANK1023 in its IDs: FR-BANK1023-PAY-01."""
-    number = read_jira_number(file)
-    if number == "":
-        return [f'{file.name}: the line "Jira: <number>" is missing']
-    code = number.replace("-", "").replace("_", "")
+    problems = []
+    if read_jira_number(file) != number:
+        problems.append(f'{file.name}: the line "Jira: {number}" is missing')
+    code = number.replace("-", "")
     wrong_ids = [srs_id for srs_id in srs_ids if srs_id.split("-")[1] != code]
     if wrong_ids:
-        return [f"{file.name}: {code} is missing in {', '.join(wrong_ids)}"]
-    return []
+        problems.append(f"{file.name}: {code} is missing in {', '.join(wrong_ids)}")
+    return problems
 
 
 def read_status(status_file: Path) -> dict[str, dict]:
@@ -266,12 +259,12 @@ def print_group(title: str, items: list[str]) -> None:
         print(f"  {item}")
 
 
-def find_all_jira_problems(root: Path, requirements: dict[str, dict]) -> list[str]:
-    """Return the problems with the Jira numbers of all SRS files."""
+def find_all_name_problems(root: Path, requirements: dict[str, dict]) -> list[str]:
+    """Return the problems with the names of all SRS files."""
     problems = []
     for file in find_srs_files(root):
         srs_ids = [srs_id for srs_id in requirements if requirements[srs_id]["file"] == file]
-        problems.extend(find_jira_problems(file, srs_ids))
+        problems.extend(find_name_problems(file, srs_ids))
     return problems
 
 
@@ -286,7 +279,7 @@ def show_report(root: Path, requirements: dict[str, dict], status: dict[str, dic
     print_group("RELATED (unchanged, but linked to an ID above)", related)
     print_group("TESTS to recheck", find_tests(root, groups["CHANGED"] + groups["REMOVED"]))
     print_group("TESTS of RELATED requirements (impacted, recheck too)", find_tests(root, related))
-    print_group("JIRA NUMBER problems (correct them before the lock)", find_all_jira_problems(root, requirements))
+    print_group("NAME problems (correct them before the lock)", find_all_name_problems(root, requirements))
     print_group("LOCKED SRS files", [f"{file} {lock['version']}, {lock['date']}" for file, lock in locks.items()])
     print(f"UNCHANGED (skip, except RELATED): {len(groups['UNCHANGED'])}")
 
@@ -310,7 +303,7 @@ def mark(requirements: dict, status: dict, srs_ids: list[str], review_round: str
 
 def find_open_questions(root: Path, srs_file: Path) -> list[str]:
     """Return the questions to the business analyst about this SRS that are not finished."""
-    question_file = root / "docs" / "srs" / "questions" / srs_file.name
+    question_file = root / "docs" / "srs" / "questions" / srs_file.name.replace("SRS_", "QUESTIONS_", 1)
     if not question_file.exists():
         return []
 
@@ -348,8 +341,8 @@ def lock_srs(root: Path, srs_file: Path, requirements: dict, status: dict, locks
         reasons.append(f"  Still contain [verify]: {', '.join(not_verified)}")
     if open_questions:
         reasons.append(f"  Open questions: {', '.join(open_questions)}")
-    for problem in find_jira_problems(srs_file, list(own_requirements)):
-        reasons.append(f"  Jira number: {problem}")
+    for problem in find_name_problems(srs_file, list(own_requirements)):
+        reasons.append(f"  Name: {problem}")
     if reasons:
         raise ValueError(f"{name} can't be locked yet.\n" + "\n".join(reasons))
 
@@ -370,7 +363,7 @@ def main(arguments: list[str] | None = None, root: Path = PROJECT_ROOT) -> int:
     mark_parser.add_argument("--round", required=True, help="review round in docs/ai-review-log.md, e.g. SRS-R1")
     mark_parser.add_argument("--open", action="store_true", help="a question about these IDs is still open")
     lock_parser = commands.add_parser("lock", help='lock an SRS after the project owner said "lock"')
-    lock_parser.add_argument("file", help="for example docs/srs/bank.md")
+    lock_parser.add_argument("file", help="for example docs/srs/SRS_QA-1023_001.md")
     options = parser.parse_args(arguments)
 
     status_file = root / "docs" / "srs-review-status.md"
@@ -381,7 +374,6 @@ def main(arguments: list[str] | None = None, root: Path = PROJECT_ROOT) -> int:
             raise ValueError("A locked SRS must not change. Restore it with Git:\n  " + "\n  ".join(broken_locks))
 
         requirements = read_requirements(find_srs_files(root))
-        check_jira_numbers_are_unique(find_srs_files(root))
         status = read_status(status_file)
         if options.command == "mark":
             result = OPEN_QUESTION if options.open else REVIEWED

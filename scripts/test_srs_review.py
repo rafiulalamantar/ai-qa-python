@@ -40,7 +40,7 @@ def test_should_say_that_there_is_no_srs_when_repository_is_new(tmp_path: Path, 
 
 
 def write_srs(root: Path, text: str) -> None:
-    (root / "docs" / "srs.md").write_text(text, encoding="utf-8")
+    (root / "docs" / "srs" / "SRS_QA-1_001.md").write_text(text, encoding="utf-8")
 
 
 def get_groups(root: Path) -> dict[str, list[str]]:
@@ -106,11 +106,6 @@ def test_should_fail_when_no_requirements_are_found(project: Path):
     assert main([], project) == 1
 
 
-def test_should_read_extra_files_when_main_srs_does_not_exist(project: Path):
-    (project / "docs" / "srs.md").rename(project / "docs" / "srs" / "my-app.md")
-    assert get_groups(project)["UNCHANGED"] == ["FR-QA1-01", "FR-QA1-02", "API-QA1-01"]
-
-
 def test_should_write_nothing_when_marked_id_is_unknown(project: Path):
     status_file = project / "docs" / "srs-review-status.md"
     before = status_file.read_text(encoding="utf-8")
@@ -127,13 +122,13 @@ QUESTIONS = """| No. | SRS ID | Question | Status |
 
 
 def lock(root: Path) -> int:
-    return main(["lock", "docs/srs.md"], root)
+    return main(["lock", "docs/srs/SRS_QA-1_001.md"], root)
 
 
 def test_should_lock_when_everything_is_approved(project: Path, capsys):
     assert lock(project) == 0
     assert main([], project) == 0
-    assert "docs/srs.md v1.0" in capsys.readouterr().out
+    assert "docs/srs/SRS_QA-1_001.md v1.0" in capsys.readouterr().out
 
 
 def test_should_report_error_when_locked_srs_changes(project: Path, capsys):
@@ -146,7 +141,7 @@ def test_should_report_error_when_locked_srs_changes(project: Path, capsys):
 def test_should_report_error_when_locked_srs_is_deleted(project: Path, capsys):
     (project / "docs" / "srs" / "other.md").write_text("# B (v1.0)\n| FR-B-01 | B | P1 | B |\n", encoding="utf-8")
     lock(project)
-    (project / "docs" / "srs.md").unlink()
+    (project / "docs" / "srs" / "SRS_QA-1_001.md").unlink()
     assert main([], project) == 1
     assert "missing" in capsys.readouterr().err
 
@@ -154,7 +149,7 @@ def test_should_report_error_when_locked_srs_is_deleted(project: Path, capsys):
 @pytest.mark.parametrize("line_ending", ["\n", "\r\n"])
 def test_should_stay_locked_when_only_line_endings_differ(project: Path, line_ending: str):
     lock(project)
-    (project / "docs" / "srs.md").write_text(SRS, encoding="utf-8", newline=line_ending)
+    (project / "docs" / "srs" / "SRS_QA-1_001.md").write_text(SRS, encoding="utf-8", newline=line_ending)
     assert main([], project) == 0
 
 
@@ -183,7 +178,7 @@ def test_should_not_lock_when_requirement_contains_verify(project: Path, capsys)
 def test_should_lock_only_when_questions_are_finished(project: Path, status: str, expected_result: int):
     folder = project / "docs" / "srs" / "questions"
     folder.mkdir()
-    (folder / "srs.md").write_text(QUESTIONS.replace("STATUS", status), encoding="utf-8")
+    (folder / "QUESTIONS_QA-1_001.md").write_text(QUESTIONS.replace("STATUS", status), encoding="utf-8")
     assert lock(project) == expected_result
 
 
@@ -196,23 +191,31 @@ def test_should_list_tests_of_related_requirement_when_new_srs_names_it(project:
     assert "FR-QA1-01: tests/test_login.py" in capsys.readouterr().out
 
 
-# ---------- Jira number ----------
+# ---------- File name, Jira number and IDs ----------
 
 
-def test_should_not_lock_when_jira_number_is_missing(project: Path, capsys):
-    write_srs(project, SRS.replace("Jira: QA-1\n", ""))
+@pytest.mark.parametrize(
+    "old, new, message",
+    [
+        ("Jira: QA-1\n", "", 'the line "Jira: QA-1" is missing'),
+        ("Jira: QA-1\n", "Jira: QA-2\n", 'the line "Jira: QA-1" is missing'),
+        ("API-QA1-01", "API-QA2-01", "QA1 is missing in API-QA2-01"),
+    ],
+)
+def test_should_not_lock_when_name_and_content_do_not_fit(project: Path, capsys, old: str, new: str, message: str):
+    write_srs(project, SRS.replace(old, new))
     assert lock(project) == 1
-    assert 'the line "Jira: <number>" is missing' in capsys.readouterr().err
+    assert message in capsys.readouterr().err
 
 
-def test_should_not_lock_when_id_has_another_jira_number(project: Path, capsys):
-    write_srs(project, SRS.replace("Jira: QA-1\n", "Jira: QA-2\n"))
-    assert lock(project) == 1
-    assert "QA2 is missing in FR-QA1-01, FR-QA1-02, API-QA1-01" in capsys.readouterr().err
+def test_should_not_lock_when_file_name_has_another_pattern(project: Path, capsys):
+    (project / "docs" / "srs" / "SRS_QA-1_001.md").rename(project / "docs" / "srs" / "bank.md")
+    assert main(["lock", "docs/srs/bank.md"], project) == 1
+    assert "the name should look like SRS_QA-1023_001.md" in capsys.readouterr().err
 
 
-def test_should_fail_when_two_files_have_the_same_jira_number(project: Path, capsys):
-    same_number = "# Copy (v1.0)\n\nJira: QA-1\n\n| FR-QA1-50 | Pay | P1 | Paid |\n"
-    (project / "docs" / "srs" / "copy.md").write_text(same_number, encoding="utf-8")
-    assert main([], project) == 1
-    assert "QA-1 is the Jira number of two SRS files" in capsys.readouterr().err
+def test_should_accept_second_srs_with_the_same_jira_number(project: Path, capsys):
+    second = "# Change (v1.0)\n\nJira: QA-1\n\n| FR-QA1-50 | Pay | P1 | Paid |\n"
+    (project / "docs" / "srs" / "SRS_QA-1_002.md").write_text(second, encoding="utf-8")
+    assert main(["mark", "FR-QA1-50", "--round", "SRS-R2"], project) == 0
+    assert main(["lock", "docs/srs/SRS_QA-1_002.md"], project) == 0

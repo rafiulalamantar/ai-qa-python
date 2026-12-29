@@ -1,6 +1,6 @@
 # Template: questions for the business analyst
 
-One file per SRS, with the same name: `docs/srs/questions/<name of the SRS file>.md`.
+One file per SRS, with the same key: `docs/srs/questions/QUESTIONS_QA-1023_001.md` for `SRS_QA-1023_001.md`.
 The AI writes the questions, the owner checks them, and the business analyst (BA) answers them in Excel.
 
 ## Copy this
@@ -8,7 +8,7 @@ The AI writes the questions, the owner checks them, and the business analyst (BA
 ```markdown
 # Questions: <App or topic>
 
-SRS: docs/srs/<name>.md, version <version>
+SRS: docs/srs/SRS_<jira>_<number>.md, version <version>
 
 | No. | SRS ID | What Is Unclear | Question | Options | Why It Matters | Impacted Areas | Blocks Testing | Answer | Answered By | Answer Date | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -42,4 +42,4 @@ This shows the format only. The shop is made up.
 
 | No. | SRS ID | What Is Unclear | Question | Options | Why It Matters | Impacted Areas | Blocks Testing | Answer | Answered By | Answer Date | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Q-01 | FR-SHOP-CART-02 | The SRS gives no confirmed maximum quantity | How many units of one product may a customer have in the cart? | A) No limit<br>B) A fixed limit: ___<br>C) The available stock | We can't test the limit or its error message | Cart, checkout, order total | Yes: only the quantity limit |  |  |  | Open |
+| Q-01 | FR-QA1023-CART-02 | The SRS gives no confirmed maximum quantity | How many units of one product may a customer have in the cart? | A) No limit<br>B) A fixed limit: ___<br>C) The available stock | We can't test the limit or its error message | Cart, checkout, order total | Yes: only the quantity limit |  |  |  | Open |

@@ -84,3 +84,14 @@ yes, start on feature/multi-llm branch as well as i need to convert SRS text Mar
 https://github.com/microsoft/markitdown this is the rep where we can convert to markdown file
 ```
 Result: `AGENTS.md`, `GEMINI.md` and ADR-0005 for other AI tools; `scripts/srs_to_markdown.py` and ADR-0006 for SRS files.
+
+## 31. Settings in Markdown and file names (29 Dec 2026)
+
+```
+if no need for .py files please show me. its very usefull to do this agents and skills files. bechuse i can changes in md file if needed.
+```
+```
+yes, start on feature/settings-in-markdown branch. so now please go through the workflow update based on the like SRS_JIRA-ID_001
+after that which skills files need to review then where files are saved saving pattern. needed to denote clearly
+```
+Result: `docs/settings.md` (ADR-0007), `docs/workflow.md` and the new file names (ADR-0008). `bug_review.py` was removed; its rules are in `/report-bug`.

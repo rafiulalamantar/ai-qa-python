@@ -1,10 +1,11 @@
 """Choose which manual test cases may be run, and save their results.
 
-    python scripts/case_run.py list shop checkout
+    python scripts/case_run.py list bank transfer
         Show the cases to run: approved, without errors, and not passed yet. Add --all to run passed cases again.
+        "transfer" can also be a Jira number, such as QA-1023.
         Shows also which cases are left out, and why. Changes no files.
 
-    python scripts/case_run.py result TC-57-01 Fail --actual "4. No toast is shown" --by MCP
+    python scripts/case_run.py result TC-QA1023-05-01 Fail --actual "4. No toast is shown" --by MCP
         Save one result in the test case and in docs/test-run-log.md. Refused if the case may not be run.
 """
 
@@ -18,9 +19,9 @@ if __package__ in (None, ""):
 
 from scripts.case_review import check_files
 from scripts.excel_tables import to_markdown_text, write_rows
+from scripts.settings import read_settings
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-RESULTS = ["Pass", "Fail", "Blocked"]
 
 LOG_HEADER = """# Test Run Log
 
@@ -43,13 +44,21 @@ def why_not(case: dict[str, str], errors: list[str]) -> str:
     return ""
 
 
+def belongs_to(file: Path, area: str | None) -> bool:
+    """True if this file is about the area or the Jira number. TC_QA-1023_001_transfer.md is about both."""
+    if area is None:
+        return True
+    return area.lower() in file.stem.lower().split("_")
+
+
 def show_list(root: Path, app: str, area: str | None, include_passed: bool) -> None:
-    """Print the cases to run, P1 first, and the cases that are left out."""
+    """Print the cases to run, the most important first, and the cases that are left out."""
+    priorities = read_settings(root).priorities
     tables, errors = check_files(root)
     to_run = []
     left_out = []
     for file, table in tables.items():
-        if file.parent.parent.name != app or (area and file.stem != area):
+        if file.parent.parent.name != app or not belongs_to(file, area):
             continue
         file_errors = errors[file.relative_to(root).as_posix()]
         for case in table.rows:
@@ -64,7 +73,7 @@ def show_list(root: Path, app: str, area: str | None, include_passed: bool) -> N
     if not to_run and not left_out:
         raise ValueError(f"There are no test cases for {app} {area or ''}".strip() + ".")
     print(f"To run: {len(to_run)}")
-    for case in sorted(to_run, key=lambda case: case["Priority"]):
+    for case in sorted(to_run, key=lambda case: priorities.index(case["Priority"])):
         print(f"  {case['ID']} ({case['Priority']}, {case['Status']}): {case['Name']}")
     print(f"Left out: {len(left_out)}")
     for line in left_out:
@@ -73,6 +82,9 @@ def show_list(root: Path, app: str, area: str | None, include_passed: bool) -> N
 
 def save_result(root: Path, case_id: str, result: str, actual: str, run_by: str) -> None:
     """Write the result into the test case and add a line to the log."""
+    results = [name for name in read_settings(root).results if name != "Not Run"]
+    if result not in results:
+        raise ValueError(f"The result should be one of: {', '.join(results)}")
     actual = to_markdown_text(actual)
     if actual == "":
         raise ValueError("Say what was really seen: --actual can't be empty.")
@@ -106,12 +118,12 @@ def main(arguments: list[str] | None = None, root: Path = PROJECT_ROOT) -> int:
     parser = argparse.ArgumentParser(description="Choose the manual test cases to run and save their results.")
     commands = parser.add_subparsers(dest="command", required=True)
     list_parser = commands.add_parser("list", help="show which cases may be run")
-    list_parser.add_argument("app", help="for example shop")
-    list_parser.add_argument("area", nargs="?", help="for example checkout; without it: all areas")
+    list_parser.add_argument("app", help="for example bank")
+    list_parser.add_argument("area", nargs="?", help="for example transfer or QA-1023; without it: all areas")
     list_parser.add_argument("--all", action="store_true", help="also cases that passed already")
     result_parser = commands.add_parser("result", help="save the result of one case")
     result_parser.add_argument("id", metavar="TEST_CASE_ID")
-    result_parser.add_argument("result", choices=RESULTS)
+    result_parser.add_argument("result", help="one of the test results in docs/settings.md, for example Pass")
     result_parser.add_argument("--actual", required=True, help="what was really seen")
     result_parser.add_argument("--by", default="MCP", help="who ran it, for example MCP or a name")
     options = parser.parse_args(arguments)

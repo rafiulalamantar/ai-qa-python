@@ -6,10 +6,12 @@ from pathlib import Path
 import pytest
 
 from scripts import case_review
+from scripts.conftest import COLUMNS
 from scripts.excel_tables import read_table, write_rows
+from scripts.settings import read_settings
 from scripts.srs_review import ID_PATTERN
 
-HEADER = "# Test cases: Shop, checkout\n\nSRS: docs/srs/shop.md, version v1.0\n\n"
+HEADER = "# Test cases: Shop, checkout\n\nSRS: docs/srs/SRS_QA-1_001.md, version v1.0\n\n"
 
 GOOD_CASE = {
     "ID": "TC-01-01",
@@ -37,13 +39,13 @@ def project(locked_project: Path) -> Path:
 
 
 def case_file(root: Path) -> Path:
-    return root / "docs" / "shop" / "test-cases" / "checkout.md"
+    return root / "docs" / "shop" / "test-cases" / "TC_QA-1_001_checkout.md"
 
 
 def write_cases(root: Path, cases: list[dict], header: str = HEADER) -> None:
-    lines = ["| " + " | ".join(case_review.COLUMNS) + " |", "|" + "---|" * len(case_review.COLUMNS)]
+    lines = ["| " + " | ".join(COLUMNS) + " |", "|" + "---|" * len(COLUMNS)]
     for case in cases:
-        lines.append("| " + " | ".join(case[column] for column in case_review.COLUMNS) + " |")
+        lines.append("| " + " | ".join(case[column] for column in COLUMNS) + " |")
     case_file(root).write_text(header + "\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -102,7 +104,7 @@ def test_should_refuse_approval_when_srs_is_not_locked(project: Path, capsys):
     status_file = project / "docs" / "srs-review-status.md"
     status_file.write_text(status_file.read_text(encoding="utf-8").split("## Locked")[0], encoding="utf-8")
     assert approve(project) == 1
-    assert "docs/srs/shop.md is not locked" in capsys.readouterr().err
+    assert "docs/srs/SRS_QA-1_001.md is not locked" in capsys.readouterr().err
     assert read_table(case_file(project)).rows[0]["Review"] == "Draft"
 
 
@@ -148,16 +150,30 @@ def test_should_not_approve_when_case_was_rejected(project: Path, capsys):
     assert "Only a Draft can be approved" in capsys.readouterr().err
 
 
-def test_should_find_no_errors_in_the_template_example(capsys):
-    """The example in the template follows its own rules. Only the lock is missing, so the cases are checked directly."""
-    template = (case_review.PROJECT_ROOT / "docs" / "templates" / "test-case.md").read_text(encoding="utf-8")
+def test_should_refuse_approval_when_file_name_does_not_fit_the_srs(project: Path, capsys):
+    case_file(project).rename(case_file(project).with_name("TC_QA-2_001_checkout.md"))
+    assert approve(project) == 1
+    assert "the file name should start with TC_QA-1_001_" in capsys.readouterr().err
+
+
+def test_should_find_no_errors_in_the_template_example():
+    """The template and docs/settings.md fit together, and the example in the template follows its own rules."""
+    root = case_review.PROJECT_ROOT
+    settings = read_settings(root)
+    template = (root / "docs" / "templates" / "test-case.md").read_text(encoding="utf-8")
     example_lines = template.split("## Example")[1].splitlines()
-    rows = [line for line in example_lines if line.startswith("| TC-")]
+    table_lines = [line for line in example_lines if line.startswith("|")]
+    header = "| " + " | ".join(settings.columns) + " |"
+    assert table_lines[0] == header, "docs/settings.md and docs/templates/test-case.md have different columns"
+    assert template.count(header) == 2, "the columns are in two places of the template"
+
+    rows = table_lines[2:]
     requirements = {}
     for srs_id in re.findall(ID_PATTERN, "".join(rows)):
-        requirements[srs_id] = {"name": "docs/srs/shop.md", "text": "Rule | P1 | Result"}
+        text = f"Rule | {settings.priorities[0]} | Result"
+        requirements[srs_id] = {"name": "docs/srs/SRS_QA-1023_001.md", "text": text}
     assert len(rows) == 2
     for row in rows:
         cells = [cell.strip() for cell in row.strip().strip("|").split("|")]
-        case = dict(zip(case_review.COLUMNS, cells, strict=True))
-        assert case_review.check_case(case, "docs/srs/shop.md", requirements, {}) == []
+        case = dict(zip(settings.columns, cells, strict=True))
+        assert case_review.check_case(case, "docs/srs/SRS_QA-1023_001.md", requirements, {}, settings) == []

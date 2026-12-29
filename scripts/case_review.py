@@ -3,12 +3,13 @@
     python scripts/case_review.py
         Check every file in docs/<app>/test-cases/. Changes no files.
 
-    python scripts/case_review.py mark Approved TC-57-01 TC-57-02
+    python scripts/case_review.py mark Approved TC-QA1023-05-01 TC-QA1023-05-02
         Record the owner's decision: Approved, Rejected or Retired. Refused if a case has an error.
         "mark Draft" is for a case that was changed. It also clears the old result.
 
 The text of an approved case is remembered as a fingerprint in docs/test-case-review-status.md. If somebody changes the case later,
 the check reports it. The columns are explained in docs/templates/test-case.md.
+The values of your company, such as columns, priorities and results, are in docs/settings.md.
 """
 
 import argparse
@@ -21,25 +22,18 @@ if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # so that "python scripts/case_review.py" works
 
 from scripts.excel_tables import Table, read_table, write_rows
+from scripts.settings import Settings, read_settings
 from scripts.srs_review import ID_PATTERN, find_broken_locks, find_srs_files, make_fingerprint, read_locks, read_requirements
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-COLUMNS = [
-    "ID", "SRS ID", "Priority", "Feature", "Name", "Precondition", "Steps", "Test Data", "Expected Result",
-    "Status", "Actual Result", "Impacted Areas", "Review", "Automation",
-]  # fmt: skip
 # These columns change after the approval, so they are not part of the fingerprint.
 RESULT_COLUMNS = ["Status", "Actual Result", "Review", "Automation"]
 
 CASE_ID = re.compile(r"TC-[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{2,}")
 SRS_LINE = re.compile(r"^SRS: (docs/srs/\S+\.md), version (v[\d.]+)\s*$", re.MULTILINE)
-STATUSES = ["Not Run", "Pass", "Fail", "Blocked"]
 REVIEWS = ["Draft", "Approved", "Rejected", "Retired"]
 AUTOMATION = re.compile(r"No|(Yes|Only): \S.*")
-
-# Words that do not tell a tester what to compare. Text in quotes is ignored, because the app may really show it.
-VAGUE_WORDS = ["appropriate", "as expected", "correctly", "properly", "works", "etc."]
 
 STATUS_HEADER = """# Test Case Review Status
 
@@ -57,7 +51,7 @@ def find_case_files(root: Path) -> list[Path]:
 
 def case_fingerprint(case: dict[str, str]) -> str:
     """Return a short hash of the text that the owner approves."""
-    texts = [case[column] for column in COLUMNS if column not in RESULT_COLUMNS]
+    texts = [case[column] for column in case if column not in RESULT_COLUMNS]
     return make_fingerprint(" | ".join(texts))
 
 
@@ -95,7 +89,7 @@ def split_lines(cell: str) -> list[str]:
     return [line.strip() for line in re.split(r"<br\s*/?>", cell) if line.strip()]
 
 
-def check_steps(case: dict[str, str]) -> list[str]:
+def check_steps(case: dict[str, str], vague_words: list[str]) -> list[str]:
     """Steps are numbered 1, 2, 3, and every expected result belongs to one of them."""
     errors = []
     steps = split_lines(case["Steps"])
@@ -112,38 +106,42 @@ def check_steps(case: dict[str, str]) -> list[str]:
             errors.append(f"the expected result names step {number.group(1)}, which does not exist")
 
     text = re.sub(r'"[^"]*"|`[^`]*`', "", case["Expected Result"]).lower()
-    for word in VAGUE_WORDS:
+    for word in vague_words:
         if word in text:
             errors.append(f'the expected result is not exact: "{word}"')
     return errors
 
 
-def get_priority(requirement: dict) -> str:
-    """Return P1, P2 or P3 of a requirement, or "" if the SRS gives none."""
+def get_priority(requirement: dict, priorities: list[str]) -> str:
+    """Return the priority of a requirement, such as P1, or "" if the SRS gives none."""
     for cell in requirement["text"].split("|"):
-        if cell.strip() in ("P1", "P2", "P3"):
+        if cell.strip() in priorities:
             return cell.strip()
     return ""
 
 
-def check_requirements(case: dict[str, str], srs_file: str, requirements: dict[str, dict]) -> list[str]:
+def check_requirements(
+    case: dict[str, str], srs_file: str, requirements: dict[str, dict], priorities: list[str]
+) -> list[str]:
     """The SRS IDs exist, belong to the SRS of this file, and have the same priority."""
     errors = []
     srs_ids = re.findall(ID_PATTERN, case["SRS ID"])
     if not srs_ids:
         errors.append("no SRS ID")
 
-    priorities = []
+    srs_priorities = []
     for srs_id in srs_ids:
         if srs_id not in requirements:
             errors.append(f"{srs_id} is not in the SRS")
         elif requirements[srs_id]["name"] != srs_file:
             errors.append(f"{srs_id} is not in {srs_file}")
-        elif get_priority(requirements[srs_id]):
-            priorities.append(get_priority(requirements[srs_id]))
-    # With several requirements, the most important one counts. "P1" is smaller than "P2".
-    if priorities and case["Priority"] != min(priorities):
-        errors.append(f"priority {case['Priority']}, but the SRS says {min(priorities)}")
+        elif get_priority(requirements[srs_id], priorities):
+            srs_priorities.append(get_priority(requirements[srs_id], priorities))
+    # With several requirements, the most important one counts. It comes first in the settings.
+    if srs_priorities:
+        highest = min(srs_priorities, key=priorities.index)
+        if case["Priority"] != highest:
+            errors.append(f"priority {case['Priority']}, but the SRS says {highest}")
 
     for srs_id in re.findall(ID_PATTERN, case["Impacted Areas"]):
         if srs_id not in requirements:
@@ -151,24 +149,26 @@ def check_requirements(case: dict[str, str], srs_file: str, requirements: dict[s
     return errors
 
 
-def check_case(case: dict[str, str], srs_file: str, requirements: dict[str, dict], decisions: dict) -> list[str]:
+def check_case(
+    case: dict[str, str], srs_file: str, requirements: dict[str, dict], decisions: dict, settings: Settings
+) -> list[str]:
     """Return everything that is wrong with one test case."""
     errors = []
     if not CASE_ID.fullmatch(case["ID"]):
-        errors.append("the ID should look like TC-57-01")
-    for column in COLUMNS:
+        errors.append("the ID should look like TC-QA1023-05-01")
+    for column in settings.columns:
         if case[column] == "" and column != "Actual Result":
             errors.append(f'"{column}" is empty')
-    if case["Priority"] not in ("P1", "P2", "P3"):
-        errors.append("the priority should be P1, P2 or P3")
-    if case["Status"] not in STATUSES:
-        errors.append(f"the status should be one of: {', '.join(STATUSES)}")
+    if case["Priority"] not in settings.priorities:
+        errors.append(f"the priority should be one of: {', '.join(settings.priorities)}")
+    if case["Status"] not in settings.results:
+        errors.append(f"the status should be one of: {', '.join(settings.results)}")
     if case["Review"] not in REVIEWS:
         errors.append(f"the review should be one of: {', '.join(REVIEWS)}")
     if not AUTOMATION.fullmatch(case["Automation"]):
         errors.append('the automation should be "No", "Yes: <test name>" or "Only: <reason>"')
 
-    if case["Status"] in ("Fail", "Blocked") and case["Actual Result"] == "":
+    if case["Status"] not in ("Not Run", "Pass") and case["Actual Result"] == "":
         errors.append(f"{case['Status']} needs an actual result")
     if case["Status"] != "Not Run" and case["Review"] in ("Draft", "Rejected"):
         errors.append("it has a result, but it is not approved")
@@ -179,7 +179,9 @@ def check_case(case: dict[str, str], srs_file: str, requirements: dict[str, dict
     elif case["Review"] == "Approved" and decision["fingerprint"] != case_fingerprint(case):
         errors.append("changed after the approval, so it has to be reviewed again (mark Draft)")
 
-    return errors + check_steps(case) + check_requirements(case, srs_file, requirements)
+    errors.extend(check_steps(case, settings.vague_words))
+    errors.extend(check_requirements(case, srs_file, requirements, settings.priorities))
+    return errors
 
 
 # ---------- Checks of a file ----------
@@ -189,9 +191,13 @@ def check_srs_line(file: Path, locks: dict[str, dict]) -> tuple[str, list[str]]:
     """Return the SRS that the file names, and what is wrong with it. The SRS has to be locked."""
     line = SRS_LINE.search(file.read_text(encoding="utf-8"))
     if line is None:
-        return "", ['the line "SRS: docs/srs/<name>.md, version v1.0" is missing']
+        return "", ['the line "SRS: docs/srs/SRS_<key>.md, version v1.0" is missing']
 
     srs_file, version = line.groups()
+    # SRS_QA-1023_001.md belongs to TC_QA-1023_001_transfer.md
+    name_start = Path(srs_file).stem.replace("SRS_", "TC_", 1) + "_"
+    if not file.name.startswith(name_start):
+        return srs_file, [f"the file name should start with {name_start}"]
     if srs_file not in locks:
         return srs_file, [f"{srs_file} is not locked"]
     if locks[srs_file]["version"] != version:
@@ -213,6 +219,7 @@ def check_files(root: Path) -> tuple[dict[Path, Table], dict[str, list[str]]]:
     broken_locks = find_broken_locks(root, locks)
     if broken_locks:
         raise ValueError("A locked SRS was changed. Restore it with Git:\n  " + "\n  ".join(broken_locks))
+    settings = read_settings(root)
     requirements = load_requirements(root)
     decisions = read_decisions(root)
 
@@ -221,8 +228,8 @@ def check_files(root: Path) -> tuple[dict[Path, Table], dict[str, list[str]]]:
     for file in find_case_files(root):
         name = file.relative_to(root).as_posix()
         table = read_table(file)
-        if table.columns != COLUMNS:
-            raise ValueError(f"{name}: the columns should be: {', '.join(COLUMNS)}")
+        if table.columns != settings.columns:
+            raise ValueError(f"{name}: docs/settings.md says that the columns are: {', '.join(settings.columns)}")
         tables[file] = table
 
         srs_file, errors[name] = check_srs_line(file, locks)
@@ -230,12 +237,13 @@ def check_files(root: Path) -> tuple[dict[Path, Table], dict[str, list[str]]]:
             if case["ID"] in errors:
                 errors[case["ID"]].append("the ID is used twice")
             else:
-                errors[case["ID"]] = check_case(case, srs_file, requirements, decisions)
+                errors[case["ID"]] = check_case(case, srs_file, requirements, decisions, settings)
     return tables, errors
 
 
 def find_uncovered(root: Path, tables: dict[Path, Table]) -> list[str]:
-    """Return the P1 requirements without a test case, for every SRS that already has test cases."""
+    """Return the most important requirements without a test case, for every SRS that already has test cases."""
+    priorities = read_settings(root).priorities
     covered = set()
     srs_files = set()
     for file, table in tables.items():
@@ -248,7 +256,7 @@ def find_uncovered(root: Path, tables: dict[Path, Table]) -> list[str]:
 
     uncovered = []
     for srs_id, requirement in load_requirements(root).items():
-        if requirement["name"] in srs_files and get_priority(requirement) == "P1" and srs_id not in covered:
+        if requirement["name"] in srs_files and get_priority(requirement, priorities) == priorities[0] and srs_id not in covered:
             uncovered.append(srs_id)
     return uncovered
 
@@ -275,7 +283,7 @@ def show_check(root: Path) -> int:
         print(f"{file.relative_to(root).as_posix()}: {len(table.rows)} test cases ({', '.join(counts) or 'empty'})")
 
     uncovered = find_uncovered(root, tables)
-    print(f"P1 requirements without a test case: {len(uncovered)}")
+    print(f"{read_settings(root).priorities[0]} requirements without a test case: {len(uncovered)}")
     for srs_id in uncovered:
         print(f"  {srs_id}")
     print("Errors:")

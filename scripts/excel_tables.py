@@ -1,9 +1,9 @@
 """Turn a table in a Markdown file into an Excel file, and bring the answers of the business analyst back.
 
-    python scripts/excel_tables.py export docs/srs/questions/bank.md
-        Write the table to reports/excel/bank.xlsx. That folder is not in Git.
+    python scripts/excel_tables.py export docs/srs/questions/QUESTIONS_QA-1023_001.md
+        Write the table to reports/excel/QUESTIONS_QA-1023_001.xlsx. That folder is not in Git.
 
-    python scripts/excel_tables.py import-answers docs/srs/questions/bank.md C:/Downloads/bank.xlsx
+    python scripts/excel_tables.py import-answers docs/srs/questions/QUESTIONS_QA-1023_001.md C:/Downloads/answers.xlsx
         Copy only the answer columns from the Excel file into the question sheet.
 
 The first table of the Markdown file is used. The Markdown file is the main file; Excel is only for sharing.

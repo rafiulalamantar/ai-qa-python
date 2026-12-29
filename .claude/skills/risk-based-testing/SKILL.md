@@ -36,7 +36,7 @@ Equal coverage across all features wastes effort on low-risk areas while leaving
 
 ## Discovery Questions
 
-Read `CLAUDE.md`, `docs/srs/<app>-*.md` and the files in `docs/<app>/` first (above all `system-design.md` and `defects.md`). Use them as the foundation and skip questions already answered there. If the app is not named, ask which one. Gather the rest from stakeholders across engineering, product, and operations.
+Read `CLAUDE.md`, `docs/srs/` (the SRS files of this app) and the files in `docs/<app>/` first (above all `system-design.md` and `defects.md`). Use them as the foundation and skip questions already answered there. If the app is not named, ask which one. Gather the rest from stakeholders across engineering, product, and operations.
 
 ### Revenue-Critical Flows
 - Which user flows directly generate revenue? (checkout, subscription, billing, upgrades)
@@ -334,4 +334,4 @@ Prove the matrix is real and aligned before calling it done — smallest check f
 - **release-readiness** — Go/no-go decisions reference the heatmap to confirm critical areas are covered.
 - **qa-metrics** — Defect escape rate and defect clustering feed back into risk reassessment.
 - **ai-system-testing** — Building the eval suites that mitigate the Phase-3 AI/LLM failure classes.
-- **Project context** (not a skill) — `CLAUDE.md`, `docs/srs/<app>-*.md` and `docs/<app>/` hold the critical flows, fragile areas, and dependencies this skill consumes.
+- **Project context** (not a skill) — `CLAUDE.md`, `docs/srs/` (the SRS files of this app) and `docs/<app>/` hold the critical flows, fragile areas, and dependencies this skill consumes.

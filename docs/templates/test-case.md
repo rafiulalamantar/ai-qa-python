@@ -1,6 +1,7 @@
 # Template: manual test cases
 
-One file per area: `docs/<app>/test-cases/<area>.md`, for example `docs/shop/test-cases/checkout.md`.
+One file per area: `docs/<app>/test-cases/TC_<jira>_<number>_<area>.md`, for example `docs/shop/test-cases/TC_QA-1023_001_checkout.md`.
+Columns, priorities and results come from `docs/settings.md`.
 The AI writes the cases, the owner reviews them, and only then are they run.
 
 ## Copy this
@@ -8,8 +9,8 @@ The AI writes the cases, the owner reviews them, and only then are they run.
 ```markdown
 # Test cases: <App>, <area>
 
-SRS: docs/srs/<app>-<jira>.md, version <locked version>
-Test plan: docs/<app>/test-plan.md, cases <first ID> to <last ID>
+SRS: docs/srs/SRS_<jira>_<number>.md, version <locked version>
+Test plan: docs/<app>/test-plans/PLAN_<jira>_<number>.md, cases <first ID> to <last ID>
 
 | ID | SRS ID | Priority | Feature | Name | Precondition | Steps | Test Data | Expected Result | Status | Actual Result | Impacted Areas | Review | Automation |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -19,7 +20,7 @@ Test plan: docs/<app>/test-plan.md, cases <first ID> to <last ID>
 
 | Column | What to write |
 |---|---|
-| **ID** | The ID of the check in the test plan plus a number: `TC-57-01`. Never reuse an ID |
+| **ID** | The ID of the check in the test plan plus a number: `TC-QA1023-57-01`. Never reuse an ID |
 | **SRS ID** | The requirement that the case proves. No SRS ID, no test case |
 | **Priority** | `P1`, `P2` or `P3`, the same as in the SRS |
 | **Feature** | The area of the app, such as Checkout |
@@ -54,5 +55,5 @@ This shows the format only. The shop is made up.
 
 | ID | SRS ID | Priority | Feature | Name | Precondition | Steps | Test Data | Expected Result | Status | Actual Result | Impacted Areas | Review | Automation |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| TC-57-01 | FR-SHOP-CHK-07 | P1 | Checkout | Place an order with a valid country | Logged in with an own account. The cart has 1 unit of one product. Your Orders is empty | 1. Open the cart<br>2. Click Checkout<br>3. Type the country and choose it from the list<br>4. Click Place Order<br>5. Open Your Orders | Product: the first one in the list<br>Country: Bangladesh | 2. The order page shows 1 summary row<br>4. The page `/thanks` opens with the toast "Order Placed Successfully" and 1 order id<br>5. The same order id is in the list. The cart is empty | Not Run |  | Cart: count and content (FR-SHOP-CART-01, FR-SHOP-CART-05)<br>Order history (FR-SHOP-ORD-01) | Draft | No |
-| TC-56-01 | FR-SHOP-CHK-06 | P1 | Checkout | Refuse an order without a country | Logged in with an own account. The cart has 1 unit of one product. Your Orders is empty | 1. Open the cart<br>2. Click Checkout<br>3. Leave the country empty<br>4. Click Place Order<br>5. Open Your Orders | Product: the first one in the list<br>Country: empty | 4. The toast "Please Enter Full Shipping Information" is shown<br>5. The list is still empty | Not Run |  | Cart: the product is still there (FR-SHOP-CART-01) | Draft | No |
+| TC-QA1023-57-01 | FR-QA1023-CHK-07 | P1 | Checkout | Place an order with a valid country | Logged in with an own account. The cart has 1 unit of one product. Your Orders is empty | 1. Open the cart<br>2. Click Checkout<br>3. Type the country and choose it from the list<br>4. Click Place Order<br>5. Open Your Orders | Product: the first one in the list<br>Country: Bangladesh | 2. The order page shows 1 summary row<br>4. The page `/thanks` opens with the toast "Order Placed Successfully" and 1 order id<br>5. The same order id is in the list. The cart is empty | Not Run |  | Cart: count and content (FR-QA1023-CART-01, FR-QA1023-CART-05)<br>Order history (FR-QA1023-ORD-01) | Draft | No |
+| TC-QA1023-56-01 | FR-QA1023-CHK-06 | P1 | Checkout | Refuse an order without a country | Logged in with an own account. The cart has 1 unit of one product. Your Orders is empty | 1. Open the cart<br>2. Click Checkout<br>3. Leave the country empty<br>4. Click Place Order<br>5. Open Your Orders | Product: the first one in the list<br>Country: empty | 4. The toast "Please Enter Full Shipping Information" is shown<br>5. The list is still empty | Not Run |  | Cart: the product is still there (FR-QA1023-CART-01) | Draft | No |

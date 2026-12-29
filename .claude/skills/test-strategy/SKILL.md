@@ -26,7 +26,7 @@ Generate an actionable QA strategy tailored to the product, team, and risk profi
 
 ## Discovery Questions
 
-Before writing a single line of strategy, gather context. Read `CLAUDE.md`, `docs/srs/<app>-*.md` and the files in `docs/<app>/` first (`system-design.md` and `test-architecture.md`). Use them as the foundation and skip questions already answered there. If the app is not named, ask which one. Save the result in `docs/<app>/qa-strategy.md`.
+Before writing a single line of strategy, gather context. Read `CLAUDE.md`, `docs/srs/` (the SRS files of this app) and the files in `docs/<app>/` first (`system-design.md` and `test-architecture.md`). Use them as the foundation and skip questions already answered there. If the app is not named, ask which one. Save the result in `docs/<app>/qa-strategy.md`.
 
 ### Product & Business Context
 - What is the product? (SaaS, e-commerce, API platform, mobile app, content site)

@@ -5,7 +5,7 @@ Accepted (22 Dec 2026). Amended 27 Dec 2026: the language is Python. Amended 29 
 decision is the same. The first version is in Git, in commit `1a1571e`.
 
 ## Context
-- Every app needs UI and API tests that trace to its SRS (`docs/srs/<app>-<jira>.md`).
+- Every app needs UI and API tests that trace to its SRS (`docs/srs/SRS_<jira>_<number>.md`).
 - We have no database access, so every check goes through the UI or the public API.
 - The team is learning. One tool, one language and no build step keep the cost low.
 - Test sites are often shared, slow, and limit the number of logins.

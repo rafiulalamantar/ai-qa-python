@@ -4,10 +4,10 @@
 
 | Jira number | File | IDs |
 |---|---|---|
-| `QA-1023`, app "bank" | `docs/srs/bank-qa-1023.md` | `FR-QA1023-PAY-01`, `API-QA1023-01`, `NFR-QA1023-SEC-01` |
+| `QA-1023`, first SRS | `docs/srs/SRS_QA-1023_001.md` | `FR-QA1023-PAY-01`, `API-QA1023-01`, `NFR-QA1023-SEC-01` |
 
-A later SRS for the same app has another Jira number, so it gets its own file and its own IDs.
-Never add it to an older SRS: a locked SRS does not change.
+A later SRS gets its own file. If it has the same Jira number, it is `SRS_QA-1023_002.md`, and its IDs continue the numbers of the first.
+Never add it to an older SRS: a locked SRS does not change. All file names are explained in [docs/workflow.md](../docs/workflow.md).
 
 Usually you **get** an SRS from the customer, a product owner or an analyst. Then use A. Use B only if there is no SRS.
 Replace every `<...>` part, then paste the text into your AI chat (Claude Code or another tool).
@@ -28,12 +28,14 @@ Use the Word file if you can get it: the tables of a PDF get mixed up. Pictures 
 This brings your SRS into the format of the framework. It does not change what the SRS asks for.
 
 ```text
-Read the SRS at <path of the text in reports/srs/> and save it as docs/srs/<app>-<jira>.md.
+Read the SRS at <path of the text in reports/srs/> and save it as docs/srs/SRS_<jira>_<number>.md.
 Use the layout in docs/templates/srs.md.
 Leave Related empty; it is filled in after the review.
 Write the line "Jira: <Jira number>" under the title. IDs: FR-<JIRA>-<AREA>-01, API-<JIRA>-01, NFR-<JIRA>-<AREA>-01,
 where <JIRA> is the Jira number without the hyphen, e.g. QA1023.
 
+- <number> is 001, or the next free number if docs/srs/ already has an SRS with this Jira number.
+- Write the name of the app into the title.
 - Find the Jira number in the original. If there is none, or more than one that could be it, ask me. Never invent one.
 - One table row per requirement, starting with its ID. Split a requirement that contains several rules.
 - The original file is <path>. If a table, a picture or a sentence in the text looks incomplete, tell me. Do not repair it by guessing.
@@ -53,7 +55,7 @@ The AI writes a first version from the app. **Be careful:** an SRS written from 
 tests based on it only show that the app has not changed.
 
 ```text
-Write docs/srs/<app>-<jira>.md for the app at <address>. API description: <address, or "none">.
+Write docs/srs/SRS_<jira>_<number>.md for the app at <address>. API description: <address, or "none">.
 Use the layout in docs/templates/srs.md.
 Leave Related empty; it is filled in after the review.
 Write the line "Jira: <Jira number>" under the title. IDs: FR-<JIRA>-<AREA>-01, API-<JIRA>-01, NFR-<JIRA>-<AREA>-01,
@@ -88,4 +90,4 @@ It names the older requirements that this one affects, for example `replaces FR-
 suggests the links and the owner confirms them. The script then shows those requirements, and their tests, as impacted.
 The older SRS is not edited, also when one of its requirements is replaced.
 
-**Next step:** `/review-srs docs/srs/<app>-<jira>.md`
+**Next step:** `/review-srs docs/srs/SRS_<jira>_<number>.md`

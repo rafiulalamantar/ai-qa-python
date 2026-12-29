@@ -1,12 +1,12 @@
 # Template: bug report
 
-One file per bug: `docs/<app>/bugs/<BUG ID>.md`. The layout is the same as in Jira, so that it can be copied.
+One file per bug: `docs/<app>/bugs/<BUG ID>.md`, e.g. `BUG_QA-1023_001_01.md`: the key of the SRS and the number of the bug. The layout is the same as in Jira, so that it can be copied.
 The AI writes a draft after a failed test case. **It becomes a Jira ticket only after the owner approves it.**
 
 ## Copy this
 
 ```markdown
-# BUG-<number>: [<Module>][<Page>] <What is wrong>
+# BUG_<jira>_<number>_<bug number>: [<Module>][<Page>] <What is wrong>
 
 ## Details
 
@@ -47,17 +47,17 @@ The AI writes a draft after a failed test case. **It becomes a Jira ticket only 
 - **Severity** is the damage; use the levels in `docs/<app>/qa-strategy.md`. **Priority** is how soon to fix it. The owner decides both.
 - **The SRS does not say what should happen?** Then it is not a bug report. Log an SRS gap and ask the business analyst.
 - **No secrets:** no password, token or real customer data, also not in a screenshot.
-- **The number** is unique for all apps. Never reuse it.
-- **Report Status** is changed only by `python scripts/bug_review.py mark`, after the owner's decision.
+- **Never use a number twice**, also not after a report was rejected.
+- **Report Status** changes only after the owner's decision.
 - Add one line to `docs/<app>/defects.md`, so that all defects of an app are in one list.
 
-Check the reports with `python scripts/bug_review.py`.
+**Another company?** Change the fields and choices in the table above. No Python is needed: `/report-bug` reads this file.
 
 ## Example
 
 This shows the format only. The shop is made up.
 
-# BUG-01: [Shop][Product API] Error message shows an internal class name
+# BUG_QA-1023_001_01: [Shop][Product API] Error message shows an internal class name
 
 ## Details
 
@@ -71,9 +71,9 @@ This shows the format only. The shop is made up.
 | Environment | Test site |
 | Test Type | Feature |
 | Labels | SQA |
-| Test Case | TC-26-01 |
-| SRS ID | API-SHOP-21 |
-| Impacted Areas | Product details page (FR-SHOP-PRD-08) |
+| Test Case | TC-QA1023-26-01 |
+| SRS ID | API-QA1023-21 |
+| Impacted Areas | Product details page (FR-QA1023-PRD-08) |
 | Report Status | Draft |
 | Jira | — |
 
@@ -89,4 +89,4 @@ Status 404. The message is "No query results for model [App\\Models\\Product] 99
 **Expected Result:**
 Status 404, with a message that contains no stack trace, SQL, file path or internal class name.
 
-**Evidence:** `reports/mcp/2026-12-29/TC-26-01-step2.png`
+**Evidence:** `reports/mcp/2026-12-29/TC-QA1023-26-01-step2.png`

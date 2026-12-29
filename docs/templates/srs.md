@@ -1,6 +1,6 @@
 # Template: SRS
 
-One file per SRS: `docs/srs/<app>-<jira>.md`, e.g. `bank-qa-1023.md`. The first line needs the version, the line `Jira:` the Jira number,
+One file per SRS: `docs/srs/SRS_<jira>_<number>.md`, e.g. `SRS_QA-1023_001.md`. The first line needs the version, the line `Jira:` the Jira number,
 and every requirement is **one table row that starts with its ID**. Otherwise the scripts can't find it.
 
 ## Copy this
@@ -51,6 +51,6 @@ P1 = must work for release · P2 = important · P3 = nice to have
 ```
 
 `<JIRA>` in an ID is the Jira number without the hyphen: `QA-1023` becomes `FR-QA1023-PAY-01`. The lock is refused if the number is missing
-or wrong. Two SRS files can't have the same number.
+or wrong. A second SRS with the same Jira number is `SRS_QA-1023_002.md`, and its IDs continue the numbers of the first.
 
 The columns Source and Related are explained in [prompt 01](../../prompts/01-write-srs.md).

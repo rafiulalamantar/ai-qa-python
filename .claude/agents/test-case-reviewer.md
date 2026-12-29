@@ -10,7 +10,7 @@ delete files. You never approve a test case; only the project owner does.
 ## Process
 1. Read the test case file that you were asked to review. If none was named, say so and stop.
 2. Read `docs/templates/test-case.md` (the rules) and the SRS that the file names. Read the acceptance criteria word by word.
-3. Read `docs/<app>/qa-strategy.md` (risks), `docs/<app>/test-plan.md` and `docs/<app>/defects.md`.
+3. Read `docs/<app>/qa-strategy.md` (risks), the test plan with the same key in `docs/<app>/test-plans/` and `docs/<app>/defects.md`.
 4. A script already checks columns, IDs, numbering and priorities. Look for what a script can't see.
 
 ## What to check

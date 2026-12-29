@@ -5,9 +5,10 @@ from pathlib import Path
 import pytest
 
 from scripts import case_review, case_run
+from scripts.conftest import COLUMNS
 from scripts.excel_tables import read_table, write_rows
 
-HEADER = "| " + " | ".join(case_review.COLUMNS) + " |\n|" + "---|" * len(case_review.COLUMNS) + "\n"
+HEADER = "| " + " | ".join(COLUMNS) + " |\n|" + "---|" * len(COLUMNS) + "\n"
 
 
 def make_case(case_id: str, srs_id: str, priority: str, automation: str = "No") -> str:
@@ -26,14 +27,14 @@ def project(locked_project: Path) -> Path:
         make_case("TC-01-03", "FR-QA1-01", "P1", "Only: fast double click"),
         make_case("TC-01-04", "FR-QA1-03", "P1"),
     ]
-    text = "# Cases\n\nSRS: docs/srs/shop.md, version v1.0\n\n" + HEADER + "".join(rows)
+    text = "# Cases\n\nSRS: docs/srs/SRS_QA-1_001.md, version v1.0\n\n" + HEADER + "".join(rows)
     case_file(locked_project).write_text(text, encoding="utf-8")
     assert case_review.main(["mark", "Approved", "TC-01-01", "TC-01-02", "TC-01-03"], locked_project) == 0
     return locked_project
 
 
 def case_file(root: Path) -> Path:
-    return root / "docs" / "shop" / "test-cases" / "checkout.md"
+    return root / "docs" / "shop" / "test-cases" / "TC_QA-1_001_checkout.md"
 
 
 def save(root: Path, case_id: str, result: str, actual: str = "1. It opened") -> int:
@@ -94,3 +95,8 @@ def test_should_refuse_result_when_actual_result_is_empty(project: Path):
 
 def test_should_fail_when_app_has_no_cases(project: Path):
     assert case_run.main(["list", "bank"], project) == 1
+
+
+@pytest.mark.parametrize("area, expected_result", [("QA-1", 0), ("Checkout", 0), ("QA-10", 1), ("check", 1)])
+def test_should_find_cases_by_area_or_jira_number(project: Path, area: str, expected_result: int):
+    assert case_run.main(["list", "shop", area], project) == expected_result

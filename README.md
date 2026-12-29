@@ -16,6 +16,8 @@ A framework for testing web apps with the help of AI, from the first requirement
 | Understand the idea | [The workflow in one picture](#the-workflow-in-one-picture) |
 | Install it | [Getting started](#getting-started) |
 | Test an app | [Test an app, step by step](#test-an-app-step-by-step) |
+| Know which skill reviews what, and where files are saved | [docs/workflow.md](docs/workflow.md) |
+| Adapt it to my company, without Python | [Adapt it to your company](#adapt-it-to-your-company) |
 | Know why there are scripts | [Why the scripts folder is needed](#why-the-scripts-folder-is-needed) |
 | Learn skills and agents | [Commands: skills and agents, step by step](#commands-skills-and-agents-step-by-step) |
 | Use Codex, Gemini or Copilot | [Using another AI tool or LLM](#using-another-ai-tool-or-llm) |
@@ -49,21 +51,24 @@ flowchart TD
 
 **How to read this diagram:** follow the numbers. At a yellow diamond the AI stops and waits for you. A dotted arrow goes back to an earlier step.
 
-- **Every SRS has its own Jira number.** It is in the file name and in every ID: `QA-1023` gives `FR-QA1023-PAY-01`. So you always see which SRS
-  a test case or bug comes from, and the same SRS can't be added twice.
-- **A locked SRS never changes.** A change comes as a new SRS with its own Jira number.
+- **The Jira number of the SRS** is in the file name and in every ID: `QA-1023` gives `SRS_QA-1023_001.md` and `FR-QA1023-PAY-01`. So you always see
+  which SRS a test case or bug comes from.
+- **A locked SRS never changes.** A change comes as a new file with the next number: `SRS_QA-1023_002.md`.
 - When the app and the SRS disagree, we don't silently pick one. We log a **possible defect or SRS gap**, and the owner decides.
 
 ### The steps
 
+The complete table, with the reviewer of every step and all file names, is in **[docs/workflow.md](docs/workflow.md)**. The most important rule: files
+of one SRS have the same key, such as `SRS_QA-1023_001.md` and `TC_QA-1023_001_transfer.md`.
+
 | Step | Use | Result is saved in |
 |---|---|---|
-| 1. SRS | `srs_to_markdown.py` for a Word, PDF or Excel file, then [prompt 01](prompts/01-write-srs.md) | `docs/srs/<app>-<jira>.md` |
+| 1. SRS | `srs_to_markdown.py` for a Word, PDF or Excel file, then [prompt 01](prompts/01-write-srs.md) | `docs/srs/SRS_<jira>_<number>.md` |
 | 2. Review and impact | `/review-srs` | `docs/ai-review-log.md`, `docs/srs-review-status.md` |
-| 3. Questions | `/review-srs`, then [prompt 04 C](prompts/04-apply-decisions.md) | `docs/srs/questions/<app>-<jira>.md`, Excel in `reports/excel/` |
+| 3. Questions | `/review-srs`, then [prompt 04 C](prompts/04-apply-decisions.md) | `docs/srs/questions/QUESTIONS_<jira>_<number>.md`, Excel in `reports/excel/` |
 | **Gate 1** | You say "lock" | `docs/srs-review-status.md` |
 | 4. Design and plan | [Prompt 02](prompts/02-system-design.md), `/architecture-designer`, `/risk-based-testing`, `/test-strategy`, `/review-qa-strategy`, `/test-planning` | `docs/<app>/`, `docs/adr/` |
-| 5. Manual test cases | `/write-test-cases`, checked by the `test-case-reviewer` agent | `docs/<app>/test-cases/<area>.md` |
+| 5. Manual test cases | `/write-test-cases`, checked by the `test-case-reviewer` agent | `docs/<app>/test-cases/TC_<jira>_<number>_<area>.md` |
 | **Gate 2** | You approve, change or reject | `docs/test-case-review-status.md` |
 | 6. Run | `/run-test-cases` | The test case, `docs/test-run-log.md`, screenshots in `reports/mcp/` |
 | 7. Bugs | `/report-bug` | `docs/<app>/bugs/`, `docs/<app>/defects.md`, Jira if you want |
@@ -81,12 +86,14 @@ AGENTS.md, GEMINI.md      lead other AI tools to the same rules
 prompts/                  prompts to copy for the steps that have no skill
 docs/templates/           formats: SRS, app documents, questions, test cases, bug reports
 docs/srs/                 requirements, one file per SRS; questions/ has the question sheets
-docs/<app>/               6 documents per app, test-cases/ and bugs/
+docs/<app>/               documents of the app, test-plans/, test-cases/ and bugs/
+docs/workflow.md          steps, reviewers and file names
+docs/settings.md          values of your company: columns, priorities, results
 docs/adr/                 technical decisions, one file per decision
 docs/ai-review-log.md     review findings and your decisions
 docs/*-review-status.md   what you approved and locked; written by the scripts
 docs/workflow-trial.md    does every step work as designed?
-scripts/                  converts the SRS, and checks locks, approvals, results and bug reports
+scripts/                  converts the SRS, and checks locks, approvals and results
 src/api/                  one API client per app, and endpoints.py with all paths
 src/pages/<app>/          page objects
 src/data/, src/utils/     test data, small helpers, .env loader
@@ -105,10 +112,11 @@ An AI can forget a rule, misread it, or say "done" when it is not. A script give
 | `srs_review.py` | Nobody notices that a locked SRS was changed, or which requirements are new |
 | `case_review.py` | A test case can be changed after you approved it |
 | `case_run.py` | The AI can run cases that you did not approve, or lose old results |
-| `bug_review.py` | A Jira number can be saved for a bug that you did not approve |
+| `settings.py` | The other scripts can't read `docs/settings.md` |
 | `excel_tables.py` | No Excel file for the business analyst, and answers copied by hand |
 
 - Files that start with `test_` in this folder check **our scripts**. Tests of your app are in `tests/`.
+- **Bug reports have no script:** `/report-bug` has a checklist. Read every draft before you approve it.
 - **Gate 3 has no script:** the AI follows the rule in [CLAUDE.md](CLAUDE.md). Check that it automates only the cases that you chose.
 - **Their limit:** a script can't stop an AI that edits a file by hand. Look at `git diff` before you commit.
 
@@ -158,15 +166,15 @@ cp .env.example .env
 
 ## Test an app, step by step
 
-Replace `<app>` with a short name, such as `bank`, and `<jira>` with the Jira number of the SRS in small letters, such as `qa-1023`.
+Replace `<app>` with a short name, such as `bank`, `<jira>` with the Jira number of the SRS, such as `QA-1023`, and `<number>` with `001`.
 **Read the result after every step, and only then continue.** For an SRS of your company, first check who can see this repository.
 
 1. **Branch:** `git switch -c feature/<app>-qa`
 2. **SRS:** convert the file with `python scripts/srs_to_markdown.py "<file>"` and read its warnings. Then use prompt A in
    [prompts/01-write-srs.md](prompts/01-write-srs.md). A Word file works better than a PDF.
-3. **Review:** `/review-srs docs/srs/<app>-<jira>.md`. Decide on every finding, and ask for the question sheet.
-4. **Business analyst:** send `reports/excel/<app>-<jira>.xlsx`. When it is back, use prompt C in [prompts/04-apply-decisions.md](prompts/04-apply-decisions.md).
-5. **Gate 1:** `Mark <IDs> as reviewed in round <SRS-R number>, then lock docs/srs/<app>-<jira>.md`
+3. **Review:** `/review-srs docs/srs/SRS_<jira>_<number>.md`. Decide on every finding, and ask for the question sheet.
+4. **Business analyst:** send `reports/excel/QUESTIONS_<jira>_<number>.xlsx`. When it is back, use prompt C in [prompts/04-apply-decisions.md](prompts/04-apply-decisions.md).
+5. **Gate 1:** `Mark <IDs> as reviewed in round <SRS-R number>, then lock docs/srs/SRS_<jira>_<number>.md`
 6. **Design and plan:** one document at a time, in the order of the table above. Decide here which accounts the tests may use.
 7. **Test cases:** `/write-test-cases <app> <area>`. Start with the area that has the highest risk.
 8. **Gate 2:** `Approve <IDs>. Reject <IDs>: <reason>. Change <ID>: <what>`
@@ -178,6 +186,23 @@ Replace `<app>` with a short name, such as `bank`, and `<jira>` with the Jira nu
 **Limits you should know**
 - `BASE_URL` in `.env` is one address for all apps. For an app on another site, add a setting in `src/utils/env.py` and a fixture.
 - Only test an app that you are allowed to test.
+
+---
+
+## Adapt it to your company
+
+You only change Markdown files, not Python. One exception: new names for the priorities also go into `pytest.ini` (explained in the settings file).
+
+| I want to change... | File |
+|---|---|
+| Test case columns, priorities, results, forbidden words | [docs/settings.md](docs/settings.md) |
+| How a document looks, or the fields of a bug report | [docs/templates/](docs/templates/) |
+| How the AI does a step | The `SKILL.md` file of this step in [.claude/skills/](.claude/skills/) |
+| How strict a reviewer is | The agent in [.claude/agents/](.claude/agents/) |
+| General rules | [CLAUDE.md](CLAUDE.md) |
+
+Then run `python -m pytest scripts`. It says in plain words if your changes don't fit together. The scripts only guard your decisions
+([ADR-0007](docs/adr/0007-company-values-in-markdown.md)).
 
 ---
 
@@ -211,7 +236,7 @@ The skills are in the table [The steps](#the-steps). Two more help with test cod
 
 ```mermaid
 flowchart TD
-    ask["1. /review-srs docs/srs/&lt;app&gt;-&lt;jira&gt;.md"]
+    ask["1. /review-srs docs/srs/SRS_QA-1023_001.md"]
     script["2. The skill runs scripts/srs_review.py<br/>and finds what is new or changed"]
     find["3. Result in the chat: a findings table<br/>no file changed"]
     owner["4. You decide:<br/>accept or reject, then approve by ID"]
@@ -245,7 +270,7 @@ When there are many requirements, nobody wants to review the old ones again. `sc
 | UNCHANGED | Already reviewed | Skip it |
 | REMOVED | No longer in the SRS | Remove its tests |
 
-"Reviewed" does not mean "tested". Test status is in the test plan of each app.
+"Reviewed" does not mean "tested". The test results are in the test cases of each app.
 
 ### Finding gaps
 
@@ -321,12 +346,12 @@ Or look at the files in the terminal: `ls .claude/skills` and `ls .claude/agents
 Type `/`, the name and, if needed, some details:
 
 ```text
-/review-srs docs/srs/bank-qa-1023.md
+/review-srs docs/srs/SRS_QA-1023_001.md
 /review-qa-strategy bank
 /write-test-cases bank transfer
 /run-test-cases bank transfer
-/report-bug TC-BANK-05-01
-/playwright-python automate TC-BANK-05-01
+/report-bug TC-QA1023-05-01
+/playwright-python automate TC-QA1023-05-01
 ```
 
 ### 4. Use an agent
@@ -334,7 +359,7 @@ Type `/`, the name and, if needed, some details:
 Ask for it by name:
 
 ```text
-Use the qa-strategy-reviewer agent to review docs/bank/test-plan.md
+Use the qa-strategy-reviewer agent to review docs/bank/test-plans/PLAN_QA-1023_001.md
 Use the python-pro agent to explain the fixtures in conftest.py
 ```
 
@@ -380,7 +405,7 @@ Return only this table, most severe first:
 
 **c. Use it** (Claude chat):
 ```text
-/review-test-plan docs/bank/test-plan.md
+/review-test-plan docs/bank/test-plans/PLAN_QA-1023_001.md
 ```
 
 | Part of the file | What it does |
@@ -451,13 +476,13 @@ Terminal:
 python scripts/srs_review.py
 python scripts/srs_review.py mark FR-QA1023-PAY-01 API-QA1023-02 --round SRS-R1
 python scripts/srs_review.py mark FR-QA1023-PAY-02 --round SRS-R1 --open
-python scripts/srs_review.py lock docs/srs/bank-qa-1023.md
+python scripts/srs_review.py lock docs/srs/SRS_QA-1023_001.md
 ```
 
 1. Shows what is new, changed or already reviewed. It changes nothing.
 2. Saves that the owner approved these requirements in round SRS-R1.
 3. The same, but a question about the requirement is still open.
-4. Locks the SRS. Refused while something is open, not approved, or the Jira number is wrong.
+4. Locks the SRS. Refused while something is open or not approved, or the file name, Jira number and IDs don't fit together.
 
 Run `mark` only after a person has approved the review, and `lock` only after the owner said "lock".
 
@@ -471,9 +496,9 @@ The rules, skills, documents and scripts are normal files, so you can use anothe
 
 | Tool | Finds the rules through | How to start a skill |
 |---|---|---|
-| Claude Code | `CLAUDE.md` | `/review-srs docs/srs/bank-qa-1023.md` |
+| Claude Code | `CLAUDE.md` | `/review-srs docs/srs/SRS_QA-1023_001.md` |
 | [Cursor](https://cursor.com/docs/skills) | `AGENTS.md`, `CLAUDE.md` | The same; it reads `.claude/skills/` |
-| [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) | `AGENTS.md`, `CLAUDE.md` | `Follow the skill review-srs for docs/srs/bank-qa-1023.md` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) | `AGENTS.md`, `CLAUDE.md` | `Follow the skill review-srs for docs/srs/SRS_QA-1023_001.md` |
 | [Codex](https://developers.openai.com/codex/guides/agents-md) | `AGENTS.md` | `Follow the skill review-srs for ...` |
 | [Gemini CLI](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/gemini-md.md) | `GEMINI.md` | `Follow the skill review-srs for ...` |
 | A chat page that can't read files | Paste `CLAUDE.md`, the `SKILL.md` file and the documents | Save the answer in the right file yourself |
@@ -516,7 +541,6 @@ The settings of Playwright MCP are in [.mcp.json](.mcp.json). Other tools need t
 | `python scripts/srs_review.py` | Which requirements are new, changed, impacted or reviewed, and which SRS files are locked |
 | `python scripts/case_review.py` | Checks the test cases and shows P1 requirements without one |
 | `python scripts/case_run.py list <app> <area>` | Which test cases may be run, and why others may not |
-| `python scripts/bug_review.py` | Checks the bug reports |
 | `python scripts/excel_tables.py export <file.md>` | Writes a question sheet or a test case table to Excel |
 | `python -m pytest scripts` | Checks the scripts themselves |
 | `python -m pytest tests/api/<app>` | Runs the automated tests of an app, 3 at a time |
@@ -537,7 +561,8 @@ The settings of Playwright MCP are in [.mcp.json](.mcp.json). Other tools need t
 | Term | Meaning here |
 |---|---|
 | **SRS** | Software Requirements Specification: the numbered list of what the app must do. The **source of truth** |
-| **Jira number** | The unique number of an SRS, such as `QA-1023` |
+| **Jira number** | The number of the Jira ticket of an SRS, such as `QA-1023` |
+| **Key** | Jira number and running number, such as `QA-1023_001`. It is in the name of every file of one SRS |
 | **Requirement ID** | `FR-*` = functional, `API-*` = REST API, `NFR-*` = non-functional (speed, security, accessibility) |
 | **P1 / P2 / P3** | Priority: P1 must work for release, P2 is important, P3 is nice to have |
 | **Gate** | A point where the AI stops and waits for your decision |

@@ -44,6 +44,7 @@ Asked for: `$ARGUMENTS`. If the app is missing, ask.
 | `Pass` | Every expected result was seen, exactly |
 | `Fail` | A step was done, and the result was different. Also when the difference looks small or harmless |
 | `Blocked` | The case could not be finished: the page is down, a 429 reply, missing data, or a step that can't be done as written |
+| Others | Only if they are in `docs/settings.md`. If their meaning is not clear, ask |
 
 - **Fail:** run the case once more from the start. Save the result of the **first** run as `Fail` in every case. If the second run passes, write
   "passed in a second run" in the actual result. Never turn it into a `Pass`.

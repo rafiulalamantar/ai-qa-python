@@ -3,7 +3,7 @@
 Replace every `<...>` part, then paste the text into your AI chat (Claude Code or another tool).
 
 ```text
-Read docs/srs/<app>-<jira>.md and the API description at <address>.
+Read docs/srs/SRS_<jira>_<number>.md and the API description at <address>.
 
 1. Create docs/<app>/system-design.md from a QA point of view, with the sections in docs/templates/app-documents.md:
    - Mermaid system context diagram
