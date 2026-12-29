@@ -409,13 +409,6 @@ Replace `<project>` with the path of this project. The second command, `checkout
 - These skills are already in this project. `webapp-testing` (from `anthropics/skills` @ 719bc4d) was changed a little here, so don't copy the original over it.
 - Add one line about the new skill to [CLAUDE.md](CLAUDE.md). The rules in that file win over any skill.
 
-Three more downloaded skills are in `.agents/skills/`: `qa-report-humanizer`, `quality-postmortem` and
-`test-case-management`. The Claude Code guide names only `.claude/skills/`, so copy a skill there if you want to use it:
-
-```bash
-cp -r .agents/skills/quality-postmortem .claude/skills/
-```
-
 ### 8. Commands for the SRS review
 
 Terminal:
@@ -477,6 +470,7 @@ Checked in the official guides on 28 Dec 2026. These tools change often, so look
 
 ```bash
 cp CLAUDE.md AGENTS.md
+mkdir -p .agents/skills
 cp -r .claude/skills/* .agents/skills/
 ```
 
