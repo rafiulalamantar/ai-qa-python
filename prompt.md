@@ -73,3 +73,14 @@ every SRS have one unique number is it any help for you? as well as readme file 
 yes in SRS you find JIRA number so that its uniques for all SRS
 ```
 Result: the Jira number is in the file name, in the SRS and in every requirement ID. `scripts/srs_review.py` checks it.
+
+## 30. Other LLMs and SRS files (29 Dec 2026)
+
+```
+if not needed please delete and think that this framework can use different LLM. how to do
+```
+```
+yes, start on feature/multi-llm branch as well as i need to convert SRS text MarkDown
+https://github.com/microsoft/markitdown this is the rep where we can convert to markdown file
+```
+Result: `AGENTS.md`, `GEMINI.md` and ADR-0005 for other AI tools; `scripts/srs_to_markdown.py` and ADR-0006 for SRS files.

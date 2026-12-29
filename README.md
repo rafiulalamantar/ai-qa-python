@@ -57,7 +57,7 @@ flowchart TD
 
 | Step | Use | Result is saved in |
 |---|---|---|
-| 1. SRS | [Prompt 01](prompts/01-write-srs.md) | `docs/srs/<app>-<jira>.md` |
+| 1. SRS | `srs_to_markdown.py` for a Word, PDF or Excel file, then [prompt 01](prompts/01-write-srs.md) | `docs/srs/<app>-<jira>.md` |
 | 2. Review and impact | `/review-srs` | `docs/ai-review-log.md`, `docs/srs-review-status.md` |
 | 3. Questions | `/review-srs`, then [prompt 04 C](prompts/04-apply-decisions.md) | `docs/srs/questions/<app>-<jira>.md`, Excel in `reports/excel/` |
 | **Gate 1** | You say "lock" | `docs/srs-review-status.md` |
@@ -73,6 +73,7 @@ flowchart TD
 
 ```text
 CLAUDE.md                 project rules; the AI reads them at the start of every chat
+AGENTS.md, GEMINI.md      lead other AI tools to the same rules
 .claude/skills/           skills: one folder per skill, with a SKILL.md file
 .claude/agents/           agents: one .md file per agent
 .mcp.json                 settings of Playwright MCP, the browser that the AI uses
@@ -140,7 +141,8 @@ Replace `<app>` with a short name, such as `bank`, and `<jira>` with the Jira nu
 **Read the result after every step, and only then continue.** For an SRS of your company, first check who can see this repository.
 
 1. **Branch:** `git switch -c feature/<app>-qa`
-2. **SRS:** use prompt A in [prompts/01-write-srs.md](prompts/01-write-srs.md).
+2. **SRS:** convert the file with `python scripts/srs_to_markdown.py "<file>"` and read its warnings. Then use prompt A in
+   [prompts/01-write-srs.md](prompts/01-write-srs.md). A Word file works better than a PDF.
 3. **Review:** `/review-srs docs/srs/<app>-<jira>.md`. Decide on every finding, and ask for the question sheet.
 4. **Business analyst:** send `reports/excel/<app>-<jira>.xlsx`. When it is back, use prompt C in [prompts/04-apply-decisions.md](prompts/04-apply-decisions.md).
 5. **Gate 1:** `Mark <IDs> as reviewed in round <SRS-R number>, then lock docs/srs/<app>-<jira>.md`
@@ -430,58 +432,45 @@ Run `mark` only after a person has approved the review.
 
 ## Using another AI tool or LLM
 
-This project was built with Claude Code, but **you can use another AI tool**, such as Codex, Gemini CLI, GitHub Copilot, Cursor or
-ChatGPT. The tests, the scripts and the documents are normal files and don't depend on any AI. The skills, agents and rules are plain
-Markdown text, so any LLM can read them. **We have tested the skills and agents only with Claude Code.**
+The rules, skills, documents and scripts are normal files, so you can use another AI tool. There is **one set of rules and skills** for all tools
+([ADR-0005](docs/adr/0005-same-files-for-every-ai-tool.md)). Don't copy them; [AGENTS.md](AGENTS.md) and [GEMINI.md](GEMINI.md) lead each tool to them.
+**We have used the skills only with Claude Code so far.**
 
-### The way that works with every tool
+| Tool | Finds the rules through | How to start a skill |
+|---|---|---|
+| Claude Code | `CLAUDE.md` | `/review-srs docs/srs/bank-qa-1023.md` |
+| [Cursor](https://cursor.com/docs/skills) | `AGENTS.md`, `CLAUDE.md` | The same; it reads `.claude/skills/` |
+| [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-custom-instructions) | `AGENTS.md`, `CLAUDE.md` | `Follow the skill review-srs for docs/srs/bank-qa-1023.md` |
+| [Codex](https://developers.openai.com/codex/guides/agents-md) | `AGENTS.md` | `Follow the skill review-srs for ...` |
+| [Gemini CLI](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/gemini-md.md) | `GEMINI.md` | `Follow the skill review-srs for ...` |
+| A chat page that can't read files | Paste `CLAUDE.md`, the `SKILL.md` file and the documents | Save the answer in the right file yourself |
 
-If your tool can read the project files, name the file instead of typing `/<skill>`:
+Checked in the guides of the tools on 29 Dec 2026. The sentence "Follow the skill ..." should work in every tool that can read files.
 
-```text
-Read CLAUDE.md and follow its rules.
-Then follow the instructions in .claude/skills/review-qa-strategy/SKILL.md for the app bank.
-Do not edit any file.
-```
+**First question in a new tool:** `Which rules do you follow in this project, and at which three gates do you stop?` If the answer is wrong, the tool did not
+read the rules. Then write: `Read AGENTS.md and follow it.`
 
-For an agent, start a **new chat**, so that the review is independent:
+**An independent review:** open a new chat and write `Act as described in .claude/agents/test-case-reviewer.md and review <file>. Do not edit any file.`
 
-```text
-Act as described in .claude/agents/qa-strategy-reviewer.md and review docs/bank/test-plan.md.
-Do not edit any file.
-```
+### Connect the browser for `/run-test-cases`
 
-If your tool is only a chat page and can't read your files, paste the text of `CLAUDE.md`, the `SKILL.md` file and the documents
-that it needs. Save the answer in the right file yourself. The prompts in [prompts/](prompts/) work in the same way.
+The settings of Playwright MCP are in [.mcp.json](.mcp.json). Other tools need them in their own place:
 
-### Let your tool find the rules and skills by itself
-
-| Tool | Rules file it reads | Skills folder it reads | How to start a skill |
-|---|---|---|---|
-| Claude Code | `CLAUDE.md` | `.claude/skills/` | `/<name>` |
-| [Codex](https://learn.chatgpt.com/docs/build-skills) | `AGENTS.md` | `.agents/skills/` | `$<name>`, or choose it with `/skills` |
-| [Gemini CLI](https://geminicli.com/docs/cli/skills/) | `GEMINI.md` | `.gemini/skills/` or `.agents/skills/` | Describe the task; it chooses the skill |
-| [GitHub Copilot in VS Code](https://code.visualstudio.com/docs/copilot/customization/agent-skills) | `AGENTS.md` or `.github/copilot-instructions.md` | `.github/skills/`; some modes also read `.claude/skills/` and `.agents/skills/` | `/<name>` |
-| Cursor and others | See the guide of your tool | See the guide of your tool | Or name the file, as shown above |
-
-Checked in the official guides on 28 Dec 2026. These tools change often, so look at the guide if something does not work.
-
-**Example for Codex:** copy the rules and the skills to the places that it reads.
-
-```bash
-cp CLAUDE.md AGENTS.md
-mkdir -p .agents/skills
-cp -r .claude/skills/* .agents/skills/
-```
-
-For Gemini CLI, copy the rules to `GEMINI.md` instead of `AGENTS.md`. When you change a rule or a skill, copy it again.
+| Tool | What to do |
+|---|---|
+| Claude Code | Nothing. Approve the `playwright` server at the start |
+| Cursor | Copy `.mcp.json` to `.cursor/mcp.json` |
+| Gemini CLI | Copy the part `mcpServers` into `.gemini/settings.json` |
+| VS Code with Copilot | Copy it to `.vscode/mcp.json` and rename `mcpServers` to `servers` |
+| Codex | `codex mcp add playwright -- npx ` and then the `args` of `.mcp.json`, separated by spaces |
 
 ### What to look out for
 
 - **Agents:** the files in `.claude/agents/` are made for Claude Code. In other tools, use the new-chat prompt above.
-- **`$ARGUMENTS`** in a skill may not be replaced by your text. Write the app or file name in your message.
 - **`allowed-tools` and `tools`** may be ignored, so an "only read" agent could still change files. Check `git diff` after a review.
-- **Results differ** between models. Check every finding yourself; the rule stays the same: the AI finds, a person decides.
+- **The gates:** the scripts refuse a wrong lock, approval or result. They can't stop an AI that edits a file by hand, so check `git diff`.
+- **Results differ** between models. Try one skill on the same file in both tools and compare. Check every finding yourself; the rule stays the same: the AI finds, a person decides.
+- **A company SRS** is sent to the provider of the LLM. Ask if your company allows it.
 - **Never paste** `.env`, passwords or tokens into any AI chat.
 
 ---
@@ -490,6 +479,7 @@ For Gemini CLI, copy the rules to `GEMINI.md` instead of `AGENTS.md`. When you c
 
 | Command | What it does |
 |---|---|
+| `python scripts/srs_to_markdown.py <file>` | Word, PDF, Excel or HTML as Markdown text, in `reports/srs/`. Nothing is sent anywhere |
 | `python scripts/srs_review.py` | Which requirements are new, changed, impacted or reviewed, and which SRS files are locked |
 | `python scripts/case_review.py` | Checks the test cases and shows P1 requirements without one |
 | `python scripts/case_run.py list <app> <area>` | Which test cases may be run, and why others may not |

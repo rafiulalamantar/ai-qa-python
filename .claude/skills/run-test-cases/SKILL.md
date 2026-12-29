@@ -14,8 +14,8 @@ Asked for: `$ARGUMENTS`. If the app is missing, ask.
 ## 1. Check that you may start
 1. Run `python scripts/case_run.py list <app> <area>`. Run **only** the cases under "To run", in that order, or the IDs that the owner named
    if they are in that list. If the list is empty, show the reasons and stop.
-2. The tools `mcp__playwright__browser_*` must be available. If not, say: "Start Claude Code again in this project and approve the
-   `playwright` server", and stop. Don't use another tool without asking.
+2. The tools `mcp__playwright__browser_*` must be available. If not, say: "Start your AI tool again in this project and approve the
+   `playwright` server. `README.md` shows how to add it", and stop. Don't use another tool without asking.
 3. Read the test cases, the "Limits" in `docs/<app>/test-architecture.md`, and `docs/<app>/defects.md` for known defects.
 4. Tell the owner how many cases you will run and which data you will create.
 

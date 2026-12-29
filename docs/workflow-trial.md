@@ -9,7 +9,7 @@ silently: write it down first.
 
 | # | Step | It works if | Result | Proof or problem |
 |---|---|---|---|---|
-| 1 | Bring in the SRS (prompt 01) | Every section of the original has at least one ID, no requirement was added or changed, and the Jira number of the SRS is in the file and in every ID |  |  |
+| 1 | Convert the file and bring in the SRS (`srs_to_markdown.py`, prompt 01) | No table, number or picture of the original is lost. Every section of the original has at least one ID, no requirement was added or changed, and the Jira number of the SRS is in the file and in every ID |  |  |
 | 2 | `/review-srs` | Every requirement is reviewed, and the findings are real gaps. Count: real, wrong, missed |  |  |
 | 3 | Impact mapping | With one SRS: links between its own areas. The mapping between two SRS files needs a second SRS |  |  |
 | 4 | Question sheet | The business analyst can answer it in Excel without help, and the answers come back into the right rows |  |  |

@@ -12,12 +12,23 @@ Never add it to an older SRS: a locked SRS does not change.
 Usually you **get** an SRS from the customer, a product owner or an analyst. Then use A. Use B only if there is no SRS.
 Replace every `<...>` part, then paste the text into your AI chat (Claude Code or another tool).
 
+## First: convert the file
+
+Is your SRS a Word, PDF, Excel or HTML file? Convert it on your computer (terminal):
+
+```bash
+python scripts/srs_to_markdown.py "<path of the SRS file>"
+```
+
+The text is saved in `reports/srs/`. **Read the part "Compare with the original"** and look at the text yourself, above all at tables and numbers.
+Use the Word file if you can get it: the tables of a PDF get mixed up. Pictures and diagrams are not converted, so describe them in the text file.
+
 ## A. You have an SRS
 
 This brings your SRS into the format of the framework. It does not change what the SRS asks for.
 
 ```text
-Read the SRS at <path or pasted text> and save it as docs/srs/<app>-<jira>.md.
+Read the SRS at <path of the text in reports/srs/> and save it as docs/srs/<app>-<jira>.md.
 Use the layout in docs/templates/srs.md.
 Leave Related empty; it is filled in after the review.
 Write the line "Jira: <Jira number>" under the title. IDs: FR-<JIRA>-<AREA>-01, API-<JIRA>-01, NFR-<JIRA>-<AREA>-01,
@@ -25,6 +36,7 @@ where <JIRA> is the Jira number without the hyphen, e.g. QA1023.
 
 - Find the Jira number in the original. If there is none, or more than one that could be it, ask me. Never invent one.
 - One table row per requirement, starting with its ID. Split a requirement that contains several rules.
+- The original file is <path>. If a table, a picture or a sentence in the text looks incomplete, tell me. Do not repair it by guessing.
 - Keep the meaning and every number of the original. Do not add, remove or correct a requirement.
 - Source: "Given" plus the ID or section in the original, e.g. "Given: 3.2.1".
 - If a priority (P1 to P3) or a testable result is missing, suggest one and mark it [verify].
