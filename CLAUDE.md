@@ -24,7 +24,8 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 - Every test case and bug names its SRS ID and its impacted areas.
 - Create a Jira ticket only after I approve the bug draft.
 - These gates apply to new work. The tests that existed on 29 Dec 2026 stay as they are.
-- Being built in parts: only the formats and rules exist. Until the skills and scripts are there, follow these rules by hand.
+- Being built in parts. Ready: formats, impact mapping, question sheet and SRS lock. Not ready: the skills to write, run and automate test
+  cases and to report bugs. Until then, follow the rules by hand.
 
 ## Credentials
 - Only from `.env` (`BASE_URL`, `TT_EMAIL`, `TT_PASSWORD`); template in `.env.example`.
@@ -55,7 +56,9 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 - The main `README.md` describes only the framework. App details go into `docs/<app>/README.md`.
 - Shared by all apps: `docs/adr/` (one ADR per decision), `docs/ai-review-log.md`, `docs/srs-review-status.md`.
 - AI reviews return findings only; I decide what to apply and log it in `docs/ai-review-log.md`.
-- `docs/srs-review-status.md` records which SRS requirements I approved as reviewed. Run `python scripts/srs_review.py mark` only for IDs I name.
+- `docs/srs-review-status.md` records which SRS requirements I approved as reviewed, and which SRS files are locked. Run
+  `python scripts/srs_review.py mark` only for IDs I name, and `lock` only when I say "lock".
+- Questions for the business analyst: `docs/srs/questions/<name of the SRS file>.md`, format in `docs/templates/srs-questions.md`.
 - Never reuse an ID: give each new app or area its own code (e.g. `FR-PAY-01`).
 - `prompts/` has the prompts for steps without a skill. `prompt.md` is the log of prompts that were really used.
 
@@ -64,7 +67,7 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 - `/test-strategy` — QA strategy draft
 - `/risk-based-testing` — risk ranking / P1 selection
 - `/test-planning` — test plan for a feature, sprint or release
-- `/review-srs` — review only new and changed SRS requirements (findings only)
+- `/review-srs` — review new and changed SRS requirements, impact on all other SRS files, questions for the business analyst
 - `/review-qa-strategy` — senior QA lead review of a QA strategy (findings table only); add the app name, e.g. `/review-qa-strategy shopsphere`
 - `qa-strategy-reviewer` subagent — read-only document reviewer, same table format
 - `/playwright-python` — how to write, fix and review UI + API tests in this repo (project skill)
@@ -88,7 +91,9 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
   4. `python -m pytest tests/api/shop/test_shop_products.py tests/api/shop/test_shop_cart.py tests/api/shop/test_shop_orders.py tests/api/shop/test_shop_security.py`
 - Don't run plain `python -m pytest` or `tests/api`: both apps together go over that limit and fail with 429.
 - `python -m pytest --count=3 <file>` — stability check. Not for tests that send register, login or reset requests themselves: run their file 3 times, one minute apart.
-- `python scripts/srs_review.py` — which SRS requirements are new, changed or already reviewed
+- `python scripts/srs_review.py` — which SRS requirements are new, changed, impacted or already reviewed; fails if a locked SRS was changed
+- `python scripts/excel_tables.py export <file.md>` — a question sheet or test case table as Excel, in `reports/excel/`
+- `python -m pytest scripts` — checks of our own scripts
 - `reports/report.html` — HTML report of the last run; older reports are in `reports/history/`
 
 ## Definition of done (per test)

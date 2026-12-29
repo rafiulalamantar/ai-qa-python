@@ -108,3 +108,81 @@ def test_should_write_nothing_when_marked_id_is_unknown(project: Path):
     before = status_file.read_text(encoding="utf-8")
     assert main(["mark", "API-01", "API-99", "--round", "SRS-R2"], project) == 1
     assert status_file.read_text(encoding="utf-8") == before
+
+
+# ---------- Lock ----------
+
+QUESTIONS = """| No. | SRS ID | Question | Status |
+|---|---|---|---|
+| Q-01 | FR-A-01 | How many? | STATUS |
+"""
+
+
+def lock(root: Path) -> int:
+    return main(["lock", "docs/srs.md"], root)
+
+
+def test_should_lock_when_everything_is_approved(project: Path, capsys):
+    assert lock(project) == 0
+    assert main([], project) == 0
+    assert "docs/srs.md v1.0" in capsys.readouterr().out
+
+
+def test_should_report_error_when_locked_srs_changes(project: Path, capsys):
+    lock(project)
+    write_srs(project, SRS.replace("Example SRS", "Another title"))
+    assert main([], project) == 1
+    assert "changed after it was locked" in capsys.readouterr().err
+
+
+def test_should_report_error_when_locked_srs_is_deleted(project: Path, capsys):
+    (project / "docs" / "srs" / "other.md").write_text("# B (v1.0)\n| FR-B-01 | B | P1 | B |\n", encoding="utf-8")
+    lock(project)
+    (project / "docs" / "srs.md").unlink()
+    assert main([], project) == 1
+    assert "missing" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("line_ending", ["\n", "\r\n"])
+def test_should_stay_locked_when_only_line_endings_differ(project: Path, line_ending: str):
+    lock(project)
+    (project / "docs" / "srs.md").write_text(SRS, encoding="utf-8", newline=line_ending)
+    assert main([], project) == 0
+
+
+def test_should_keep_lock_when_new_srs_is_marked(project: Path):
+    lock(project)
+    new_srs = "# Pay (v1.0)\n| FR-PAY-01 | Pay | P1 | Replaces FR-A-01 |\n"
+    (project / "docs" / "srs" / "payment.md").write_text(new_srs, encoding="utf-8")
+    assert main(["mark", "FR-PAY-01", "--round", "SRS-R2"], project) == 0
+    assert lock(project) == 1, "it is already locked"
+
+
+def test_should_not_lock_when_requirement_is_not_approved(project: Path, capsys):
+    write_srs(project, SRS.replace("| 200 |", "| 201 |"))
+    assert lock(project) == 1
+    assert "Not approved by the owner: API-01" in capsys.readouterr().err
+
+
+def test_should_not_lock_when_requirement_contains_verify(project: Path, capsys):
+    write_srs(project, SRS.replace("| 200 |", "| 200 **[verify code]** |"))
+    main(["mark", "API-01", "--round", "SRS-R2"], project)
+    assert lock(project) == 1
+    assert "Still contain [verify]: API-01" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("status, expected_result", [("Open", 1), ("Answered", 1), ("", 1), ("Closed", 0), ("Removed", 0)])
+def test_should_lock_only_when_questions_are_finished(project: Path, status: str, expected_result: int):
+    folder = project / "docs" / "srs" / "questions"
+    folder.mkdir()
+    (folder / "srs.md").write_text(QUESTIONS.replace("STATUS", status), encoding="utf-8")
+    assert lock(project) == expected_result
+
+
+def test_should_list_tests_of_related_requirement_when_new_srs_names_it(project: Path, capsys):
+    (project / "tests").mkdir()
+    (project / "tests" / "test_login.py").write_text('@pytest.mark.srs("FR-A-01")\n', encoding="utf-8")
+    new_srs = "# Pay (v1.0)\n| FR-PAY-01 | Pay | P1 | Paid | Given: 1 | replaces FR-A-01 |\n"
+    (project / "docs" / "srs" / "payment.md").write_text(new_srs, encoding="utf-8")
+    main([], project)
+    assert "FR-A-01: tests/test_login.py" in capsys.readouterr().out
