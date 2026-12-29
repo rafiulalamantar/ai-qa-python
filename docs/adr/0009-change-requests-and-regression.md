@@ -13,7 +13,7 @@ rule is still valid, and which tests to run, change or delete.
 - `scripts/regression.py` reads these links and shows the impact. It changes nothing; the owner decides what is retired or deleted.
 - Three levels: impacted tests for each change, `p1` before a merge, everything before a release.
 
-The steps are in [docs/workflow.md, section 6](../workflow.md#6-change-requests-and-regression).
+The steps are in [docs/workflow.md, section 6](../workflow.md#6-new-business-change-requests-and-regression).
 
 ## Consequences
 - **Good:** the old SRS stays as proof of what was agreed, and the list of valid rules is never out of date.

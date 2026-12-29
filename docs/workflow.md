@@ -119,7 +119,35 @@ Say: `Delete all data of <jira>`. The AI first shows the list and deletes only a
 - The local branch. **If something was committed, it stays in Git; if it was pushed, it stays on GitHub.** Then ask for help first.
 - Not in this project: the original file, and the chat history of the AI tool
 
-## 6. Change requests and regression
+## 6. New business, change requests and regression
+
+Test cases never come first: every case needs a requirement ID from a locked SRS. So first decide which situation you have:
+
+| Situation | New SRS file? | Test cases |
+|---|---|---|
+| A new feature | Yes | New file and new cases. The old cases stay, and the linked ones run again |
+| An addition to an old feature | Yes, with `extends` | New cases only for the new part. The old cases stay |
+| An old rule changes | Yes, with `replaces` | New cases, and you retire the old ones |
+| A function is removed | Yes, with `removes` | A case that it is gone, and you retire the old ones |
+| The rule exists, but a case was forgotten | No | Add it to the existing file with the next free ID. You approve it |
+
+If the business sends only a Jira ticket or an email, use its text with prompt 01. Missing details become questions for the business analyst.
+
+```mermaid
+flowchart TD
+    new["New business or change request"] --> srs["New SRS file, prompt 01<br/>The old SRS is not touched"]
+    srs --> review["/review-srs: gaps and links to old requirements<br/>You confirm the links"]
+    review --> plan["regression.py plan<br/>Shows the impact, changes nothing"]
+    plan --> gate1{"Gate 1<br/>You: lock"}
+    gate1 --> docs["Update the app documents, short test plan"]
+    docs --> cases["/write-test-cases: only for what is new or different"]
+    cases --> gate2{"Gate 2<br/>You: approve new cases,<br/>retire old ones"}
+    gate2 --> run["Run the new cases and the linked old cases"]
+    run --> gate3{"Gate 3<br/>You: what to automate,<br/>which old tests to change or delete"}
+    gate3 --> current["regression.py current<br/>Nothing old is left: finished"]
+```
+
+### What a change request does to the old tests
 
 **A change request (CR) is a new SRS file.** It goes through the same steps and gates. The old SRS stays locked and unchanged, and nothing is written twice:
 the CR contains only what is new or different, and the column **Related** says what happens to the old requirement.
@@ -133,7 +161,7 @@ the CR contains only what is new or different, and the column **Related** says w
 
 Only a **locked** CR counts. Until then the old rule is valid.
 
-### Steps for a CR
+### Steps for new business or a CR
 1. **SRS:** prompt 01, `/review-srs`, questions. You confirm the links; they are written into Related before you approve the requirements.
 2. **Preview:** `python scripts/regression.py plan QA-1100_001` shows what the CR costs: cases to retire, tests to change, and what to run again.
 3. **Gate 1:** you say "lock". Lock when the change is really decided: from now on the old cases can't be run any more.

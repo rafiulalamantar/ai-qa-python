@@ -21,6 +21,7 @@ silently: write it down first.
 | 10 | `/run-test-cases` | Only approved cases run. You repeat 3 cases by hand and get the same result |  |  |
 | 11 | `/report-bug` | Only confirmed failures are reported, and a developer could repeat the steps |  |  |
 | 12 | **Gate 3:** automation with `/playwright-python` | You are asked first. Only the cases that you chose are automated, and each test gives the same result as the manual run |  |  |
+| 13 | New business or a change request (`docs/workflow.md`, section 6) | `/review-srs` finds the links to the first SRS, `regression.py plan` lists the right cases and tests, and nothing is retired or deleted without your decision |  | Tried only with a made-up example |
 
 ## Finished when
 - Every step has a result and a proof.

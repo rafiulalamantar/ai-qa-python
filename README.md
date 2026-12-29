@@ -30,32 +30,36 @@ A framework for testing web apps with the help of AI, from the first requirement
 
 ```mermaid
 flowchart TD
-    srs["1. SRS<br/><i>given to us</i>"]
-    review["2. AI review and impact on other SRS files<br/>/review-srs"]
+    srs["1. SRS file<br/><i>new app, new business or change request</i>"]
+    review["2. AI review and impact on older requirements<br/>/review-srs, regression.py plan"]
     ba["3. Questions for the business analyst<br/><i>Excel file</i>"]
     gate1{"Gate 1<br/>You: lock the SRS"}
     design["4. System design, test architecture,<br/>QA strategy, test plan"]
     cases["5. Manual test cases with impacted areas<br/>/write-test-cases"]
-    gate2{"Gate 2<br/>You: approve each case"}
-    run["6. The AI runs them in the browser<br/>/run-test-cases"]
+    gate2{"Gate 2<br/>You: approve each case,<br/>retire old ones"}
+    run["6. The AI runs the new cases and<br/>the linked old ones in the browser<br/>/run-test-cases"]
     bugs["7. Bug reports for confirmed failures<br/>/report-bug"]
-    gate3{"Gate 3<br/>You: automate p1, all, chosen or none"}
+    gate3{"Gate 3<br/>You: automate p1, all, chosen or none,<br/>change or delete old tests"}
     auto["8. Automated UI and API tests<br/>/playwright-python"]
+    regression["9. Regression<br/>P1 before a merge, everything before a release"]
 
     srs --> review --> ba --> gate1
     ba -.->|answers| review
     gate1 --> design --> cases --> gate2
     gate2 -.->|change| cases
-    gate2 --> run --> bugs --> gate3 --> auto
+    gate2 --> run --> bugs --> gate3 --> auto --> regression
+    regression -.->|next new business or change request| srs
     classDef gate fill:#fff3cd,stroke:#b8860b,color:#000
     class gate1,gate2,gate3 gate
 ```
 
 **How to read this diagram:** follow the numbers. At a yellow diamond the AI stops and waits for you. A dotted arrow goes back to an earlier step.
+The old cases and tests in the boxes only matter from the second SRS on.
 
 - **The Jira number of the SRS** is in the file name and in every ID: `QA-1023` gives `SRS_QA-1023_001.md` and `FR-QA1023-PAY-01`. So you always see
   which SRS a test case or bug comes from.
-- **A locked SRS never changes.** A change comes as a new file with the next number: `SRS_QA-1023_002.md`.
+- **A locked SRS never changes.** A change comes as a new file: `SRS_QA-1023_002.md`, or `SRS_QA-1100_001.md` if it has its own Jira number.
+  It names the old requirements that it `replaces`, `removes` or `extends`. See [New business or a change request](#when-new-business-or-a-change-request-cr-comes).
 - When the app and the SRS disagree, we don't silently pick one. We log a **possible defect or SRS gap**, and the owner decides.
 
 ### The steps
@@ -76,6 +80,7 @@ of one SRS have the same key, such as `SRS_QA-1023_001.md` and `TC_QA-1023_001_t
 | 7. Bugs | `/report-bug` | `docs/<app>/bugs/`, `docs/<app>/defects.md`, Jira if you want |
 | **Gate 3** | You choose `p1`, `all`, test case IDs or none | — |
 | 8. Automation | `/playwright-python` | `src/`, `tests/`, and the name of the test in the test case |
+| 9. Regression | `regression.py plan` for one change, `pytest -m p1` before a merge, `pytest` before a release | `reports/report.html` |
 
 ### Project folders
 
@@ -209,7 +214,7 @@ A CR is a new SRS file with the same steps and gates. The old SRS is never edite
 3. Lock it, then write, approve and run the new cases. You decide which old cases are retired and which old tests are deleted.
 4. Before a merge: `python -m pytest -m p1`. Before a release: `python -m pytest`, and the manual cases that are not automated.
 
-The complete rules are in [docs/workflow.md, section 6](docs/workflow.md#6-change-requests-and-regression).
+The complete rules are in [docs/workflow.md, section 6](docs/workflow.md#6-new-business-change-requests-and-regression).
 
 **Special cases:** only a part of the SRS is clear, the app is not developed yet, the SRS is confidential, or everything should be deleted again: see
 [docs/workflow.md, section 5](docs/workflow.md#5-special-cases).
