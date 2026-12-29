@@ -1,0 +1,20 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@0.0.88",
+        "--isolated",
+        "--viewport-size",
+        "1280x720",
+        "--timeout-action",
+        "15000",
+        "--codegen",
+        "none",
+        "--output-dir",
+        "reports/mcp"
+      ]
+    }
+  }
+}

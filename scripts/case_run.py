@@ -1,0 +1,132 @@
+"""Choose which manual test cases may be run, and save their results.
+
+    python scripts/case_run.py list shopsphere checkout
+        Show the cases to run: approved, without errors, and not passed yet. Add --all to run passed cases again.
+        Shows also which cases are left out, and why. Changes no files.
+
+    python scripts/case_run.py result TC-S57-01 Fail --actual "4. No toast is shown" --by MCP
+        Save one result in the test case and in docs/test-run-log.md. Refused if the case may not be run.
+"""
+
+import argparse
+import sys
+from datetime import date
+from pathlib import Path
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # so that "python scripts/case_run.py" works
+
+from scripts.case_review import check_files
+from scripts.excel_tables import to_markdown_text, write_rows
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+RESULTS = ["Pass", "Fail", "Blocked"]
+
+LOG_HEADER = """# Test Run Log
+
+> Every run of a manual test case, oldest first. Written by `python scripts/case_run.py result`. The test case itself shows only its last
+> result.
+
+| Date | Test case | Result | Actual result | Run by |
+|---|---|---|---|---|
+"""
+
+
+def why_not(case: dict[str, str], errors: list[str]) -> str:
+    """Return why this case may not be run, or "" if it may."""
+    if case["Review"] != "Approved":
+        return f"it is {case['Review']}, not Approved"
+    if errors:
+        return "; ".join(errors)
+    if case["Automation"].startswith("Only:"):
+        return f"it can only be automated ({case['Automation'].removeprefix('Only:').strip()})"
+    return ""
+
+
+def show_list(root: Path, app: str, area: str | None, include_passed: bool) -> None:
+    """Print the cases to run, P1 first, and the cases that are left out."""
+    tables, errors = check_files(root)
+    to_run = []
+    left_out = []
+    for file, table in tables.items():
+        if file.parent.parent.name != app or (area and file.stem != area):
+            continue
+        file_errors = errors[file.relative_to(root).as_posix()]
+        for case in table.rows:
+            reason = why_not(case, file_errors + errors[case["ID"]])
+            if not reason and case["Status"] == "Pass" and not include_passed:
+                reason = "it passed already (use --all to run it again)"
+            if reason:
+                left_out.append(f"{case['ID']}: {reason}")
+            else:
+                to_run.append(case)
+
+    if not to_run and not left_out:
+        raise ValueError(f"There are no test cases for {app} {area or ''}".strip() + ".")
+    print(f"To run: {len(to_run)}")
+    for case in sorted(to_run, key=lambda case: case["Priority"]):
+        print(f"  {case['ID']} ({case['Priority']}, {case['Status']}): {case['Name']}")
+    print(f"Left out: {len(left_out)}")
+    for line in left_out:
+        print(f"  {line}")
+
+
+def save_result(root: Path, case_id: str, result: str, actual: str, run_by: str) -> None:
+    """Write the result into the test case and add a line to the log."""
+    actual = to_markdown_text(actual)
+    if actual == "":
+        raise ValueError("Say what was really seen: --actual can't be empty.")
+
+    tables, errors = check_files(root)
+    for file, table in tables.items():
+        for case in table.rows:
+            if case["ID"] != case_id:
+                continue
+            reason = why_not(case, errors[file.relative_to(root).as_posix()] + errors[case_id])
+            if reason:
+                raise ValueError(f"{case_id}: no result saved, because {reason}.")
+            case["Status"] = result
+            case["Actual Result"] = actual
+            write_rows(file, table)
+            add_to_log(root, [date.today().isoformat(), case_id, result, actual, to_markdown_text(run_by)])
+            return
+    raise ValueError(f"There is no test case {case_id}.")
+
+
+def add_to_log(root: Path, cells: list[str]) -> None:
+    """Add one line at the end of the log."""
+    log_file = root / "docs" / "test-run-log.md"
+    if not log_file.exists():
+        log_file.write_text(LOG_HEADER, encoding="utf-8")
+    with log_file.open("a", encoding="utf-8") as log:
+        log.write("| " + " | ".join(cells) + " |\n")
+
+
+def main(arguments: list[str] | None = None, root: Path = PROJECT_ROOT) -> int:
+    parser = argparse.ArgumentParser(description="Choose the manual test cases to run and save their results.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    list_parser = commands.add_parser("list", help="show which cases may be run")
+    list_parser.add_argument("app", help="for example shopsphere")
+    list_parser.add_argument("area", nargs="?", help="for example checkout; without it: all areas")
+    list_parser.add_argument("--all", action="store_true", help="also cases that passed already")
+    result_parser = commands.add_parser("result", help="save the result of one case")
+    result_parser.add_argument("id", metavar="TEST_CASE_ID")
+    result_parser.add_argument("result", choices=RESULTS)
+    result_parser.add_argument("--actual", required=True, help="what was really seen")
+    result_parser.add_argument("--by", default="MCP", help="who ran it, for example MCP or a name")
+    options = parser.parse_args(arguments)
+
+    try:
+        if options.command == "list":
+            show_list(root, options.app, options.area, options.all)
+        else:
+            save_result(root, options.id, options.result, options.actual, options.by)
+            print(f"Saved: {options.id} {options.result}")
+    except (OSError, ValueError) as error:
+        print(f"Error: {error}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

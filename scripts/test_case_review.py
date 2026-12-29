@@ -4,14 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from scripts import case_review, srs_review
+from scripts import case_review
 from scripts.excel_tables import read_table, write_rows
-
-SRS = """# Shop (v1.0)
-| FR-A-01 | Buy | P1 | Order is created |
-| FR-A-02 | Look | P2 | List is shown |
-| FR-A-03 | Pay | P1 | Paid |
-"""
 
 HEADER = "# Test cases: Shop, checkout\n\nSRS: docs/srs/shop.md, version v1.0\n\n"
 
@@ -34,15 +28,10 @@ GOOD_CASE = {
 
 
 @pytest.fixture
-def project(tmp_path: Path) -> Path:
+def project(locked_project: Path) -> Path:
     """A small project with a locked SRS and one good test case."""
-    (tmp_path / "docs" / "srs").mkdir(parents=True)
-    (tmp_path / "docs" / "shop" / "test-cases").mkdir(parents=True)
-    (tmp_path / "docs" / "srs" / "shop.md").write_text(SRS, encoding="utf-8")
-    srs_review.main(["mark", "FR-A-01", "FR-A-02", "FR-A-03", "--round", "R1"], tmp_path)
-    assert srs_review.main(["lock", "docs/srs/shop.md"], tmp_path) == 0
-    write_cases(tmp_path, [GOOD_CASE])
-    return tmp_path
+    write_cases(locked_project, [GOOD_CASE])
+    return locked_project
 
 
 def case_file(root: Path) -> Path:

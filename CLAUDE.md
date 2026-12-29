@@ -24,8 +24,8 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 - Every test case and bug names its SRS ID and its impacted areas.
 - Create a Jira ticket only after I approve the bug draft.
 - These gates apply to new work. The tests that existed on 29 Dec 2026 stay as they are.
-- Being built in parts. Ready: SRS impact, question sheet, SRS lock, writing and reviewing test cases. Not ready: the skills to run and
-  automate test cases and to report bugs. Until then, follow the rules by hand.
+- Being built in parts. Ready: SRS impact, question sheet, SRS lock, writing, reviewing and running test cases. Not ready: the skills to
+  report bugs and to automate test cases. Until then, follow the rules by hand.
 
 ## Credentials
 - Only from `.env` (`BASE_URL`, `TT_EMAIL`, `TT_PASSWORD`); template in `.env.example`.
@@ -59,6 +59,7 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 - `docs/srs-review-status.md` records which SRS requirements I approved as reviewed, and which SRS files are locked. Run
   `python scripts/srs_review.py mark` only for IDs I name, and `lock` only when I say "lock".
 - `docs/test-case-review-status.md` records my decisions about test cases. Run `python scripts/case_review.py mark` only for IDs I name.
+- `docs/test-run-log.md` is the history of all manual runs, written by `python scripts/case_run.py result`. Never write results by hand.
 - Questions for the business analyst: `docs/srs/questions/<name of the SRS file>.md`, format in `docs/templates/srs-questions.md`.
 - Never reuse an ID: give each new app or area its own code (e.g. `FR-PAY-01`).
 - `prompts/` has the prompts for steps without a skill. `prompt.md` is the log of prompts that were really used.
@@ -70,6 +71,7 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 - `/test-planning` — test plan for a feature, sprint or release
 - `/review-srs` — review new and changed SRS requirements, impact on all other SRS files, questions for the business analyst
 - `/write-test-cases` — manual test cases with impacted areas, from a locked SRS, e.g. `/write-test-cases shopsphere checkout`
+- `/run-test-cases` — runs approved test cases in the browser through Playwright MCP, e.g. `/run-test-cases shopsphere checkout`
 - `test-case-reviewer` subagent — read-only review of manual test cases before I see them
 - `/review-qa-strategy` — senior QA lead review of a QA strategy (findings table only); add the app name, e.g. `/review-qa-strategy shopsphere`
 - `qa-strategy-reviewer` subagent — read-only document reviewer, same table format
@@ -96,8 +98,10 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 - `python -m pytest --count=3 <file>` — stability check. Not for tests that send register, login or reset requests themselves: run their file 3 times, one minute apart.
 - `python scripts/srs_review.py` — which SRS requirements are new, changed, impacted or already reviewed; fails if a locked SRS was changed
 - `python scripts/case_review.py` — checks the manual test cases and shows P1 requirements without one
+- `python scripts/case_run.py list <app> <area>` — which test cases may be run, and why others may not
 - `python scripts/excel_tables.py export <file.md>` — a question sheet or test case table as Excel, in `reports/excel/`
 - `python -m pytest scripts` — checks of our own scripts
+- Playwright MCP: settings in `.mcp.json`, needs Node.js 20 or later and Chrome. Screenshots go to `reports/mcp/`
 - `reports/report.html` — HTML report of the last run; older reports are in `reports/history/`
 
 ## Definition of done (per test)
