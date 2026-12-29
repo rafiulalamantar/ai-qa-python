@@ -31,7 +31,7 @@ Test plan: docs/<app>/test-plan.md, cases <first ID> to <last ID>
 | **Status** | `Not Run`, `Pass`, `Fail` or `Blocked` |
 | **Actual Result** | What really happened. Required for `Fail` and `Blocked` |
 | **Impacted Areas** | Other areas that this action can change, with their SRS IDs. "None" if there are none |
-| **Review** | `Draft`, `Approved`, `Rejected` or `Retired`. **Only the owner's decision changes it** |
+| **Review** | `Draft`, `Approved`, `Rejected` or `Retired`. **Only the owner's decision changes it**, with `python scripts/case_review.py mark` |
 | **Automation** | `No`, `Yes: <test name>`, or `Only: <reason>` for a check that can't be run by hand or MCP |
 
 The columns Feature to Actual Result are the team's own pattern. The others connect a case with the SRS, the reviews and the automation.
@@ -44,6 +44,9 @@ The columns Feature to Actual Result are the team's own pattern. The others conn
 - **The case can be repeated:** it prepares its own data and does not need another case to run first.
 - **A changed case goes back to `Draft`** and `Not Run`, except when only Status, Actual Result or Automation changed.
 - Use `<br>` for a new line inside a cell. Don't use the character `|` in a cell.
+
+Check the file with `python scripts/case_review.py`. It finds missing cells, wrong IDs, vague results and cases that were changed after the
+approval.
 
 ## Example
 

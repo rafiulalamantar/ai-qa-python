@@ -34,7 +34,7 @@ Create actionable test plans for sprints and releases. A test plan answers four 
 
 ## Discovery Questions
 
-Before writing a test plan, gather context. Read `CLAUDE.md`, `docs/srs/<app>.md` and the files in `docs/<app>/` first (above all `qa-strategy.md` and `test-architecture.md`). Use them as the foundation and skip questions already answered there. If the app is not named, ask which one. Save the result in `docs/<app>/test-plan.md`.
+Before writing a test plan, gather context. Read `CLAUDE.md`, `docs/srs/<app>.md` and the files in `docs/<app>/` first (above all `qa-strategy.md` and `test-architecture.md`). Use them as the foundation and skip questions already answered there. If the app is not named, ask which one. Save the result in `docs/<app>/test-plan.md`. In this repository the plan says **what** to test, in one line per check with its own ID (`TC-...`). The steps, test data and expected results are written later with `/write-test-cases`.
 
 ### Scope
 
