@@ -53,4 +53,6 @@ P1 = must work for release · P2 = important · P3 = nice to have
 `<JIRA>` in an ID is the Jira number without the hyphen: `QA-1023` becomes `FR-QA1023-PAY-01`. The lock is refused if the number is missing
 or wrong. A second SRS with the same Jira number is `SRS_QA-1023_002.md`, and its IDs continue the numbers of the first.
 
+**A change request** uses the same layout, with only the new and changed rules. Related then names the old ones: `replaces`, `removes`, `extends` or `depends on`.
+
 The columns Source and Related are explained in [prompt 01](../../prompts/01-write-srs.md).

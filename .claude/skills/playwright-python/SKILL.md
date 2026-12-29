@@ -15,6 +15,19 @@ that your app needs. Accounts, limits and status codes of the app are in `docs/<
 2. Check `src/pages/`, the API client of the app and `conftest.py` for something to reuse.
 3. Confirm locators on the real page. Mark what you could not confirm with `[verify]`.
 
+## After a change request
+Run `python scripts/regression.py plan <key>` and show the list of automated tests to the owner. **Change or delete a test only after the owner decided.**
+
+| Old requirement | Its test |
+|---|---|
+| Replaced | Change it to the new rule: new ID in the name, docstring and `srs` marker. If nothing of it fits, delete it and write a new one |
+| Removed | Delete it. Remove page object methods and fixtures that nothing uses any more |
+| Extended, or another one depends on it | Keep it and run it. Add a new test for the new part |
+
+- Change the existing page object and API client. Never make a second copy for a new version.
+- An unchanged requirement whose test fails now is a possible defect of the change. Never adapt the test to make it pass.
+- At the end, run the command that the script printed, then `python -m pytest -m p1`. `python scripts/regression.py current` must report no old tests.
+
 ## Which fixture
 
 | Need | Fixture |

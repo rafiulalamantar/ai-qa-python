@@ -2,7 +2,7 @@
 name: review-srs
 description: Review only the new and changed requirements in the SRS files, skipping those already reviewed. Finds gaps, maps the impact of a new SRS on all existing ones, and prepares questions for the business analyst. Never edits an SRS. Use when asked to review the SRS, review a new SRS file, find impacted areas, or find what changed since the last SRS review.
 argument-hint: "[file or area, e.g. docs/srs/SRS_QA-1023_001.md or QA-1023]"
-allowed-tools: Read, Grep, Glob, Bash(python scripts/srs_review.py)
+allowed-tools: Read, Grep, Glob, Bash(python scripts/srs_review.py), Bash(python scripts/regression.py *)
 ---
 
 # Review SRS
@@ -31,7 +31,8 @@ Do this for every NEW or CHANGED requirement. A new SRS usually does not name ou
 1. Read **every** other file in `docs/srs/`, also the UNCHANGED requirements and section 6 (known differences).
 2. Compare each requirement with the older ones on five points: the same **data**, the same **action**, the same **page or endpoint**,
    the same **rule or limit**, the same **user or permission**.
-3. Name the link: `conflicts with`, `replaces`, `extends`, `depends on` or `duplicates`.
+3. Name the link: `conflicts with`, `replaces`, `removes`, `extends`, `depends on` or `duplicates`. A replaced requirement is not valid after the lock, so
+   use `replaces` only if **nothing** of the old rule stays true. If a part stays, ask the owner: `extends`, or a new row for that part too.
 4. For each impacted requirement, search its ID in `tests/`, `docs/<app>/test-plans/`, `docs/<app>/test-cases/` and `docs/<app>/defects.md`.
 5. A `conflicts with` link is also a gap. Ask the business analyst which rule is right; the answer may turn it into `replaces`.
 
@@ -78,7 +79,9 @@ Stop and wait for the owner. Do the next steps only when the owner asks for them
    **No answers, or only "as per SRS"?** Say how many questions this really closes: the ones where the SRS is clear. Never fill in the rest yourself.
    Offer the owner the split in `docs/workflow.md`, section 5.
 3. **Update the SRS:** only with prompt A or C in `prompts/04-apply-decisions.md`.
-4. **Lock:** only when the owner says "lock". Run `python scripts/srs_review.py lock <SRS file>` and show the result. If it is refused,
+4. **Change request or second SRS:** when the confirmed links are in the column Related, run `python scripts/regression.py plan <key>` and show the
+   result before the owner decides about the lock. Name links that you expected and that are missing there.
+5. **Lock:** only when the owner says "lock". Run `python scripts/srs_review.py lock <SRS file>` and show the result. If it is refused,
    show the reasons. Never remove a `[verify]`, close a question or approve a requirement only to make the lock work.
 
 Severity: `Critical` | `High` | `Medium` | `Low`

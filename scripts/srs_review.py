@@ -10,7 +10,7 @@
     python scripts/srs_review.py lock docs/srs/SRS_QA-1023_001.md
         Lock an SRS after the owner said "lock". From then on, every change to the file is reported as an error.
         Refused while a requirement is not approved, contains [verify], or a question to the business analyst is open.
-        Refused also if the file name, the Jira number and the IDs do not fit together.
+        Refused also if the file name, the Jira number and the IDs do not fit together, or if a link in the column Related is wrong.
 
 SRS files: every file in docs/srs/, named SRS_<Jira number>_<001, 002, ...>.md. An ID may exist only once across all of them.
 """
@@ -39,6 +39,9 @@ LOCK_ROW = re.compile(r"^\|\s*(docs/\S+\.md)\s*\|\s*(\S+)\s*\|\s*(\S+)\s*\|\s*(\
 # The name of an SRS file, and the line in the file with the same Jira number: Jira: QA-1023
 SRS_NAME = re.compile(r"SRS_([A-Z][A-Z0-9]*-\d+)_\d{3}\.md")
 JIRA_LINE = re.compile(r"^Jira: ([A-Z][A-Z0-9]*-\d+)\s*$", re.MULTILINE)
+
+# A link to an older requirement, in the last column of a row: replaces FR-QA1023-PAY-10; extends FR-QA1023-PAY-11, FR-QA1023-PAY-12
+LINK = re.compile(rf"(replaces|removes|extends|depends on|conflicts with|duplicates)\s+({ID_PATTERN}(?:\s*,\s*{ID_PATTERN})*)")
 
 REVIEWED = "Reviewed"
 OPEN_QUESTION = "Open question"
@@ -134,6 +137,44 @@ def find_name_problems(file: Path, srs_ids: list[str]) -> list[str]:
     if wrong_ids:
         problems.append(f"{file.name}: {code} is missing in {', '.join(wrong_ids)}")
     return problems
+
+
+def read_links(requirements: dict[str, dict]) -> list[tuple[str, str, str]]:
+    """Return every link of the column Related as (new ID, word, old ID), such as ("FR-QA1100-PAY-01", "replaces", "FR-QA1023-PAY-10")."""
+    links = []
+    for new_id, requirement in requirements.items():
+        related_cell = requirement["text"].split("|")[-1]
+        for word, old_ids in LINK.findall(related_cell):
+            for old_id in re.findall(ID_PATTERN, old_ids):
+                links.append((new_id, word, old_id))
+    return links
+
+
+def find_link_problems(requirements: dict[str, dict], file: Path) -> list[str]:
+    """Return the links of one SRS file that can't be right."""
+    problems = []
+    for new_id, word, old_id in read_links(requirements):
+        if requirements[new_id]["file"].resolve() != file.resolve():
+            continue
+        if old_id not in requirements:
+            problems.append(f"{new_id} {word} {old_id}, which does not exist")
+        elif old_id == new_id:
+            problems.append(f"{new_id} {word} itself")
+        elif word == "conflicts with":
+            problems.append(f"{new_id} conflicts with {old_id}. The business analyst has to decide which one is right")
+        elif word in ("replaces", "removes") and requirements[old_id]["file"] == requirements[new_id]["file"]:
+            problems.append(f"{new_id} {word} {old_id} of the same file. Correct the old one, because the file is not locked yet")
+    return problems
+
+
+def find_outdated(root: Path, requirements: dict[str, dict], locks: dict[str, dict]) -> dict[str, str]:
+    """Return the requirements that are not valid any more, as {old ID: new ID}. Only a locked SRS can replace or remove one."""
+    outdated = {}
+    for new_id, word, old_id in read_links(requirements):
+        file = requirements[new_id]["file"].relative_to(root).as_posix()
+        if word in ("replaces", "removes") and file in locks:
+            outdated[old_id] = new_id
+    return outdated
 
 
 def read_status(status_file: Path) -> dict[str, dict]:
@@ -343,6 +384,8 @@ def lock_srs(root: Path, srs_file: Path, requirements: dict, status: dict, locks
         reasons.append(f"  Open questions: {', '.join(open_questions)}")
     for problem in find_name_problems(srs_file, list(own_requirements)):
         reasons.append(f"  Name: {problem}")
+    for problem in find_link_problems(requirements, srs_file):
+        reasons.append(f"  Related: {problem}")
     if reasons:
         raise ValueError(f"{name} can't be locked yet.\n" + "\n".join(reasons))
 

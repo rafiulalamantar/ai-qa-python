@@ -23,7 +23,15 @@ if __package__ in (None, ""):
 
 from scripts.excel_tables import Table, read_table, write_rows
 from scripts.settings import Settings, read_settings
-from scripts.srs_review import ID_PATTERN, find_broken_locks, find_srs_files, make_fingerprint, read_locks, read_requirements
+from scripts.srs_review import (
+    ID_PATTERN,
+    find_broken_locks,
+    find_outdated,
+    find_srs_files,
+    make_fingerprint,
+    read_locks,
+    read_requirements,
+)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
@@ -143,6 +151,12 @@ def check_requirements(
         if case["Priority"] != highest:
             errors.append(f"priority {case['Priority']}, but the SRS says {highest}")
 
+    # A change request replaced the requirement, so the case would test a rule that is not valid any more.
+    if case["Review"] in ("Draft", "Approved"):
+        for srs_id in srs_ids:
+            if srs_id in requirements and requirements[srs_id].get("replaced_by"):
+                errors.append(f"{srs_id} was replaced by {requirements[srs_id]['replaced_by']}: retire or change the case")
+
     for srs_id in re.findall(ID_PATTERN, case["Impacted Areas"]):
         if srs_id not in requirements:
             errors.append(f"impacted area {srs_id} is not in the SRS")
@@ -206,10 +220,12 @@ def check_srs_line(file: Path, locks: dict[str, dict]) -> tuple[str, list[str]]:
 
 
 def load_requirements(root: Path) -> dict[str, dict]:
-    """Return all requirements, each with the name of its SRS file."""
+    """Return all requirements, each with the name of its SRS file and the ID that replaced it, or ""."""
     requirements = read_requirements(find_srs_files(root))
-    for requirement in requirements.values():
+    outdated = find_outdated(root, requirements, read_locks(root / "docs" / "srs-review-status.md"))
+    for srs_id, requirement in requirements.items():
         requirement["name"] = requirement["file"].relative_to(root).as_posix()
+        requirement["replaced_by"] = outdated.get(srs_id, "")
     return requirements
 
 
@@ -256,6 +272,8 @@ def find_uncovered(root: Path, tables: dict[Path, Table]) -> list[str]:
 
     uncovered = []
     for srs_id, requirement in load_requirements(root).items():
+        if requirement["replaced_by"]:
+            continue
         if requirement["name"] in srs_files and get_priority(requirement, priorities) == priorities[0] and srs_id not in covered:
             uncovered.append(srs_id)
     return uncovered

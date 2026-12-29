@@ -95,7 +95,7 @@ docs/adr/                 technical decisions, one file per decision
 docs/ai-review-log.md     review findings and your decisions
 docs/*-review-status.md   what you approved and locked; written by the scripts
 docs/workflow-trial.md    does every step work as designed?
-scripts/                  converts the SRS, and checks locks, approvals and results
+scripts/                  converts the SRS, checks locks, approvals and results, and shows the impact of a change
 src/api/                  one API client per app, and endpoints.py with all paths
 src/pages/<app>/          page objects
 src/data/, src/utils/     test data, small helpers, .env loader
@@ -114,6 +114,7 @@ An AI can forget a rule, misread it, or say "done" when it is not. A script give
 | `srs_review.py` | Nobody notices that a locked SRS was changed, or which requirements are new |
 | `case_review.py` | A test case can be changed after you approved it |
 | `case_run.py` | The AI can run cases that you did not approve, or lose old results |
+| `regression.py` | After a change request, old test cases and tests stay in use although their rule is not valid any more |
 | `settings.py` | The other scripts can't read `docs/settings.md` |
 | `excel_tables.py` | No Excel files for the business analyst and for your review, and answers copied by hand or overwritten |
 
@@ -185,6 +186,30 @@ Replace `<app>` with a short name, such as `bank`, `<jira>` with the Jira number
 10. **Bugs:** `/report-bug <IDs of the failures that you confirm>`
 11. **Gate 3:** answer `p1`, `all`, chosen IDs or none.
 12. **Automate:** `/playwright-python automate <the IDs that you chose>`
+
+### When new business or a change request (CR) comes
+
+Test cases never come first: every case needs a requirement ID from a locked SRS.
+
+| Situation | New SRS file? | Test cases |
+|---|---|---|
+| A new feature | Yes | New file and new cases. The old cases stay, and the linked ones run again |
+| An addition to an old feature | Yes, with `extends` | New cases only for the new part. The old cases stay |
+| An old rule changes | Yes, with `replaces` | New cases, and you retire the old ones |
+| A function is removed | Yes, with `removes` | A case that it is gone, and you retire the old ones |
+| The rule exists, but a case was forgotten | No | Add it to the existing file with the next free ID. You approve it |
+
+If the business sends only a Jira ticket or an email, use its text with prompt 01. Missing details become questions for the business analyst.
+
+
+A CR is a new SRS file with the same steps and gates. The old SRS is never edited; the new one says what it `replaces`, `removes` or `extends`.
+
+1. Steps 2 to 4 above. You confirm the links to the old requirements.
+2. `python scripts/regression.py plan <jira>_<number>` shows the old test cases to retire, the old tests to change, and what to run again.
+3. Lock it, then write, approve and run the new cases. You decide which old cases are retired and which old tests are deleted.
+4. Before a merge: `python -m pytest -m p1`. Before a release: `python -m pytest`, and the manual cases that are not automated.
+
+The complete rules are in [docs/workflow.md, section 6](docs/workflow.md#6-change-requests-and-regression).
 
 **Special cases:** only a part of the SRS is clear, the app is not developed yet, the SRS is confidential, or everything should be deleted again: see
 [docs/workflow.md, section 5](docs/workflow.md#5-special-cases).
@@ -488,7 +513,7 @@ python scripts/srs_review.py lock docs/srs/SRS_QA-1023_001.md
 1. Shows what is new, changed or already reviewed. It changes nothing.
 2. Saves that the owner approved these requirements in round SRS-R1.
 3. The same, but a question about the requirement is still open.
-4. Locks the SRS. Refused while something is open or not approved, or the file name, Jira number and IDs don't fit together.
+4. Locks the SRS. Refused while something is open or not approved, a link in Related is wrong, or the file name, Jira number and IDs don't fit together.
 
 Run `mark` only after a person has approved the review, and `lock` only after the owner said "lock".
 
@@ -547,6 +572,8 @@ The settings of Playwright MCP are in [.mcp.json](.mcp.json). Other tools need t
 | `python scripts/srs_review.py` | Which requirements are new, changed, impacted or reviewed, and which SRS files are locked |
 | `python scripts/case_review.py` | Checks the test cases and shows P1 requirements without one |
 | `python scripts/case_run.py list <app> <area>` | Which test cases may be run, and why others may not |
+| `python scripts/regression.py plan <jira>_<number>` | What a CR or new SRS means for older test cases and tests, and what to run again. Changes nothing |
+| `python scripts/regression.py current` | Which requirements are valid today, and which old cases and tests are left |
 | `python scripts/excel_tables.py export <file.md>` | Writes a question sheet or a test case table to Excel |
 | `python scripts/excel_tables.py export-cases <app> <jira>_<number>` | All test cases of one SRS in one Excel file, with columns for your decision |
 | `python scripts/excel_tables.py read-decisions <app> <jira>_<number>` | Shows the decisions that you wrote into that file |
@@ -571,6 +598,8 @@ The settings of Playwright MCP are in [.mcp.json](.mcp.json). Other tools need t
 | **SRS** | Software Requirements Specification: the numbered list of what the app must do. The **source of truth** |
 | **Jira number** | The number of the Jira ticket of an SRS, such as `QA-1023` |
 | **Key** | Jira number and running number, such as `QA-1023_001`. It is in the name of every file of one SRS |
+| **Change request (CR)** | A change of something that was agreed before. Here: a new SRS file that names the old requirements |
+| **Regression** | Running older tests again to see that a change broke nothing |
 | **Requirement ID** | `FR-*` = functional, `API-*` = REST API, `NFR-*` = non-functional (speed, security, accessibility) |
 | **P1 / P2 / P3** | Priority: P1 must work for release, P2 is important, P3 is nice to have |
 | **Gate** | A point where the AI stops and waits for your decision |

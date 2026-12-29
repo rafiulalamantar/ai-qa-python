@@ -2,7 +2,7 @@
 name: run-test-cases
 description: Run approved manual test cases of an app step by step in a real browser through Playwright MCP, save Pass, Fail or Blocked with screenshots, and report the results. Never runs a case that the owner has not approved, and does not write automated tests. Use when asked to run or repeat manual test cases.
 argument-hint: "[app] [area or test case IDs, e.g. bank transfer]"
-allowed-tools: Read, Grep, Glob, Bash(python scripts/case_run.py *), Bash(python scripts/case_review.py), mcp__playwright__browser_navigate, mcp__playwright__browser_navigate_back, mcp__playwright__browser_snapshot, mcp__playwright__browser_find, mcp__playwright__browser_click, mcp__playwright__browser_type, mcp__playwright__browser_fill_form, mcp__playwright__browser_select_option, mcp__playwright__browser_press_key, mcp__playwright__browser_hover, mcp__playwright__browser_tabs, mcp__playwright__browser_wait_for, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_network_requests, mcp__playwright__browser_close
+allowed-tools: Read, Grep, Glob, Bash(python scripts/case_run.py *), Bash(python scripts/case_review.py), Bash(python scripts/regression.py *), mcp__playwright__browser_navigate, mcp__playwright__browser_navigate_back, mcp__playwright__browser_snapshot, mcp__playwright__browser_find, mcp__playwright__browser_click, mcp__playwright__browser_type, mcp__playwright__browser_fill_form, mcp__playwright__browser_select_option, mcp__playwright__browser_press_key, mcp__playwright__browser_hover, mcp__playwright__browser_tabs, mcp__playwright__browser_wait_for, mcp__playwright__browser_take_screenshot, mcp__playwright__browser_network_requests, mcp__playwright__browser_close
 ---
 
 # Run manual test cases
@@ -14,6 +14,8 @@ Asked for: `$ARGUMENTS`. If the app is missing, ask.
 ## 1. Check that you may start
 1. Run `python scripts/case_run.py list <app> <area>`. Run **only** the cases under "To run", in that order, or the IDs that the owner named
    if they are in that list. If the list is empty, show the reasons and stop.
+   **Regression for a change request:** run `python scripts/regression.py plan <key>` and take the IDs under "TEST CASES to run again" too. **Before a
+   release:** `python scripts/case_run.py list <app> --all`. Leave out the automated ones only if the owner agrees.
 2. The tools `mcp__playwright__browser_*` must be available. If not, say: "Start your AI tool again in this project and approve the
    `playwright` server. `README.md` shows how to add it", and stop. Don't use another tool without asking.
 3. Read the test cases, the "Limits" in `docs/<app>/test-architecture.md`, and `docs/<app>/defects.md` for known defects.

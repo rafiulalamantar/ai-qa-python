@@ -103,3 +103,11 @@ please take necessary input which area we need to improve. make improve to new b
 ```
 Result: one Excel file for the review of all test cases, protected answers and decisions, special cases in `docs/workflow.md`, better prompts and skills. All data of the
 trial SRS was deleted.
+
+## 33. Change requests and regression (29 Dec 2026)
+
+```
+You act as a Principle QA Engineer. start the regression improvement on a new branch. what would be the best solution for this becasue day by day new new srs coming
+updated md added system do code. for change request update CR.
+```
+Result: `scripts/regression.py`, `docs/workflow.md` section 6 and ADR-0009. The lock also checks the links in the column Related.

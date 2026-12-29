@@ -17,6 +17,9 @@ Flow: SRS -> BA questions -> **SRS lock** -> system design -> architecture + ADR
 - Report any app vs SRS difference as "possible defect or SRS gap" — do not silently pick a side.
 - **A locked SRS never changes**, also not when asked: say that it is locked. A change comes as a new SRS file with new IDs, and names the
   requirements it replaces.
+- **A change request (CR) is such a new SRS file.** Its column Related says `replaces`, `removes`, `extends` or `depends on` with the old ID. Steps and
+  regression: `docs/workflow.md`, section 6. A requirement is valid until a locked SRS replaces or removes it.
+- Never retire a case or delete a test of a replaced requirement on your own: show me the list and wait.
 
 ## The three gates (`docs/adr/0004-manual-test-cases-before-automation.md`)
 Stop at each gate and wait for my decision. Never pass a gate on your own.
@@ -94,13 +97,15 @@ Stop at each gate and wait for my decision. Never pass a gate on your own.
 
 ## Commands
 - `python -m venv .venv`, activate it, then `pip install -r requirements.txt` / `python -m playwright install` — setup
-- `python -m pytest tests/api/<app>` or `tests/ui/<app>` — tests of one app. There are none yet. If the app limits logins or requests, write the
+- `python -m pytest tests/api/<app>` or `tests/ui/<app>` — tests of one app; `-m p1` before a merge, everything before a release. There are none yet. If the app limits logins or requests, write the
   order of the runs into `docs/<app>/README.md`
 - `python -m pytest --count=3 <file>` — stability check. Not for tests that send register, login or reset requests themselves: run their file 3 times, one minute apart.
 - `python scripts/srs_to_markdown.py <file>` — Word, PDF, Excel or HTML as Markdown text, in `reports/srs/`
 - `python scripts/srs_review.py` — which SRS requirements are new, changed, impacted or already reviewed; fails if a locked SRS was changed
 - `python scripts/case_review.py` — checks the manual test cases and shows P1 requirements without one
 - `python scripts/case_run.py list <app> <area>` — which test cases may be run, and why others may not
+- `python scripts/regression.py plan <jira>_<number>` — what a new SRS or CR means for older cases and tests, and what to run again; `current` shows which
+  requirements are valid today, and fails while a case or test of a replaced one is left
 - `python scripts/excel_tables.py export <file.md>` — a table as Excel: a question sheet in `docs/srs/questions/`, others in `reports/excel/`
 - `python scripts/excel_tables.py export-cases <app> <jira>_<number>` — all test cases of one SRS in one Excel file for my review; `read-decisions` shows
   what I wrote into it. Decisions in the file count only after I say that I am finished

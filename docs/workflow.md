@@ -85,6 +85,8 @@ tests/
 |---|---|
 | Name of the SRS file, its Jira number and its IDs (before the lock) | Names of test plans and bug reports |
 | Name of the test case file, and that it belongs to a locked SRS (before the approval) | That the documents of the app were updated |
+| Links in the column Related: the old ID exists, and no conflict is left (before the lock) | That a link is missing: only `/review-srs` and you can find that |
+| Test cases and automated tests that still belong to a replaced requirement | That the text of an older test case still fits the changed page |
 
 ## 5. Special cases
 
@@ -116,3 +118,43 @@ Say: `Delete all data of <jira>`. The AI first shows the list and deletes only a
 - Rows in `docs/ai-review-log.md`, `docs/srs-review-status.md`, `docs/test-case-review-status.md`, `docs/test-run-log.md` and `docs/workflow-trial.md`
 - The local branch. **If something was committed, it stays in Git; if it was pushed, it stays on GitHub.** Then ask for help first.
 - Not in this project: the original file, and the chat history of the AI tool
+
+## 6. Change requests and regression
+
+**A change request (CR) is a new SRS file.** It goes through the same steps and gates. The old SRS stays locked and unchanged, and nothing is written twice:
+the CR contains only what is new or different, and the column **Related** says what happens to the old requirement.
+
+| The CR... | Related column of the new requirement | Old test case | Old automated test |
+|---|---|---|---|
+| adds something new | empty, or `depends on FR-QA1023-PAY-10` | Stays, runs again if there is a link | Stays, runs again if there is a link |
+| adds to an old rule, which stays true | `extends FR-QA1023-PAY-10` | Stays, runs again. New cases only for the new part | Stays, runs again |
+| changes an old rule | `replaces FR-QA1023-PAY-10` | You set it to `Retired`. New case with a new ID | Change it to the new ID, or delete it |
+| removes a function | `removes FR-QA1023-PAY-10`; the new row says what the user sees now | You set it to `Retired` | Delete it |
+
+Only a **locked** CR counts. Until then the old rule is valid.
+
+### Steps for a CR
+1. **SRS:** prompt 01, `/review-srs`, questions. You confirm the links; they are written into Related before you approve the requirements.
+2. **Preview:** `python scripts/regression.py plan QA-1100_001` shows what the CR costs: cases to retire, tests to change, and what to run again.
+3. **Gate 1:** you say "lock". Lock when the change is really decided: from now on the old cases can't be run any more.
+4. **Documents:** update the app documents that the CR changes. Write a short test plan with the output of step 2.
+5. **Test cases:** `/write-test-cases` for the CR. Then **gate 2:** you approve the new cases and name the old ones to retire.
+6. **Run**, when the change is in the app: the new cases and the cases under "TEST CASES to run again".
+7. **Gate 3:** you choose what to automate, and decide about each automated test of a replaced requirement.
+8. **Finished** when `python scripts/regression.py current` reports no old cases and no old tests, and the full regression passes.
+
+### Which regression, and when
+
+| When | What | Command |
+|---|---|---|
+| For every CR or new SRS | Impacted: only what is linked to it | `python scripts/regression.py plan <key>` lists the cases and gives the command |
+| Before a merge into `main` | The most important tests of all apps | `python -m pytest -m p1` |
+| Before a release | Everything | `python -m pytest`, and the approved cases that are not automated: `python scripts/case_run.py list <app> --all` |
+
+The impacted run is only as good as the links. **The full run before a release finds what a missing link hides**, so never skip it.
+
+### Keep it small
+- **One set of page objects and one API client per app**, not per SRS. A CR changes the existing ones; Git keeps the old version.
+- No copies such as `test_transfer_v2.py`. If a released version is needed again, use its Git tag, for example `bank-v1.0`.
+- A P1 case that is run by hand in every regression is the best choice at gate 3.
+- **Which rules are valid today?** `python scripts/regression.py current`. Don't write this list by hand.

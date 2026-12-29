@@ -2,7 +2,7 @@
 name: write-test-cases
 description: Write detailed manual test cases with steps, test data, expected results and impacted areas for one area of an app, from its locked SRS. The cases are drafts for the owner's review; it does not run or automate them. Use when asked to write, change or extend manual test cases.
 argument-hint: "[app] [area or test plan IDs, e.g. bank transfer]"
-allowed-tools: Read, Grep, Glob, Bash(python scripts/srs_review.py), Bash(python scripts/case_review.py)
+allowed-tools: Read, Grep, Glob, Bash(python scripts/srs_review.py), Bash(python scripts/case_review.py), Bash(python scripts/regression.py *)
 ---
 
 # Write manual test cases
@@ -27,6 +27,11 @@ For each action, ask: which data does it change, and where else is that data sho
 cart count, the order history and the CSV file. Use the Related column and requirements that mention the same data. Then:
 - check the impacted area in the expected result of the case, **or**
 - write a separate regression case for it, if it needs more than one or two steps.
+
+**Does the Related column name older requirements (a change request)?** Run `python scripts/regression.py plan <key>`:
+- `replaces`, `removes`: write new cases with new IDs in the file of the new SRS. Use the old case as a model, but never edit it.
+- `extends`: write cases only for the new part. The old cases stay.
+- Show the list "to retire or change" at gate 2. Run `python scripts/case_review.py mark Retired <IDs>` only for IDs that the owner names.
 
 ## 4. Write
 Save to `docs/<app>/test-cases/TC_<key of the SRS>_<area>.md`, e.g. `TC_QA-1023_001_transfer.md`. The area has no `_` in its name. New cases are `Draft`, `Not Run` and `No`.
