@@ -16,6 +16,7 @@ A framework for testing web apps with the help of AI, from the first requirement
 | Understand the idea | [The workflow in one picture](#the-workflow-in-one-picture) |
 | Install it | [Getting started](#getting-started) |
 | Test an app | [Test an app, step by step](#test-an-app-step-by-step) |
+| Know why there are scripts | [Why the scripts folder is needed](#why-the-scripts-folder-is-needed) |
 | Learn skills and agents | [Commands: skills and agents, step by step](#commands-skills-and-agents-step-by-step) |
 | Use Codex, Gemini or Copilot | [Using another AI tool or LLM](#using-another-ai-tool-or-llm) |
 
@@ -85,13 +86,30 @@ docs/adr/                 technical decisions, one file per decision
 docs/ai-review-log.md     review findings and your decisions
 docs/*-review-status.md   what you approved and locked; written by the scripts
 docs/workflow-trial.md    does every step work as designed?
-scripts/                  checks that an AI can't skip: approvals, locks, results, bug reports
+scripts/                  converts the SRS, and checks locks, approvals, results and bug reports
 src/api/                  one API client per app, and endpoints.py with all paths
 src/pages/<app>/          page objects
 src/data/, src/utils/     test data, small helpers, .env loader
 tests/api/, tests/ui/     the automated tests, one folder per app
 conftest.py               shared fixtures
 ```
+
+### Why the scripts folder is needed
+
+An AI can forget a rule, misread it, or say "done" when it is not. A script gives the same answer every time, with every LLM.
+**The AI does the thinking; the scripts guard your decisions.** The AI runs them as part of each step, so you don't have to.
+
+| Script | What goes wrong without it |
+|---|---|
+| `srs_to_markdown.py` | You copy the text out of Word or PDF by hand |
+| `srs_review.py` | Nobody notices that a locked SRS was changed, or which requirements are new |
+| `case_review.py` | A test case can be changed after you approved it |
+| `case_run.py` | The AI can run cases that you did not approve, or lose old results |
+| `bug_review.py` | A Jira number can be saved for a bug that you did not approve |
+| `excel_tables.py` | No Excel file for the business analyst, and answers copied by hand |
+
+- Files that start with `test_` in this folder check **our scripts**. Tests of your app are in `tests/`.
+- **Their limit:** a script can't stop an AI that edits a file by hand. Look at `git diff` before you commit.
 
 ---
 
@@ -132,6 +150,8 @@ cp .env.example .env
 **3. Check it:** `python -m pytest scripts` should end with "passed". These are the checks of our own scripts; they need no internet.
 
 **4. Allow the browser:** start `claude` in the project folder and approve the `playwright` server when it asks.
+
+**After every update** (`git pull`), run `python -m pip install -r requirements.txt` again, because a new package may be needed.
 
 ---
 
@@ -174,6 +194,16 @@ Replace `<app>` with a short name, such as `bank`, and `<jira>` with the Jira nu
 | Best for | Creating or checking a document step by step | A fresh, independent opinion |
 
 The [project rules file](CLAUDE.md) is different from both: it is read at the start of every chat, and its rules win over any skill.
+
+The agents of this project:
+
+| Agent | What it does |
+|---|---|
+| `test-case-reviewer` | Reviews manual test cases before you see them |
+| `qa-strategy-reviewer` | Reviews the strategy, the test plan and the architecture |
+| `python-pro` | Helps with general Python questions |
+
+The skills are in the table [The steps](#the-steps). Two more help with test code: `/python-testing-patterns` and `/webapp-testing`.
 
 ### In detail: a review
 
@@ -416,17 +446,17 @@ Replace `<project>` with the path of this project. The second command, `checkout
 Terminal:
 ```bash
 python scripts/srs_review.py
-python scripts/srs_review.py mark FR-AUTH-01 API-02 --round SRS-R6
-python scripts/srs_review.py mark FR-AUTH-02 --round SRS-R6 --open
-python -m pytest scripts/test_srs_review.py
+python scripts/srs_review.py mark FR-QA1023-PAY-01 API-QA1023-02 --round SRS-R1
+python scripts/srs_review.py mark FR-QA1023-PAY-02 --round SRS-R1 --open
+python scripts/srs_review.py lock docs/srs/bank-qa-1023.md
 ```
 
 1. Shows what is new, changed or already reviewed. It changes nothing.
-2. Saves that the owner approved these requirements in round SRS-R6.
+2. Saves that the owner approved these requirements in round SRS-R1.
 3. The same, but a question about the requirement is still open.
-4. Checks the script itself.
+4. Locks the SRS. Refused while something is open, not approved, or the Jira number is wrong.
 
-Run `mark` only after a person has approved the review.
+Run `mark` only after a person has approved the review, and `lock` only after the owner said "lock".
 
 ---
 
