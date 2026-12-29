@@ -3,7 +3,7 @@
     python scripts/case_review.py
         Check every file in docs/<app>/test-cases/. Changes no files.
 
-    python scripts/case_review.py mark Approved TC-S57-01 TC-S57-02
+    python scripts/case_review.py mark Approved TC-57-01 TC-57-02
         Record the owner's decision: Approved, Rejected or Retired. Refused if a case has an error.
         "mark Draft" is for a case that was changed. It also clears the old result.
 
@@ -155,7 +155,7 @@ def check_case(case: dict[str, str], srs_file: str, requirements: dict[str, dict
     """Return everything that is wrong with one test case."""
     errors = []
     if not CASE_ID.fullmatch(case["ID"]):
-        errors.append("the ID should look like TC-S57-01")
+        errors.append("the ID should look like TC-57-01")
     for column in COLUMNS:
         if case[column] == "" and column != "Actual Result":
             errors.append(f'"{column}" is empty')

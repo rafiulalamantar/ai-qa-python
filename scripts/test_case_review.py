@@ -1,11 +1,13 @@
 """Checks for case_review.py. Run: python -m pytest scripts/test_case_review.py"""
 
+import re
 from pathlib import Path
 
 import pytest
 
 from scripts import case_review
 from scripts.excel_tables import read_table, write_rows
+from scripts.srs_review import ID_PATTERN
 
 HEADER = "# Test cases: Shop, checkout\n\nSRS: docs/srs/shop.md, version v1.0\n\n"
 
@@ -151,9 +153,11 @@ def test_should_find_no_errors_in_the_template_example(capsys):
     template = (case_review.PROJECT_ROOT / "docs" / "templates" / "test-case.md").read_text(encoding="utf-8")
     example_lines = template.split("## Example")[1].splitlines()
     rows = [line for line in example_lines if line.startswith("| TC-")]
-    requirements = case_review.load_requirements(case_review.PROJECT_ROOT)
+    requirements = {}
+    for srs_id in re.findall(ID_PATTERN, "".join(rows)):
+        requirements[srs_id] = {"name": "docs/srs/shop.md", "text": "Rule | P1 | Result"}
     assert len(rows) == 2
     for row in rows:
         cells = [cell.strip() for cell in row.strip().strip("|").split("|")]
         case = dict(zip(case_review.COLUMNS, cells, strict=True))
-        assert case_review.check_case(case, "docs/srs/shopsphere.md", requirements, {}) == []
+        assert case_review.check_case(case, "docs/srs/shop.md", requirements, {}) == []

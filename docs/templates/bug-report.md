@@ -55,9 +55,9 @@ Check the reports with `python scripts/bug_review.py`.
 
 ## Example
 
-The known difference D3 of ShopSphere in this format. No Jira ticket was created.
+This shows the format only. The shop is made up.
 
-# BUG-01: [ShopSphere][Product API] Error message shows an internal class name
+# BUG-01: [Shop][Product API] Error message shows an internal class name
 
 ## Details
 
@@ -68,10 +68,10 @@ The known difference D3 of ShopSphere in this format. No Jira ticket was created
 | Bug Severity | Low |
 | Bug Category | Security |
 | Affects Version/s | None |
-| Environment | Public practice site |
+| Environment | Test site |
 | Test Type | Feature |
 | Labels | SQA |
-| Test Case | TC-S26 |
+| Test Case | TC-26-01 |
 | SRS ID | API-SHOP-21 |
 | Impacted Areas | Product details page (FR-SHOP-PRD-08) |
 | Report Status | Draft |
@@ -89,4 +89,4 @@ Status 404. The message is "No query results for model [App\\Models\\Product] 99
 **Expected Result:**
 Status 404, with a message that contains no stack trace, SQL, file path or internal class name.
 
-**Evidence:** `tests/api/shop/test_shop_security.py`, expected failure D3.
+**Evidence:** `reports/mcp/2026-12-29/TC-26-01-step2.png`

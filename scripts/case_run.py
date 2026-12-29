@@ -1,10 +1,10 @@
 """Choose which manual test cases may be run, and save their results.
 
-    python scripts/case_run.py list shopsphere checkout
+    python scripts/case_run.py list shop checkout
         Show the cases to run: approved, without errors, and not passed yet. Add --all to run passed cases again.
         Shows also which cases are left out, and why. Changes no files.
 
-    python scripts/case_run.py result TC-S57-01 Fail --actual "4. No toast is shown" --by MCP
+    python scripts/case_run.py result TC-57-01 Fail --actual "4. No toast is shown" --by MCP
         Save one result in the test case and in docs/test-run-log.md. Refused if the case may not be run.
 """
 
@@ -106,7 +106,7 @@ def main(arguments: list[str] | None = None, root: Path = PROJECT_ROOT) -> int:
     parser = argparse.ArgumentParser(description="Choose the manual test cases to run and save their results.")
     commands = parser.add_subparsers(dest="command", required=True)
     list_parser = commands.add_parser("list", help="show which cases may be run")
-    list_parser.add_argument("app", help="for example shopsphere")
+    list_parser.add_argument("app", help="for example shop")
     list_parser.add_argument("area", nargs="?", help="for example checkout; without it: all areas")
     list_parser.add_argument("--all", action="store_true", help="also cases that passed already")
     result_parser = commands.add_parser("result", help="save the result of one case")

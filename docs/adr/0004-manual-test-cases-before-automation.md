@@ -1,7 +1,7 @@
 # ADR-0004: Lock the SRS and review manual test cases before automation
 
 ## Status
-Accepted by the project owner (29 Dec 2026) as a process. It is built in six parts; only part 1 (formats and rules) exists.
+Accepted by the project owner (29 Dec 2026) as a process. It is built in six parts; part 6 (automation) is still missing.
 
 ## Context
 - The first two apps went from one-line checks in the test plan straight to automated tests. The owner could not review the steps, the
@@ -27,7 +27,7 @@ Three gates, and the owner decides at each one:
 - **Automation** follows ADR-0001 and links every test to its case.
 - The lock and "approved cases only" are checked by scripts, because an AI can forget or misread a rule.
 
-The tests that exist today stay as they are. ShopSphere checkout is the first area that uses the new process.
+The two example apps and their tests were removed on 29 Dec 2026. The next SRS is the first one that uses the new process from the start.
 
 ## Consequences
 

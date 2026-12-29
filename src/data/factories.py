@@ -9,6 +9,6 @@ def unique_suffix() -> str:
     return random_text[:12]
 
 
-def unknown_email() -> str:
-    """An email address that has no account. example.com is reserved for testing, so it belongs to nobody."""
-    return f"tt-unknown-{unique_suffix()}@example.com"
+def unique_email() -> str:
+    """An email address that was never used before. example.com is reserved for testing, so it belongs to nobody."""
+    return f"qa-{unique_suffix()}@example.com"

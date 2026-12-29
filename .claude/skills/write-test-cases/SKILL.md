@@ -1,7 +1,7 @@
 ---
 name: write-test-cases
 description: Write detailed manual test cases with steps, test data, expected results and impacted areas for one area of an app, from its locked SRS. The cases are drafts for the owner's review; it does not run or automate them. Use when asked to write, change or extend manual test cases.
-argument-hint: "[app] [area or test plan IDs, e.g. shopsphere checkout]"
+argument-hint: "[app] [area or test plan IDs, e.g. bank transfer]"
 allowed-tools: Read, Grep, Glob, Bash(python scripts/srs_review.py), Bash(python scripts/case_review.py)
 ---
 
@@ -36,7 +36,7 @@ Save to `docs/<app>/test-cases/<area>.md`. New cases are `Draft`, `Not Run` and 
 - **Highest risk first,** using the risk table of the strategy.
 - **Expected results come only from the SRS.** If the SRS does not say it, don't invent it and don't look it up in the app. List it as an SRS gap.
 - Names of buttons and messages come from the SRS or the system design. Mark a name that is not there with `[verify]`.
-- **ID:** the test plan ID plus a number, `TC-S57-01`. If the plan has no check for a rule, say so and use the next free plan ID.
+- **ID:** the test plan ID plus a number, `TC-57-01`. If the plan has no check for a rule, say so and use the next free plan ID.
 - For a check that can't be done by hand (fast double clicks, lost replies, rate limits), write `Only: <reason>` in Automation.
 - No real password, token or customer data. Write "own test account".
 

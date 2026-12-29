@@ -1,4 +1,4 @@
-"""Reads the settings from the .env file: BASE_URL, TT_EMAIL and TT_PASSWORD.
+"""Reads the settings from the .env file.
 
 If a setting is missing, the error names the setting but never shows a value.
 """
@@ -13,17 +13,12 @@ from dotenv import load_dotenv
 PROJECT_FOLDER = Path(__file__).resolve().parents[2]
 load_dotenv(PROJECT_FOLDER / ".env")
 
-# Everyone can use this shared account, so tests on it would affect each other. Never use it for testing.
-DEMO_EMAIL = "demo@practice.test"
-
-# The login of a test run is saved here. The folder is git-ignored.
+# A saved login of a test run belongs in this folder. It is git-ignored.
 AUTH_DIR = PROJECT_FOLDER / "playwright" / ".auth"
-TOKEN_FILE = AUTH_DIR / "api-token.json"  # used by API tests
-USER_STATE = AUTH_DIR / "user.json"  # browser session, used by UI tests
 
 
 class Credentials(NamedTuple):
-    """Email and password of the test account."""
+    """Email and password of a test account."""
 
     email: str
     password: str
@@ -42,22 +37,16 @@ def read_setting(name: str) -> str:
 
 
 def get_base_url() -> str:
-    """Address of the site without a "/" at the end, e.g. https://www.qapracticelabs.com"""
+    """Address of the site without a "/" at the end, e.g. https://www.example.com"""
     return read_setting("BASE_URL").rstrip("/")
 
 
-def get_credentials() -> Credentials:
-    """Your own account from .env.
+def get_credentials(app_code: str) -> Credentials:
+    """The test account of one app. get_credentials("BANK") reads BANK_EMAIL and BANK_PASSWORD from .env.
 
-    Use both values:    email, password = get_credentials()
-    Use only the email: email = get_credentials().email
+    Use both values:    email, password = get_credentials("BANK")
+    Use only the email: email = get_credentials("BANK").email
     """
-    email = read_setting("TT_EMAIL")
-    password = read_setting("TT_PASSWORD")
-
-    if email.lower() == DEMO_EMAIL:
-        raise RuntimeError(
-            "TT_EMAIL is the shared demo account, which this project does not allow. "
-            "Register your own account and put it in .env."
-        )
+    email = read_setting(f"{app_code}_EMAIL")
+    password = read_setting(f"{app_code}_PASSWORD")
     return Credentials(email, password)

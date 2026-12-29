@@ -1,85 +1,71 @@
 # AI-Driven QA Framework
 
 A framework for testing web apps with the help of AI, from the first requirement to automated UI and API tests.
-**The AI writes and checks. A person decides.** Every test is linked to a numbered requirement.
+**The AI writes and checks. A person decides.** Every test case, bug and automated test is linked to a numbered requirement.
 
-- **Tools:** Python, pytest and Playwright with page objects ([ADR-0001](docs/adr/0001-playwright-python-pom.md)), and Claude Code for the AI skills and agents. [Another AI tool or LLM](#using-another-ai-tool-or-llm) works too.
-- **For any app:** add your own app next to the examples. Every app uses the same steps and the same folders.
-- **You can run the tests without any AI tool.** It is a normal pytest project.
+- **Tools:** Python, pytest and Playwright with page objects ([ADR-0001](docs/adr/0001-playwright-python-pom.md)), Playwright MCP for test runs in
+  the browser, and Claude Code for the AI skills and agents. [Another AI tool or LLM](#using-another-ai-tool-or-llm) works too.
+- **For any app:** every app uses the same steps and the same folders.
+- **There is no app in the repository now.** It is ready for a new SRS. The first one is also the [trial of the workflow](docs/workflow-trial.md).
+- **Not ready yet:** the skill that turns chosen test cases into automated tests (part 6 of [ADR-0004](docs/adr/0004-manual-test-cases-before-automation.md)).
 
 ### Where to start
 
 | I want to... | Go to |
 |---|---|
-| Understand the idea | [The framework in one picture](#the-framework-in-one-picture) |
-| Run the tests | [Getting started](#getting-started) |
-| Learn skills and agents, with commands | [Commands: skills and agents, step by step](#commands-skills-and-agents-step-by-step) |
-| Use another AI tool, such as Codex, Gemini or Copilot | [Using another AI tool or LLM](#using-another-ai-tool-or-llm) |
-| Test my own app | [Use the framework for your own app](#use-the-framework-for-your-own-app) |
-| See a complete example | [Example apps](#example-apps) |
-
-### Example apps
-
-| App | What it is | Full story | Tests today |
-|---|---|---|---|
-| TicketTrail | Event booking | [docs/tickettrail/README.md](docs/tickettrail/README.md) | 19 (API and UI) |
-| ShopSphere | Online shop | [docs/shopsphere/README.md](docs/shopsphere/README.md) | 127 (API) |
-
-Each guide shows what was done at every step, why, and what was found.
+| Understand the idea | [The workflow in one picture](#the-workflow-in-one-picture) |
+| Install it | [Getting started](#getting-started) |
+| Test an app | [Test an app, step by step](#test-an-app-step-by-step) |
+| Learn skills and agents | [Commands: skills and agents, step by step](#commands-skills-and-agents-step-by-step) |
+| Use Codex, Gemini or Copilot | [Using another AI tool or LLM](#using-another-ai-tool-or-llm) |
 
 ---
 
-## The framework in one picture
-
-The framework is a chain. Each step reads the files of the step before it, and everything traces back to a
-**requirement ID** in the SRS.
+## The workflow in one picture
 
 ```mermaid
 flowchart TD
-    srs["1. SRS<br/><i>what the app must do</i>"]
-    r1{"2. SRS review<br/>/review-srs"}
-    design["3. System design<br/><i>how the app is built</i>"]
-    arch["4. Test architecture + ADR<br/>/architecture-designer<br/><i>how we test it</i>"]
-    strategy["5. QA strategy<br/>/test-strategy<br/><i>what to test first, when to stop</i>"]
-    r2{"6. Strategy review<br/>/review-qa-strategy"}
-    plan["7. Test plan<br/>/test-planning<br/><i>which tests, in which order</i>"]
-    tests["8. Tests<br/>/playwright-python<br/><i>automated checks</i>"]
-    result["9. Results and defects<br/><i>what we learned</i>"]
-    owner["You decide"]
-    log[("docs/ai-review-log.md")]
+    srs["1. SRS<br/><i>given to us</i>"]
+    review["2. AI review and impact on other SRS files<br/>/review-srs"]
+    ba["3. Questions for the business analyst<br/><i>Excel file</i>"]
+    gate1{"Gate 1<br/>You: lock the SRS"}
+    design["4. System design, test architecture,<br/>QA strategy, test plan"]
+    cases["5. Manual test cases with impacted areas<br/>/write-test-cases"]
+    gate2{"Gate 2<br/>You: approve each case"}
+    run["6. The AI runs them in the browser<br/>/run-test-cases"]
+    bugs["7. Bug reports for confirmed failures<br/>/report-bug"]
+    gate3{"Gate 3<br/>You: automate p1, all, chosen or none"}
+    auto["8. Automated UI and API tests"]
 
-    srs --> r1 --> design --> arch --> strategy --> r2 --> plan --> tests --> result
-    r1 -.->|findings| owner
-    r2 -.->|findings| owner
-    result -.->|possible defect or SRS gap| owner
-    owner -.->|every decision| log
+    srs --> review --> ba --> gate1
+    ba -.->|answers| review
+    gate1 --> design --> cases --> gate2
+    gate2 -.->|change| cases
+    gate2 --> run --> bugs --> gate3 --> auto
+    classDef gate fill:#fff3cd,stroke:#b8860b,color:#000
+    class gate1,gate2,gate3 gate
 ```
 
-**How to read this diagram**
-- Follow the numbers 1 to 9. Each box is one step. A name that starts with `/` is the AI skill for that step.
-- **Solid arrow:** the next step uses the result of the step before.
-- **Diamond:** a review. It finds problems but changes no files.
-- **Dotted arrow:** something goes to you, and your decision is logged.
+**How to read this diagram:** follow the numbers. At a yellow diamond the AI stops and waits for you. A dotted arrow goes back to an earlier step.
 
-When the app and the SRS disagree, we don't silently pick one. We log a **possible defect or SRS gap** and the project
-owner decides.
+- **A locked SRS never changes.** A change comes as a new SRS with new IDs.
+- When the app and the SRS disagree, we don't silently pick one. We log a **possible defect or SRS gap**, and the owner decides.
 
 ### The steps
 
-| Step | Question it answers | Use | Result is saved in |
-|---|---|---|---|
-| 1. SRS | What must the app do? | Bring in the SRS you received, or write one: [Prompt 01](prompts/01-write-srs.md) | `docs/srs/<app>.md` |
-| 2. SRS review | Are the requirements clear and testable? | `/review-srs` | `docs/ai-review-log.md`, `docs/srs-review-status.md` |
-| 3. System design | How is the app built? | [Prompt 02](prompts/02-system-design.md) | `docs/<app>/system-design.md` |
-| 4. Test architecture | How do we test it? | `/architecture-designer` | `docs/<app>/test-architecture.md`, `docs/adr/` |
-| 5. QA strategy | What do we test first, and when do we stop? | `/risk-based-testing`, `/test-strategy` | `docs/<app>/qa-strategy.md` |
-| 6. Strategy review | What did we miss? | `/review-qa-strategy` or the `qa-strategy-reviewer` agent | `docs/ai-review-log.md` |
-| 7. Test plan | Which tests, in which order? | `/test-planning` | `docs/<app>/test-plan.md` |
-| 8. Tests | Does the app do what the SRS says? | `/playwright-python` | `src/`, `tests/` |
-| 9. Defects | What did we find? | Log every difference | `docs/<app>/defects.md` |
-
-Extra help when writing tests: `/python-testing-patterns` (pytest fixtures and markers), `/webapp-testing` (explore a page
-in the browser) and the `python-pro` agent (general Python questions).
+| Step | Use | Result is saved in |
+|---|---|---|
+| 1. SRS | [Prompt 01](prompts/01-write-srs.md) | `docs/srs/<app>.md` |
+| 2. Review and impact | `/review-srs` | `docs/ai-review-log.md`, `docs/srs-review-status.md` |
+| 3. Questions | `/review-srs`, then [prompt 04 C](prompts/04-apply-decisions.md) | `docs/srs/questions/<app>.md`, Excel in `reports/excel/` |
+| **Gate 1** | You say "lock" | `docs/srs-review-status.md` |
+| 4. Design and plan | [Prompt 02](prompts/02-system-design.md), `/architecture-designer`, `/risk-based-testing`, `/test-strategy`, `/review-qa-strategy`, `/test-planning` | `docs/<app>/`, `docs/adr/` |
+| 5. Manual test cases | `/write-test-cases`, checked by the `test-case-reviewer` agent | `docs/<app>/test-cases/<area>.md` |
+| **Gate 2** | You approve, change or reject | `docs/test-case-review-status.md` |
+| 6. Run | `/run-test-cases` | The test case, `docs/test-run-log.md`, screenshots in `reports/mcp/` |
+| 7. Bugs | `/report-bug` | `docs/<app>/bugs/`, `docs/<app>/defects.md`, Jira if you want |
+| **Gate 3** | You choose `p1`, `all`, test case IDs or none | — |
+| 8. Automation | `/playwright-python` | `src/`, `tests/` |
 
 ### Project folders
 
@@ -87,69 +73,85 @@ in the browser) and the `python-pro` agent (general Python questions).
 CLAUDE.md                 project rules; the AI reads them at the start of every chat
 .claude/skills/           skills: one folder per skill, with a SKILL.md file
 .claude/agents/           agents: one .md file per agent
+.mcp.json                 settings of Playwright MCP, the browser that the AI uses
 prompts/                  prompts to copy for the steps that have no skill
-docs/srs/<app>.md         requirements, one file per app
-docs/<app>/               the same 6 files for every app: README, system-design, test-architecture,
-                          qa-strategy, test-plan, defects (anything else is in extra/)
+docs/templates/           formats: SRS, app documents, questions, test cases, bug reports
+docs/srs/                 requirements, one file per SRS; questions/ has the question sheets
+docs/<app>/               6 documents per app, test-cases/ and bugs/
 docs/adr/                 technical decisions, one file per decision
-docs/ai-review-log.md     review findings and your decisions, for all apps
-docs/srs-review-status.md which requirements are already reviewed, for all apps
-scripts/srs_review.py     compares the requirements with that status
+docs/ai-review-log.md     review findings and your decisions
+docs/*-review-status.md   what you approved and locked; written by the scripts
+docs/workflow-trial.md    does every step work as designed?
+scripts/                  checks that an AI can't skip: approvals, locks, results, bug reports
 src/api/                  one API client per app, and endpoints.py with all paths
-src/pages/                page objects
+src/pages/<app>/          page objects
 src/data/, src/utils/     test data, small helpers, .env loader
-tests/api/, tests/ui/     the tests
+tests/api/, tests/ui/     the automated tests, one folder per app
 conftest.py               shared fixtures
-prompt.md                 log of the prompts that were really used
 ```
 
-### How the tests are built
+---
 
-```mermaid
-flowchart TD
-    tests["Tests<br/>tests/api and tests/ui"]
-    fixtures["Fixtures<br/>conftest.py"]
-    pages["Page objects<br/>src/pages"]
-    client["API client<br/>src/api"]
-    paths["Paths<br/>src/api/endpoints.py"]
-    data["Test data<br/>src/data"]
-    app["The app<br/>web pages and API"]
+## Getting started
 
-    tests --> fixtures
-    tests --> pages
-    tests --> data
-    fixtures --> client
-    pages --> paths
-    client --> paths
-    pages --> app
-    client --> app
+**You need:** [Python 3.12](https://www.python.org/downloads/), [Git](https://git-scm.com/downloads), and for test runs by the AI also
+[Node.js](https://nodejs.org/) 20 or later and Google Chrome.
+
+**1. Download the project**
+```bash
+git clone https://github.com/rafiulalamantar/ai-qa-python.git
+cd ai-qa-python
 ```
 
-**How to read this diagram:** start at the top. An arrow means "uses".
+**2. Install**
 
-| Layer | What it does | Rule |
-|---|---|---|
-| Tests | Check one behaviour each | The SRS ID is in the name, the docstring and the marker |
-| Fixtures | Prepare a login, an API client or a page, and clean up | Tests ask for them by name; no import needed |
-| Page objects | Know the fields and buttons of one screen | `get_by_role` > `get_by_label` > `get_by_placeholder` > `get_by_test_id`; no checks |
-| API client | Sends requests and returns the raw response | Paths only from `endpoints.py` |
+Windows (PowerShell):
+```powershell
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+python -m pip install -r requirements.txt
+python -m playwright install chromium
+Copy-Item .env.example .env
+```
 
-## Words you'll meet
+If PowerShell says that running scripts is disabled, run
+`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` and activate again. It only affects that window.
 
-| Term | Meaning here |
-|---|---|
-| **SRS** | Software Requirements Specification: the numbered list of what the app must do. The **source of truth**. |
-| **Requirement ID** | `FR-*` = functional (e.g. `FR-AUTH-01` login), `API-*` = REST API, `NFR-*` = non-functional (speed, security, accessibility). |
-| **P1 / P2 / P3** | Priority: P1 must work for release, P2 is important, P3 is nice to have. |
-| **System under test** | The app that we test: its web pages (UI) and its REST API. We can't see its database. |
-| **ADR** | Architecture Decision Record: a short file recording one decision, the alternatives and the trade-offs. |
-| **Page object** | A class holding the locators and actions for one screen, so tests read like user steps. |
-| **Fixture** | Something pytest prepares for each test (e.g. a ready-to-use API client). |
-| **Bearer token** | The key the API returns at login; every protected request sends it as `Authorization: Bearer <token>`. |
-| **storage_state** | A saved browser session (for example the token in `localStorage`) so UI tests start already signed in. |
-| **[verify]** | "Not confirmed yet": a guess that someone must check in the real app. |
-| **Throwaway account** | An account that a test creates with made-up details and never uses again. |
-| **SRS gap** | The app and the SRS disagree. The test keeps asserting the SRS and is marked `xfail` (expected failure). |
+macOS / Linux:
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m playwright install chromium   # Linux: add --with-deps if system libraries are missing
+cp .env.example .env
+```
+
+**3. Check it:** `python -m pytest scripts` should end with "passed". These are the checks of our own scripts; they need no internet.
+
+**4. Allow the browser:** start `claude` in the project folder and approve the `playwright` server when it asks.
+
+---
+
+## Test an app, step by step
+
+Replace `<app>` with a short name, such as `bank`, and `<CODE>` with a code for its IDs, such as `BANK`.
+**Read the result after every step, and only then continue.** For an SRS of your company, first check who can see this repository.
+
+1. **Branch:** `git switch -c feature/<app>-qa`
+2. **SRS:** use prompt A in [prompts/01-write-srs.md](prompts/01-write-srs.md).
+3. **Review:** `/review-srs docs/srs/<app>.md`. Decide on every finding, and ask for the question sheet.
+4. **Business analyst:** send `reports/excel/<app>.xlsx`. When it is back, use prompt C in [prompts/04-apply-decisions.md](prompts/04-apply-decisions.md).
+5. **Gate 1:** `Mark <IDs> as reviewed in round <SRS-R number>, then lock docs/srs/<app>.md`
+6. **Design and plan:** one document at a time, in the order of the table above. Decide here which accounts the tests may use.
+7. **Test cases:** `/write-test-cases <app> <area>`. Start with the area that has the highest risk.
+8. **Gate 2:** `Approve <IDs>. Reject <IDs>: <reason>. Change <ID>: <what>`
+9. **Run:** `/run-test-cases <app> <area>`
+10. **Bugs:** `/report-bug <IDs of the failures that you confirm>`
+11. **Gate 3:** answer `p1`, `all`, chosen IDs or none.
+
+**Limits you should know**
+- `BASE_URL` in `.env` is one address for all apps. For an app on another site, add a setting in `src/utils/env.py` and a fixture.
+- Only test an app that you are allowed to test.
 
 ---
 
@@ -219,9 +221,9 @@ Use the prompt in [prompts/03-find-gaps.md](prompts/03-find-gaps.md) for any doc
 | Status | Meaning | Example |
 |---|---|---|
 | Compliant | Fully covered | No action needed |
-| Partial | Some of it is missing or not confirmed | `FR-AUTH-03`: the "no request sent" check was not designed |
-| Missing | Nothing covers it | `NFR-A11Y-01`: no accessibility scan |
-| Conflict | It disagrees with the SRS | `FR-REG-04`: the API allows 6-character passwords, the SRS needs 8 or more |
+| Partial | Some of it is missing or not confirmed | The "no request sent" check was not designed |
+| Missing | Nothing covers it | No accessibility scan is planned |
+| Conflict | It disagrees with the SRS | The API allows 6-character passwords, the SRS needs 8 or more |
 
 ### After the review: decide, log, save
 
@@ -283,10 +285,11 @@ Or look at the files in the terminal: `ls .claude/skills` and `ls .claude/agents
 Type `/`, the name and, if needed, some details:
 
 ```text
-/review-srs docs/srs/shopsphere.md
-/review-qa-strategy shopsphere
-/test-planning ShopSphere test plan in docs/shopsphere/test-plan.md, in small batches
-/playwright-python write TC-S29 from docs/shopsphere/test-plan.md
+/review-srs docs/srs/bank.md
+/review-qa-strategy bank
+/write-test-cases bank transfer
+/run-test-cases bank transfer
+/report-bug TC-BANK-05-01
 ```
 
 ### 4. Use an agent
@@ -294,7 +297,7 @@ Type `/`, the name and, if needed, some details:
 Ask for it by name:
 
 ```text
-Use the qa-strategy-reviewer agent to review docs/shopsphere/test-plan.md
+Use the qa-strategy-reviewer agent to review docs/bank/test-plan.md
 Use the python-pro agent to explain the fixtures in conftest.py
 ```
 
@@ -340,7 +343,7 @@ Return only this table, most severe first:
 
 **c. Use it** (Claude chat):
 ```text
-/review-test-plan docs/shopsphere/test-plan.md
+/review-test-plan docs/bank/test-plan.md
 ```
 
 | Part of the file | What it does |
@@ -374,7 +377,7 @@ Return only this table: # | File and line | Finding | Severity | Suggested fix
 
 **Use it** (Claude chat):
 ```text
-Use the test-code-reviewer agent to review tests/api/shop/test_shop_cart.py
+Use the test-code-reviewer agent to review tests/api/bank/test_bank_transfer.py
 ```
 
 For an agent, `tools` **is** a limit: this one can only read and search. If you leave the line out, the agent can use
@@ -442,14 +445,14 @@ If your tool can read the project files, name the file instead of typing `/<skil
 
 ```text
 Read CLAUDE.md and follow its rules.
-Then follow the instructions in .claude/skills/review-qa-strategy/SKILL.md for the app shopsphere.
+Then follow the instructions in .claude/skills/review-qa-strategy/SKILL.md for the app bank.
 Do not edit any file.
 ```
 
 For an agent, start a **new chat**, so that the review is independent:
 
 ```text
-Act as described in .claude/agents/qa-strategy-reviewer.md and review docs/shopsphere/test-plan.md.
+Act as described in .claude/agents/qa-strategy-reviewer.md and review docs/bank/test-plan.md.
 Do not edit any file.
 ```
 
@@ -487,227 +490,42 @@ For Gemini CLI, copy the rules to `GEMINI.md` instead of `AGENTS.md`. When you c
 
 ---
 
-## Use the framework for your own app
-
-Replace `<app>` with a short name for your app, such as `bank`, and `<CODE>` with a short code for its requirement
-IDs, such as `BANK`. **Stop after every step, read the result, and only then continue.**
-
-**1. Start a branch** (terminal), so that you can throw the work away if you don't like it:
-```bash
-git switch -c feature/<app>-qa
-```
-
-**2. Add the SRS:** open [prompts/01-write-srs.md](prompts/01-write-srs.md). Use prompt A if you received an SRS (the usual case), or
-prompt B if there is none. Fill in the `<...>` parts and paste it into the AI chat. Every requirement must be one table row that starts with its ID. Otherwise the review script can't find it.
-
-**3. Review the SRS:**
-```text
-/review-srs docs/srs/<app>.md
-```
-Answer the findings with prompt A in [prompts/04-apply-decisions.md](prompts/04-apply-decisions.md), check the diff, then approve the requirements by name. Use the next free round number from [ai-review-log.md](docs/ai-review-log.md).
-
-**4. System design:** use the prompt in [prompts/02-system-design.md](prompts/02-system-design.md) in the same way.
-
-**5. Test architecture:**
-```text
-/architecture-designer test architecture for <app> in docs/<app>/test-architecture.md, plus one ADR for each decision.
-Base it on docs/srs/<app>.md and docs/<app>/system-design.md. Reuse this framework.
-```
-
-**6. QA strategy and its review:**
-```text
-/test-strategy docs/<app>/qa-strategy.md, same layout as docs/shopsphere/qa-strategy.md
-Use the qa-strategy-reviewer agent to review docs/<app>/qa-strategy.md
-```
-Send your decisions with the prompt in [After the review](#after-the-review-decide-log-save).
-
-**7. Test plan:**
-```text
-/test-planning docs/<app>/test-plan.md, same layout as docs/shopsphere/test-plan.md, in small batches
-```
-
-**8. Tests, one batch at a time:**
-```text
-/playwright-python write batch 1 of docs/<app>/test-plan.md, run it 3 times and show me the results
-```
-
-**9. Commit** (terminal). Check first that no secret is in the list of files:
-```bash
-git status
-git add docs src tests conftest.py
-git commit -m "test: add <app> tests, batch 1"
-```
-
-### What you keep and what you add
-
-| Keep as it is | Add for your app |
-|---|---|
-| `.claude/skills/`, `.claude/agents/` | — |
-| `scripts/srs_review.py` | `docs/srs/<app>.md` |
-| `pytest.ini`, `requirements.txt` | — |
-| `docs/ai-review-log.md`, `docs/srs-review-status.md` (shared; new rounds are added) | `docs/<app>/` |
-| `src/utils/srs_gap.py` | `src/api/<app>_api_client.py`, `src/data/<app>_factories.py`, `src/pages/<app>/` |
-| `src/api/endpoints.py`, `conftest.py` (shared; add a section for your app) | `tests/api/<app>/`, `tests/ui/<app>/` |
-| `CLAUDE.md` (shared) | The name, address, account rules and test commands of your app |
-
-**Limits you should know**
-- `BASE_URL` in `.env` is one address for all apps. Both examples are on the same site. If your app is on another site, add
-  its own setting in `src/utils/env.py` and its own fixture.
-- The two example apps are still part of the project. Use them as patterns, and keep them until your own tests run.
-- Only test an app that you are allowed to test.
-
----
-
-## Getting started
-
-**You don't need any AI tool to run this project.** It is a normal Python + pytest project.
-
-**You need:**
-- [Python 3.12](https://www.python.org/downloads/) and [Git](https://git-scm.com/downloads) (or use *Code → Download ZIP* on GitHub)
-- Internet access: the example tests run against a live practice site
-- For the TicketTrail example, an account **of your own**: register at https://www.qapracticelabs.com/tickets/register. ShopSphere needs no account, because its tests create their own
-
-**1. Download the project**
-
-```bash
-git clone https://github.com/rafiulalamantar/ai-qa-python.git
-cd ai-qa-python
-```
-
-**2. Install**
-
-Windows (PowerShell):
-```powershell
-py -3.12 -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-python -m playwright install chromium
-Copy-Item .env.example .env
-```
-
-If PowerShell says that running scripts is disabled, run
-`Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` and activate again. It only affects that window.
-
-macOS / Linux:
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m playwright install chromium   # Linux: add --with-deps if system libraries are missing
-cp .env.example .env
-```
-
-**3. Add your account:** open `.env` and fill in your email and password.
-
-```
-BASE_URL=https://www.qapracticelabs.com
-TT_EMAIL=<your own account email>
-TT_PASSWORD=<your own account password>
-```
-
-**4. Run the tests of the first example, TicketTrail**
-
-```bash
-python -m pytest --ignore=tests/api/shop
-```
-
-Expected result: **17 passed, 1 skipped, 1 xfailed**. For ShopSphere, see [its guide](docs/shopsphere/README.md#run-the-tests). Then open `reports/report.html` for the details. In a new
-terminal, activate `.venv` again before running the tests.
-
-- Never use the shared demo account (`demo@practice.test`); `src/utils/env.py` stops the run if it is set.
-- `.env` and `playwright/.auth/` are git-ignored. Never commit, print or paste credentials or tokens.
-- Accounts are deleted **30 days** after registration. If setup fails with "User not found", register again and update `.env`.
-
-## Running the tests
+## Commands for the terminal
 
 | Command | What it does |
 |---|---|
-| `python -m pytest <file or folder>` | Runs one file or folder, 3 parallel workers |
-| `python -m pytest -k fr_auth_01` | Tests for one SRS ID |
-| `python -m pytest -m p1 <folder>` | P1 tests of one folder |
-| `python -m pytest -n 0 --headed tests/ui/auth` | Watch the browser, one test at a time |
-| `python -m pytest --browser firefox tests/ui` | Another browser (install it first) |
+| `python scripts/srs_review.py` | Which requirements are new, changed, impacted or reviewed, and which SRS files are locked |
+| `python scripts/case_review.py` | Checks the test cases and shows P1 requirements without one |
+| `python scripts/case_run.py list <app> <area>` | Which test cases may be run, and why others may not |
+| `python scripts/bug_review.py` | Checks the bug reports |
+| `python scripts/excel_tables.py export <file.md>` | Writes a question sheet or a test case table to Excel |
+| `python -m pytest scripts` | Checks the scripts themselves |
+| `python -m pytest tests/api/<app>` | Runs the automated tests of an app, 3 at a time |
+| `python -m pytest -n 0 --headed tests/ui/<app>` | Watch the browser, one test at a time |
 | `python -m pytest --count=3 <file>` | Stability check: 3 runs in a row must pass. Not for tests that send register, login or reset requests themselves: run their file 3 times, one minute apart |
-| Open `reports/report.html` | HTML report of the last run. Older reports are kept in `reports/history/`; delete them when you like |
 | `python -m playwright show-trace test-results/<test>/trace.zip` | Debug a failed UI test |
 
-**Commands and results of each example:** [TicketTrail](docs/tickettrail/README.md#run-the-tests),
-[ShopSphere](docs/shopsphere/README.md#run-the-tests).
+`reports/report.html` is the report of the last run. Older reports are in `reports/history/`; delete them when you like.
 
-**Don't run plain `python -m pytest` or `python -m pytest tests/api` yet.** Together, the examples send more login requests than
-the practice site allows in one minute, so tests fail with 429 "Too Many Attempts.".
+- **xfailed** is an expected failure: a known difference between the app and the SRS.
+- `<name> is missing` means that a setting is not filled in in `.env`.
+- Never commit, print or paste passwords or tokens. `.env` and `playwright/.auth/` are git-ignored.
 
-**Reading results:**
-- **xfailed** is an expected failure: a known difference between the app and the SRS, see its `srs-gap` annotation. If the app starts to match the SRS, the test fails so that someone removes the mark.
-- **skipped** is blocked on an owner decision, see its `blocked` annotation.
-- `TT_EMAIL is missing` means `.env` isn't filled in yet.
+**GitHub Actions:** `.github/workflows/playwright.yml` is not set up for this framework yet **[verify]**. It fails while there are no tests.
 
-## CI (GitHub Actions)
+## Words you'll meet
 
-`.github/workflows/playwright.yml` runs `python -m pytest -n 2 --reruns 1` on pushes and pull requests to `main`.
-
-**[verify] Not yet updated for this suite.** Before it can pass, it needs:
-1. Repository secrets `TT_EMAIL` and `TT_PASSWORD`, and a repository variable `BASE_URL` (*Settings → Secrets and variables → Actions*).
-2. An `env:` block in the job that maps those values.
-3. A Chromium-only browser install.
-4. A `concurrency` group so only one run uses the shared account at a time.
-5. The ShopSphere tests in separate groups, one minute apart. One run of everything goes over the limit of 30 requests per minute.
-
-See the CI decision in [ADR-0001](docs/adr/0001-playwright-python-pom.md).
-
-## How to read the code
-
-New to the project? Open these example files in this order:
-
-1. [tests/api/test_auth.py](tests/api/test_auth.py): the simplest tests. Send a request, check the response.
-2. [src/api/api_client.py](src/api/api_client.py): what `anon_api.login(...)` does behind the scenes.
-3. [tests/ui/auth/test_login.py](tests/ui/auth/test_login.py): the same idea in a browser.
-4. [src/pages/login_page.py](src/pages/login_page.py): how a test finds the fields and buttons on a page.
-5. [conftest.py](conftest.py): where `anon_api`, `api`, `page` and `signed_in_page` come from.
-6. [tests/api/shop/test_shop_cart.py](tests/api/shop/test_shop_cart.py) and [src/api/shop_api_client.py](src/api/shop_api_client.py): the same pattern for the second app.
-
-Every test has the same steps, marked with comments (a step is left out if there is nothing to do):
-
-```python
-@pytest.mark.srs("API-02")
-def test_api_02_should_return_400_invalid_credentials_when_password_is_wrong(anon_api: ApiClient):
-    """API-02 should return 400 "Invalid credentials" and no token when the password is wrong"""
-    # Arrange: a real account with a wrong password
-    email = get_credentials().email
-
-    # Act
-    response = anon_api.login({"email": email, "password": WRONG_PASSWORD})
-
-    # Assert
-    assert response.status == 400
-    assert response.json() == {"success": False, "error": "Invalid credentials"}
-```
-
-| Step | Question it answers |
+| Term | Meaning here |
 |---|---|
-| **Arrange** | What do I need before I start? |
-| **Act** | What does the user or the request do? |
-| **Assert** | What must be true afterwards? |
-
-## Writing a new test
-
-1. Find the SRS ID in the SRS of the app ([TicketTrail](docs/srs/tickettrail.md), [ShopSphere](docs/srs/shopsphere.md)); the test name and docstring must start with it.
-2. Write the steps as `# Arrange`, `# Act` and `# Assert`, in code that a junior QA can follow.
-3. Use page objects and the API client of the app (`ApiClient` or `ShopApiClient`); add new paths to `src/api/endpoints.py` only.
-4. Use web-first assertions only (`expect(locator).to_be_visible()`, `page.wait_for_function`). **Never** use `wait_for_timeout`.
-5. Create data through the API and remove it after the test: bookings, orders, cart (fixture teardown, after `yield`).
-6. Mark anything unconfirmed (selectors, endpoints, behaviour) with `[verify]`.
-7. Run it 3 times (see the stability check above) before calling it done.
-
-## Documentation
-
-| File | Content |
-|---|---|
-| [docs/srs/](docs/srs/) | Requirements, one file per app: source of truth |
-| [docs/tickettrail/](docs/tickettrail/README.md), [docs/shopsphere/](docs/shopsphere/README.md) | Everything about the two example apps |
-| [docs/adr/](docs/adr/) | Architecture decision records |
-| [docs/ai-review-log.md](docs/ai-review-log.md) | AI review findings and the owner's decisions |
-| [docs/srs-review-status.md](docs/srs-review-status.md) | Which requirements are reviewed. Run `python scripts/srs_review.py` to see what is new or changed |
-| [CLAUDE.md](CLAUDE.md) | Project rules for the AI |
-| [prompts/](prompts/) | Prompts to copy |
-| [prompt.md](prompt.md) | Log of the prompts that were really used |
+| **SRS** | Software Requirements Specification: the numbered list of what the app must do. The **source of truth** |
+| **Requirement ID** | `FR-*` = functional, `API-*` = REST API, `NFR-*` = non-functional (speed, security, accessibility) |
+| **P1 / P2 / P3** | Priority: P1 must work for release, P2 is important, P3 is nice to have |
+| **Gate** | A point where the AI stops and waits for your decision |
+| **Locked SRS** | It never changes again. All later steps use this version |
+| **Impacted area** | Another part of the app that an action or a new requirement can change |
+| **MCP** | The connection that lets the AI use a tool, here a real browser |
+| **ADR** | Architecture Decision Record: one decision, the alternatives and the trade-offs |
+| **Page object** | A class with the locators and actions of one screen |
+| **Fixture** | Something that pytest prepares for a test, such as a browser page |
+| **[verify]** | "Not confirmed yet": someone must check it |
+| **SRS gap** | The SRS does not say what should happen, or the app and the SRS disagree |

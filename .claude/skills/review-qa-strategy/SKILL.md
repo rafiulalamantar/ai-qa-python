@@ -1,7 +1,7 @@
 ---
 name: review-qa-strategy
 description: Review the QA strategy of one app as a senior QA lead against its SRS and system design. Returns a findings table only (max 10). Never edits files. Use when asked to review, critique, or audit the QA strategy.
-argument-hint: "[app, e.g. shopsphere]"
+argument-hint: "[app, e.g. bank]"
 allowed-tools: Read, Grep, Glob
 ---
 

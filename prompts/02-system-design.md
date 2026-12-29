@@ -5,7 +5,7 @@ Replace every `<...>` part, then paste the text into your AI chat (Claude Code o
 ```text
 Read docs/srs/<app>.md and the API description at <address>.
 
-1. Create docs/<app>/system-design.md from a QA point of view:
+1. Create docs/<app>/system-design.md from a QA point of view, with the sections in docs/templates/app-documents.md:
    - Mermaid system context diagram
    - Table of EVERY endpoint: method | path | purpose | auth | key fields | SRS ID
    - How login works (how the token is obtained, header name, expiry if stated)
@@ -18,5 +18,4 @@ Read docs/srs/<app>.md and the API description at <address>.
 Rules: only use what is in the sources. Mark anything else [verify]. Do not edit the SRS.
 ```
 
-**Next step:** `/architecture-designer`. The prompt that this one comes from is in
-[docs/tickettrail/extra/system-design-prompt.md](../docs/tickettrail/extra/system-design-prompt.md).
+**Next step:** `/architecture-designer`.

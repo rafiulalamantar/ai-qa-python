@@ -38,7 +38,7 @@ SRS: docs/srs/<name>.md, version <version>
 
 ## Example
 
-The format only; this is a real gap in the ShopSphere SRS, but nobody was asked.
+This shows the format only. The shop is made up.
 
 | No. | SRS ID | What Is Unclear | Question | Options | Why It Matters | Impacted Areas | Blocks Testing | Answer | Answered By | Answer Date | Status |
 |---|---|---|---|---|---|---|---|---|---|---|---|

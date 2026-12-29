@@ -31,6 +31,11 @@ def project(tmp_path: Path) -> Path:
     return tmp_path
 
 
+def test_should_say_that_there_is_no_srs_when_repository_is_new(tmp_path: Path, capsys):
+    assert main([], tmp_path) == 1
+    assert "There is no SRS yet" in capsys.readouterr().err
+
+
 def write_srs(root: Path, text: str) -> None:
     (root / "docs" / "srs.md").write_text(text, encoding="utf-8")
 

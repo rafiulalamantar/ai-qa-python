@@ -1,7 +1,7 @@
 # Prompt 01: add the SRS
 
 **File name:** `docs/srs/<app>.md` for the first SRS of an app. A later SRS for the same app gets its own file:
-`docs/srs/<app>-<topic>.md`, for example `docs/srs/shopsphere-payment.md`, and its own code in the IDs, for example `FR-PAY-01`.
+`docs/srs/<app>-<topic>.md`, for example `docs/srs/bank-loans.md`, and its own code in the IDs, for example `FR-LOAN-01`.
 Never add it to an older SRS: a locked SRS does not change.
 
 Usually you **get** an SRS from the customer, a product owner or an analyst. Then use A. Use B only if there is no SRS.
@@ -13,7 +13,7 @@ This brings your SRS into the format of the framework. It does not change what t
 
 ```text
 Read the SRS at <path or pasted text> and save it as docs/srs/<app>.md.
-Use the same layout as docs/srs/shopsphere.md, with two more columns at the end of each requirement table: Source and Related.
+Use the layout in docs/templates/srs.md.
 Leave Related empty; it is filled in after the review.
 IDs: FR-<CODE>-<AREA>-01, API-<CODE>-01, NFR-<CODE>-<AREA>-01.
 
@@ -35,7 +35,7 @@ tests based on it only show that the app has not changed.
 
 ```text
 Write docs/srs/<app>.md for the app at <address>. API description: <address, or "none">.
-Use the same layout as docs/srs/shopsphere.md, with two more columns at the end of each requirement table: Source and Related.
+Use the layout in docs/templates/srs.md.
 Leave Related empty; it is filled in after the review.
 IDs: FR-<CODE>-<AREA>-01, API-<CODE>-01, NFR-<CODE>-<AREA>-01.
 
@@ -59,11 +59,11 @@ IDs: FR-<CODE>-<AREA>-01, API-<CODE>-01, NFR-<CODE>-<AREA>-01.
 | `BA: Q-<number>` | The business analyst answered this question | Normal review |
 
 Set the final source **before** you run `srs_review.py mark`. The script reads the whole row, so a later change shows the
-requirement as CHANGED. The two example SRS files are older and have no Source and Related columns.
+requirement as CHANGED.
 
 ## The Related column
 
-It names the older requirements that this one affects, for example `replaces FR-SHOP-CHK-10; extends FR-SHOP-CHK-11`. `/review-srs`
+It names the older requirements that this one affects, for example `replaces FR-BANK-PAY-10; extends FR-BANK-PAY-11`. `/review-srs`
 suggests the links and the owner confirms them. The script then shows those requirements, and their tests, as impacted.
 The older SRS is not edited, also when one of its requirements is replaced.
 

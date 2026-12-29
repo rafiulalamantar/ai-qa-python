@@ -7,17 +7,8 @@ description: Write, fix or review UI and API tests of any app in this repository
 
 `CLAUDE.md` holds the rules and `docs/adr/0001-playwright-python-pom.md` the reasons. This skill shows how to apply them.
 
-The examples below are from TicketTrail. The rules are the same for every app; only these parts differ:
-
-| | TicketTrail | ShopSphere |
-|---|---|---|
-| SRS | `docs/srs/tickettrail.md` | `docs/srs/shopsphere.md` |
-| API client | `src/api/api_client.py` | `src/api/shop_api_client.py` |
-| Test data | `src/data/factories.py` | `src/data/shop_factories.py` |
-| Tests | `tests/api/test_auth.py`, `tests/ui/auth/` | `tests/api/shop/`, `tests/ui/shop/` (planned) |
-| Account | Your own, from `.env` | Created by the tests (ADR-0002) |
-| Another user's data | 404 | 403 |
-| Login limit | About 10 per window for one email | 10 per minute for one email and 30 per minute in total: register, login and reset together |
+The examples below use a made-up app "Bank" for a login and "Tickets" for bookings. Their classes and fixtures do not exist here: create the ones
+that your app needs. Accounts, limits and status codes of the app are in `docs/<app>/test-architecture.md`.
 
 ## Before writing a test
 1. Find the requirement in the SRS of the app. No SRS ID, no test: report an SRS gap instead.
@@ -28,15 +19,13 @@ The examples below are from TicketTrail. The rules are the same for every app; o
 
 | Need | Fixture |
 |---|---|
-| API call without a token | `anon_api` |
-| API call as the test account | `api` |
-| UI test about logging in or registering | `page` |
-| Any other UI test | `signed_in_page` |
+| Any UI test that is not logged in | `page` (exists) |
+| Sending API requests | `api_request` (exists); the API client of the app uses it |
+| API call without a token | `<app>_anon_api` |
+| API call as the test account | `<app>_api` |
+| UI test that starts logged in | `<app>_page` |
 
-ShopSphere has its own fixtures: `anon_shop_api`, `shop_api`, `shop_other_api` (a second user), `shop_page`, `empty_cart`,
-`empty_orders` and `own_shop_user` (a new account for one test). They are explained at the top of `conftest.py`.
-
-The TicketTrail API allows about 10 logins per window for one email. Never log in through the UI only to reach another page.
+Add the fixtures of an app to its own section in `conftest.py`. Never log in through the UI only to reach another page.
 
 ## Test
 
@@ -44,8 +33,8 @@ The TicketTrail API allows about 10 logins per window for one email. Never log i
 import pytest
 from playwright.sync_api import Page, expect
 
-from src.data.factories import unknown_email
-from src.pages.login_page import LoginPage
+from src.data.factories import unique_email
+from src.pages.bank.login_page import LoginPage
 
 pytestmark = [pytest.mark.ui, pytest.mark.p1]
 
@@ -58,7 +47,7 @@ def test_fr_auth_03_should_show_error_when_password_is_empty(page: Page):
     login_page.goto()
 
     # Act: log in without a password
-    login_page.login(unknown_email(), "")
+    login_page.login(unique_email(), "")
 
     # Assert
     expect(login_page.password_error).to_be_visible()
@@ -74,16 +63,16 @@ def test_fr_auth_03_should_show_error_when_password_is_empty(page: Page):
 - New markers must be registered in `pytest.ini` (`--strict-markers`).
 
 ## Page object
-- One class per screen in `src/pages/`. Locators are set in `__init__`, actions are methods, assertions stay in tests.
+- One class per screen in `src/pages/<app>/`. Locators are set in `__init__`, actions are methods, assertions stay in tests.
 - Paths come from `src/api/endpoints.py`, never from a string in the page object.
 - Locator order: `get_by_role`, `get_by_label`, `get_by_placeholder`, `get_by_test_id`. No CSS or XPath locators.
 - Find a card in a list by its content, not its position:
   `self.cards.filter(has=page.get_by_role("link", name=title, exact=True))`
 
 ## API test
-- `ApiClient` returns the raw response. `response.status` and `response.ok` are properties; `response.json()` is a method.
-- Assert the status first, then the body. Another user's resource must return exactly the status in the SRS (see the table above).
-- Send invalid bodies through `ApiClient` too; do not build URLs in a test.
+- One API client per app, `src/api/<app>_api_client.py`. It returns the raw response. `response.status` and `response.ok` are properties; `response.json()` is a method.
+- Assert the status first, then the body. Another user's resource must return exactly the status in the SRS.
+- Send invalid bodies through the API client too; do not build URLs in a test.
 
 ## Waiting
 
@@ -95,7 +84,7 @@ def test_fr_auth_03_should_show_error_when_password_is_empty(page: Page):
 | Polling a browser value | `page.wait_for_function("() => ...", timeout=10_000)` |
 | Hoping a request has finished | `with page.expect_response(...) as info:` around the click |
 
-No single wait may be longer than 15 s (NFR-PERF-03).
+No single wait may be longer than 15 s.
 
 ## Test data and cleanup
 Create data through the API and clean it up after `yield`, which also runs when the test fails:
@@ -119,20 +108,19 @@ def booking_factory(api):
     assert not failed, f"bookings not cancelled: {failed}"
 ```
 
-- Check seat counts only on an event the test account owns. Featured events are shared with every user.
-- Keep at most 3 live bookings per test: the 10th booking on the account silently replaces the oldest.
+- Check numbers such as free seats only on data that the test created. Shared data can change at any time.
 - Mark tests that fill a cap or clear all bookings `account_exclusive` and run them with `-n 0`.
 
 ## Forced errors and slow responses
 Register the route before the action that triggers the request:
 
 ```python
-page.route("**/api/tickets/events?*", lambda route: route.fulfill(status=500, json={"success": False, "error": "x"}))
+page.route("**/api/events?*", lambda route: route.fulfill(status=500, json={"success": False, "error": "x"}))
 ```
 
 Use `route.abort()` for a network failure. Do not call `time.sleep` in a handler: it blocks the sync API.
 
-## Parallel requests (NFR-REL-02)
+## Parallel requests
 The sync API sends one request at a time, and its objects cannot be shared between threads. Give each thread its own
 Playwright instance:
 
@@ -166,7 +154,7 @@ Raise `SrsGapError` (`src/utils/srs_gap.py`) only for the known difference. Setu
 fail, and the test also fails once the app matches the SRS, so the mark gets removed.
 
 ## Secrets
-- Read credentials only through `get_credentials()`.
+- Read credentials only through `get_credentials("<CODE>")`.
 - pytest prints both sides of a failed `assert`. Compare an email or token into a boolean first:
   `email_matches = body["user"]["email"] == email`, then `assert email_matches, "user.email equals the login email"`.
 - `expect(...)` also prints the expected text, so do not pass it an email or token.
@@ -176,7 +164,7 @@ fail, and the test also fails once the app matches the SRS, so the mark gets rem
 1. Read the error and open `reports/report.html`.
 2. `python -m playwright show-trace test-results/<test>/trace.zip` for a failed UI test.
 3. `python -m pytest -n 0 --headed -k <srs_id>` to watch it, or set `PWDEBUG=1` to step through.
-4. "Too many requests" means the login limit: wait about 70 s. Do not add a retry.
+4. "Too many requests" means a limit of the app: wait until it is over. Do not add a retry.
 5. Check the real app before changing an assertion.
 
 ## Done when

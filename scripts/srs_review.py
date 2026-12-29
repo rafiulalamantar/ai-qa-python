@@ -79,6 +79,9 @@ def make_fingerprint(text: str) -> str:
 
 def read_requirements(files: list[Path]) -> dict[str, dict]:
     """Return every requirement as {id: {text, fingerprint, version}}."""
+    if not files:
+        raise ValueError("There is no SRS yet. Add one to docs/srs/ with prompts/01-write-srs.md.")
+
     requirements = {}
     for file in files:
         content = file.read_text(encoding="utf-8")
